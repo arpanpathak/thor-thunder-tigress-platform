@@ -2,6 +2,10 @@
 
 [Introduction](introduction.md)
 
+# Presentation
+
+- [Sovereign Multi-Modal AI: System Design (GDG)](ch34-sovereign-ai-architecture.md)
+
 # The platform
 
 - [High-level design](ch01-architecture.md)
