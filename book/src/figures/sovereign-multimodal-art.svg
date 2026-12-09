@@ -1,0 +1,280 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 552" width="1120" height="552" role="img" aria-label="Material Design 3 multi-modal and live SVG art generation pipeline featuring a real Thor Tigress Cub chat UI mockup, Gemma 4 MTP 3-token speculative decoding, and rich.js flicker-free XSS-isolated SVG rendering.">
+  <defs>
+    <filter id="m3-elev-1" x="-8%" y="-8%" width="118%" height="124%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#1E293B" flood-opacity="0.08"/>
+      <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#1E293B" flood-opacity="0.06"/>
+    </filter>
+    <filter id="m3-elev-2" x="-10%" y="-10%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.10"/>
+      <feDropShadow dx="0" dy="14" stdDeviation="22" flood-color="#0F172A" flood-opacity="0.09"/>
+    </filter>
+    <filter id="m3-glow-blue" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <linearGradient id="m3-canvas-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFF"/>
+      <stop offset="55%" stop-color="#F3F6FC"/>
+      <stop offset="100%" stop-color="#EEF3FA"/>
+    </linearGradient>
+    <linearGradient id="m3-gemma-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4285F4"/>
+      <stop offset="50%" stop-color="#9B72CB"/>
+      <stop offset="100%" stop-color="#34A853"/>
+    </linearGradient>
+    <linearGradient id="m3-blue-pill" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1A73E8"/><stop offset="100%" stop-color="#4285F4"/>
+    </linearGradient>
+    <linearGradient id="m3-purple-pill" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7C3AED"/><stop offset="100%" stop-color="#9B72CB"/>
+    </linearGradient>
+    <linearGradient id="m3-nvidia-grad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#5E9400"/><stop offset="100%" stop-color="#76B900"/>
+    </linearGradient>
+    <linearGradient id="m3-metal-top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E2E8F0"/><stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <linearGradient id="m3-metal-front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#94A3B8"/><stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <linearGradient id="m3-switch-chassis" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#283548"/><stop offset="100%" stop-color="#141C28"/>
+    </linearGradient>
+    <linearGradient id="m3-dome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#DBEAFE" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#EFF6FF" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="m3-obr-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B0F1A"/><stop offset="100%" stop-color="#1A1440"/>
+    </linearGradient>
+    <linearGradient id="m3-obr-blade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00DCFF"/><stop offset="50%" stop-color="#9664FF"/><stop offset="100%" stop-color="#FF50B4"/>
+    </linearGradient>
+
+    <pattern id="m3-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.15" fill="#CBD5E1" opacity="0.55"/>
+    </pattern>
+
+    <!-- Official Brand Symbols -->
+    <symbol id="s-tailscale" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M24 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm-9 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm0-9a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm6-6a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0-.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM3 24a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0-.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm18 .5a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0-.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm9-9a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm-3 2.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6 3a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM3 5.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/>
+    </symbol>
+    <symbol id="s-nvidia" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M8.948 8.798v-1.43a6.7 6.7 0 0 1 .424-.018c3.922-.124 6.493 3.374 6.493 3.374s-2.774 3.851-5.75 3.851c-.398 0-.787-.062-1.158-.185v-4.346c1.528.185 1.837.857 2.747 2.385l2.04-1.714s-1.492-1.952-4-1.952a6.016 6.016 0 0 0-.796.035m0-4.735v2.138l.424-.027c5.45-.185 9.01 4.47 9.01 4.47s-4.08 4.964-8.33 4.964c-.37 0-.733-.035-1.095-.097v1.325c.3.035.61.062.91.062 3.957 0 6.82-2.023 9.593-4.408.459.371 2.34 1.263 2.73 1.652-2.633 2.208-8.772 3.984-12.253 3.984-.335 0-.653-.018-.971-.053v1.864H24V4.063zm0 10.326v1.131c-3.657-.654-4.673-4.46-4.673-4.46s1.758-1.944 4.673-2.262v1.237H8.94c-1.528-.186-2.73 1.245-2.73 1.245s.68 2.412 2.739 3.11M2.456 10.9s2.164-3.197 6.5-3.533V6.201C4.153 6.59 0 10.653 0 10.653s2.35 6.802 8.948 7.42v-1.237c-4.84-.6-6.492-5.936-6.492-5.936z"/>
+    </symbol>
+    <symbol id="s-rust" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M23.8346 11.7033l-1.0073-.6236a13.7268 13.7268 0 00-.0283-.2936l.8656-.8069a.3483.3483 0 00-.1154-.578l-1.1066-.414a8.4958 8.4958 0 00-.087-.2856l.6904-.9587a.3462.3462 0 00-.2257-.5446l-1.1663-.1894a9.3574 9.3574 0 00-.1407-.2622l.49-1.0761a.3437.3437 0 00-.0274-.3361.3486.3486 0 00-.3006-.154l-1.1845.0416a6.7444 6.7444 0 00-.1873-.2268l.2723-1.153a.3472.3472 0 00-.417-.4172l-1.1532.2724a14.0183 14.0183 0 00-.2278-.1873l.0415-1.1845a.3442.3442 0 00-.49-.328l-1.076.491c-.0872-.0476-.1742-.0952-.2623-.1407l-.1903-1.1673A.3483.3483 0 0016.256.955l-.9597.6905a8.4867 8.4867 0 00-.2855-.086l-.414-1.1066a.3483.3483 0 00-.5781-.1154l-.8069.8666a9.2936 9.2936 0 00-.2936-.0284L12.2946.1683a.3462.3462 0 00-.5892 0l-.6236 1.0073a13.7383 13.7383 0 00-.2936.0284L9.9803.3374a.3462.3462 0 00-.578.1154l-.4141 1.1065c-.0962.0274-.1903.0567-.2855.086L7.744.955a.3483.3483 0 00-.5447.2258L7.009 2.348a9.3574 9.3574 0 00-.2622.1407l-1.0762-.491a.3462.3462 0 00-.49.328l.0416 1.1845a7.9826 7.9826 0 00-.2278.1873L3.8413 3.425a.3472.3472 0 00-.4171.4171l.2713 1.1531c-.0628.075-.1255.1509-.1863.2268l-1.1845-.0415a.3462.3462 0 00-.328.49l.491 1.0761a9.167 9.167 0 00-.1407.2622l-1.1662.1894a.3483.3483 0 00-.2258.5446l.6904.9587a13.303 13.303 0 00-.087.2855l-1.1065.414a.3483.3483 0 00-.1155.5781l.8656.807a9.2936 9.2936 0 00-.0283.2935l-1.0073.6236a.3442.3442 0 000 .5892l1.0073.6236c.008.0982.0182.1964.0283.2936l-.8656.8079a.3462.3462 0 00.1155.578l1.1065.4141c.0273.0962.0567.1914.087.2855l-.6904.9587a.3452.3452 0 00.2268.5447l1.1662.1893c.0456.088.0922.1751.1408.2622l-.491 1.0762a.3462.3462 0 00.328.49l1.1834-.0415c.0618.0769.1235.1528.1873.2277l-.2713 1.1541a.3462.3462 0 00.4171.4161l1.153-.2713c.075.0638.151.1255.2279.1863l-.0415 1.1845a.3442.3442 0 00.49.327l1.0761-.49c.087.0486.1741.0951.2622.1407l.1903 1.1662a.3483.3483 0 00.5447.2268l.9587-.6904a9.299 9.299 0 00.2855.087l.414 1.1066a.3452.3452 0 00.5781.1154l.8079-.8656c.0972.0111.1954.0203.2936.0294l.6236 1.0073a.3472.3472 0 00.5892 0l.6236-1.0073c.0982-.0091.1964-.0183.2936-.0294l.8069.8656a.3483.3483 0 00.578-.1154l.4141-1.1066a8.4626 8.4626 0 00.2855-.087l.9587.6904a.3452.3452 0 00.5447-.2268l.1903-1.1662c.088-.0456.1751-.0931.2622-.1407l1.0762.49a.3472.3472 0 00.49-.327l-.0415-1.1845a6.7267 6.7267 0 00.2267-.1863l1.1531.2713a.3472.3472 0 00.4171-.416l-.2713-1.1542c.0628-.0749.1255-.1508.1863-.2278l1.1845.0415a.3442.3442 0 00.328-.49l-.49-1.076c.0475-.0872.0951-.1742.1407-.2623l1.1662-.1893a.3483.3483 0 00.2258-.5447l-.6904-.9587.087-.2855 1.1066-.414a.3462.3462 0 00.1154-.5781l-.8656-.8079c.0101-.0972.0202-.1954.0283-.2936l1.0073-.6236a.3442.3442 0 000-.5892zm-6.7413 8.3551a.7138.7138 0 01.2986-1.396.714.714 0 11-.2997 1.396zm-.3422-2.3142a.649.649 0 00-.7715.5l-.3573 1.6685c-1.1035.501-2.3285.7795-3.6193.7795a8.7368 8.7368 0 01-3.6951-.814l-.3574-1.6684a.648.648 0 00-.7714-.499l-1.473.3158a8.7216 8.7216 0 01-.7613-.898h7.1676c.081 0 .1356-.0141.1356-.088v-2.536c0-.074-.0536-.0881-.1356-.0881h-2.0966v-1.6077h2.2677c.2065 0 1.1065.0587 1.394 1.2088.0901.3533.2875 1.5044.4232 1.8729.1346.413.6833 1.2381 1.2685 1.2381h3.5716a.7492.7492 0 00.1296-.0131 8.7874 8.7874 0 01-.8119.9526zM6.8369 20.024a.714.714 0 11-.2997-1.396.714.714 0 01.2997 1.396zM4.1177 8.9972a.7137.7137 0 11-1.304.5791.7137.7137 0 011.304-.579zm-.8352 1.9813l1.5347-.6824a.65.65 0 00.33-.8585l-.3158-.7147h1.2432v5.6025H3.5669a8.7753 8.7753 0 01-.2834-3.348zm6.7343-.5437V8.7836h2.9601c.153 0 1.0792.1772 1.0792.8697 0 .575-.7107.7815-1.2948.7815zm10.7574 1.4862c0 .2187-.008.4363-.0243.651h-.9c-.09 0-.1265.0586-.1265.1477v.413c0 .973-.5487 1.1846-1.0296 1.2382-.4576.0517-.9648-.1913-1.0275-.4717-.2704-1.5186-.7198-1.8436-1.4305-2.4034.8817-.5599 1.799-1.386 1.799-2.4915 0-1.1936-.819-1.9458-1.3769-2.3153-.7825-.5163-1.6491-.6195-1.883-.6195H5.4682a8.7651 8.7651 0 014.907-2.7699l1.0974 1.151a.648.648 0 00.9182.0213l1.227-1.1743a8.7753 8.7753 0 016.0044 4.2762l-.8403 1.8982a.652.652 0 00.33.8585l1.6178.7188c.0283.2875.0425.577.0425.8717zm-9.3006-9.5993a.7128.7128 0 11.984 1.0316.7137.7137 0 01-.984-1.0316zm8.3389 6.71a.7107.7107 0 01.9395-.3625.7137.7137 0 11-.9405.3635z"/>
+    </symbol>
+    <symbol id="s-searxng" viewBox="0 0 24 24">
+      <path fill="currentColor" d="m13.716 17.261 6.873 6.582L24 20.282l-6.824-6.536a9.11 9.11 0 0 0 1.143-4.43c0-5.055-4.105-9.159-9.16-9.159S0 4.261 0 9.316c0 5.055 4.104 9.159 9.159 9.159a9.11 9.11 0 0 0 4.557-1.214ZM9.159 2.773a6.546 6.546 0 0 1 6.543 6.543 6.545 6.545 0 0 1-6.543 6.542 6.545 6.545 0 0 1-6.542-6.542 6.545 6.545 0 0 1 6.542-6.543ZM7.26 5.713a4.065 4.065 0 0 1 4.744.747 4.064 4.064 0 0 1 .707 4.749l1.157.611a5.376 5.376 0 0 0-.935-6.282 5.377 5.377 0 0 0-6.274-.987l.601 1.162Z"/>
+    </symbol>
+    <symbol id="s-gemma" viewBox="0 0 48 48">
+      <path fill="url(#m3-gemma-grad)" d="M24 3 C25.8 15 33 22.2 45 24 C33 25.8 25.8 33 24 45 C22.2 33 15 25.8 3 24 C15 22.2 22.2 15 24 3 Z"/>
+      <circle cx="38" cy="10" r="3.4" fill="#4285F4"/>
+      <circle cx="10" cy="38" r="2.6" fill="#34A853"/>
+    </symbol>
+    <symbol id="s-colab" viewBox="0 0 48 48">
+      <rect width="48" height="48" rx="12" fill="#FEF7E0"/>
+      <path fill="none" stroke="#F9AB00" stroke-width="5.2" stroke-linecap="round" d="M20.5 16.5 A8.5 8.5 0 1 0 20.5 31.5"/>
+      <path fill="none" stroke="#FBBC04" stroke-width="5.2" stroke-linecap="round" d="M27.5 31.5 A8.5 8.5 0 1 0 27.5 16.5"/>
+      <path fill="none" stroke="#E37400" stroke-width="5.2" stroke-linecap="round" d="M18 24 C21 19 27 29 30 24"/>
+    </symbol>
+    <symbol id="s-obr" viewBox="0 0 512 512">
+      <rect width="512" height="512" rx="112" fill="url(#m3-obr-bg)"/>
+      <path fill="url(#m3-obr-blade)" fill-rule="evenodd" d="M22.2,263.9 L99.4,255.4 L174,245.4 L204.3,229.2 L204.8,188.4 L230,220.7 L246.7,218.7 L262.3,212.6 L269.4,172.3 L289.1,208.1 L323.4,208.1 L394,181.9 L466.2,153.2 L434.4,180.4 L414.2,219.8 L381.9,219.3 L370.3,258.6 L341,253 L329.9,294.4 L307.7,282.8 L287.5,305 L274.9,331.7 L251.2,314 L222.9,303.9 L208.8,324.6 L179.5,293.3 L156.3,311.9 L127.6,282.7 L99.3,298.3 L63,273 Z M274.8,263.1 A17,17 0 1 0 240.8,263.1 A17,17 0 1 0 274.8,263.1 Z"/>
+    </symbol>
+
+    <!-- Sleek Minimalist Material Open-Chevron Tips (Zero Clunky Triangles) -->
+    <marker id="ma-blue" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M3,2.2 L8.8,6 L3,9.8" fill="none" stroke="#1A73E8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ma-purple" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M3,2.2 L8.8,6 L3,9.8" fill="none" stroke="#7C3AED" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ma-green" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M3,2.2 L8.8,6 L3,9.8" fill="none" stroke="#1E8E3E" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ma-amber" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M3,2.2 L8.8,6 L3,9.8" fill="none" stroke="#E37400" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: "Google Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .h1 { font-size: 23px; font-weight: 700; fill: #0F172A; letter-spacing: -0.02em; }
+    .sub { font-size: 13.5px; font-weight: 500; fill: #475569; }
+    .kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; fill: #1A73E8; }
+    .card-t { font-size: 16.5px; font-weight: 700; fill: #0F172A; }
+    .card-s { font-size: 12.5px; font-weight: 500; fill: #475569; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .pill-t { font-size: 11.5px; font-weight: 700; }
+    .pipe { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .pipe-glow { fill: none; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.14; }
+    .led-pulse { animation: led-p 2s ease-in-out infinite; }
+    @keyframes led-p { 0%,100% { opacity: 0.45; } 50% { opacity: 1; } }
+    .sketch-1 { stroke-dasharray: 180; stroke-dashoffset: 180; animation: sk 4.5s ease-in-out infinite; }
+    .sketch-2 { stroke-dasharray: 120; stroke-dashoffset: 120; animation: sk 4.5s ease-in-out 0.6s infinite; }
+    @keyframes sk { 0% { stroke-dashoffset: 180; opacity: 0.2; } 45%,82% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0.2; } }
+    .mtp-1 { animation: mtp 2.2s ease-in-out 0s infinite; }
+    .mtp-2 { animation: mtp 2.2s ease-in-out 0.25s infinite; }
+    .mtp-3 { animation: mtp 2.2s ease-in-out 0.5s infinite; }
+    @keyframes mtp { 0%,100% { opacity: 0.4; transform: translateY(0); } 40%,65% { opacity: 1; transform: translateY(-2px); } }
+    .probe-bounce { animation: pb 3.2s ease-in-out infinite; }
+    @keyframes pb { 0% { transform: translateX(-34px); opacity: 0; } 30% { opacity: 1; } 50% { transform: translateX(0px); opacity: 1; } 75% { transform: translateX(-22px) translateY(14px); opacity: 0.5; } 100% { transform: translateX(-34px) translateY(20px); opacity: 0; } }
+    .xss-deflect { animation: xd 3.6s ease-in-out infinite; }
+    @keyframes xd { 0%,15% { transform: translateX(-28px); opacity: 0; } 45% { transform: translateX(0px); opacity: 1; } 75% { transform: translateX(-18px) translateY(-14px); opacity: 0.35; } 100% { transform: translateX(-28px) translateY(-18px); opacity: 0; } }
+  </style>
+  <rect width="1120" height="552" rx="24" fill="url(#m3-canvas-bg)"/>
+  <rect width="1120" height="552" rx="24" fill="url(#m3-dots)"/>
+
+  <!-- Header -->
+  <text x="36" y="42" class="kicker">03 · MULTI-MODAL VISION, PDF &amp; FLICKER-FREE LIVE STREAMING ART</text>
+  <text x="36" y="70" class="h1">From Local PDF &amp; Vision Input to Live Animated SVG (Zero Cloud, Zero XSS)</text>
+  <text x="36" y="92" class="sub">Client-side PDF.js parses documents in-browser; Gemma 4 + MTP streams tokens at ~55 tok/s; rich.js draws SVG live inside an isolated image sandbox.</text>
+
+  <!-- STAGE 1: REAL MATERIAL 3 THOR TIGRESS CUB BROWSER UI MOCKUP -->
+  <rect x="32" y="118" width="336" height="404" rx="24" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6" filter="url(#m3-elev-2)"/>
+  <!-- Browser Chrome -->
+  <path d="M32,142 Q32,118 56,118 H344 Q368,118 368,142 V158 H32 Z" fill="#F1F5F9"/>
+  <circle cx="54" cy="138" r="5" fill="#EF4444"/><circle cx="70" cy="138" r="5" fill="#F59E0B"/><circle cx="86" cy="138" r="5" fill="#22C55E"/>
+  <rect x="108" y="128" width="240" height="20" rx="10" fill="#FFFFFF"/>
+  <text x="228" y="142" text-anchor="middle" font-size="10.5" font-weight="600" fill="#475569" class="mono">https://voltforge.tech/thor-tigress-cub</text>
+
+  <!-- Cub App Bar with original mini Thunder Tigress emblem -->
+    <g transform="translate(44,165) scale(0.36)">
+    <!-- Radiant Material shield backdrop -->
+    <circle cx="52" cy="54" r="46" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.6"/>
+    <circle cx="52" cy="54" r="38" fill="url(#m3-gemma-grad)" opacity="0.14"/>
+    <!-- Sculpted Norse winged helm plumes -->
+    <path d="M22,42 C8,34 4,18 14,8 C18,18 24,24 31,28 C25,18 26,8 34,4 C36,16 37,26 38,34 Z" fill="#E2E8F0" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M82,42 C96,34 100,18 90,8 C86,18 80,24 73,28 C79,18 78,8 70,4 C68,16 67,26 66,34 Z" fill="#E2E8F0" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
+    <!-- Heroic royal-indigo shoulder cape -->
+    <path d="M22,86 C26,68 38,62 52,62 C66,62 78,68 82,86 C72,94 32,94 22,86 Z" fill="#1E3A8A" stroke="#0F172A" stroke-width="2"/>
+    <path d="M40,66 L52,88 L64,66 Z" fill="#38BDF8" opacity="0.85"/>
+    <!-- Tiger ears & angular snow-tiger head -->
+    <path d="M28,36 L22,22 L38,28 Z" fill="#CBD5E1" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M76,36 L82,22 L66,28 Z" fill="#CBD5E1" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M24,48 C24,28 80,28 80,48 C80,64 68,74 52,74 C36,74 24,64 24,48 Z" fill="#F1F5F9" stroke="#0F172A" stroke-width="2.2"/>
+    <!-- Sleek cheek tufts -->
+    <path d="M24,48 L16,54 L26,57 L20,64 L32,63" fill="#E2E8F0" stroke="#0F172A" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M80,48 L88,54 L78,57 L84,64 L72,63" fill="#E2E8F0" stroke="#0F172A" stroke-width="1.8" stroke-linejoin="round"/>
+    <!-- Steel helm brow crown with glowing cyan lightning gem -->
+    <path d="M26,40 C36,24 68,24 78,40 L74,45 C62,38 42,38 30,45 Z" fill="#94A3B8" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M52,27 L58,36 L52,44 L46,36 Z" fill="#38BDF8" stroke="#0F172A" stroke-width="1.5"/>
+    <!-- Crisp dark slate tiger stripes -->
+    <path d="M28,49 L38,51 M29,56 L37,56 M76,49 L66,51 M75,56 L67,56" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/>
+    <!-- Fierce, bright golden amber eyes with crisp catchlights -->
+    <path d="M34,49 Q41,44 47,50 Q41,55 34,49 Z" fill="#F59E0B" stroke="#0F172A" stroke-width="1.6"/>
+    <circle cx="41" cy="49.5" r="2.6" fill="#0F172A"/><circle cx="42.2" cy="48.2" r="1" fill="#FFFFFF"/>
+    <path d="M70,49 Q63,44 57,50 Q63,55 70,49 Z" fill="#F59E0B" stroke="#0F172A" stroke-width="1.6"/>
+    <circle cx="63" cy="49.5" r="2.6" fill="#0F172A"/><circle cx="64.2" cy="48.2" r="1" fill="#FFFFFF"/>
+    <!-- Muzzle & confident feline grin -->
+    <ellipse cx="52" cy="62" rx="14" ry="9.5" fill="#FFFFFF"/>
+    <path d="M47,58 Q52,55 57,58 L52,63 Z" fill="#0F172A"/>
+    <path d="M52,63 V66 M46,66 Q49,69 52,66 Q55,69 58,66" fill="none" stroke="#0F172A" stroke-width="1.7" stroke-linecap="round"/>
+    <!-- Glowing electric bolt spark floating by crest -->
+    <path d="M88,16 L81,27 L87,27 L83,37 L95,24 L89,24 Z" fill="#38BDF8" stroke="#0284C7" stroke-width="1" class="led-pulse"/>
+  </g>
+  <text x="88" y="185" font-size="13.5" font-weight="800" fill="#0F172A">Thor Tigress Cub</text>
+  <text x="88" y="199" font-size="10" font-weight="600" fill="#16A34A">● Gemma 4 26B-A4B · Online</text>
+  <rect x="270" y="173" width="40" height="20" rx="10" fill="#E8F0FE"/><text x="290" y="186" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">Think</text>
+  <rect x="316" y="173" width="38" height="20" rx="10" fill="#FEF3C7"/><text x="335" y="186" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B45309">Web</text>
+
+  <!-- User Bubble with Multimodal PDF & Photo Chips -->
+  <rect x="52" y="216" width="298" height="66" rx="16" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <rect x="64" y="226" width="108" height="20" rx="10" fill="#FFFFFF" stroke="#93C5FD"/>
+  <text x="118" y="239.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">📄 spec.pdf (PDF.js)</text>
+  <rect x="180" y="226" width="96" height="20" rx="10" fill="#FFFFFF" stroke="#C4B5FD"/>
+  <text x="228" y="239.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#6D28D9">🖼️ sketch.png</text>
+  <text x="66" y="268" font-size="11.5" font-weight="600" fill="#1E293B">"Draw animated Seattle &amp; Rainier SVG"</text>
+
+  <!-- Assistant Streaming Bubble with Live Animated SVG Poster Preview -->
+  <rect x="52" y="294" width="298" height="170" rx="16" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="66" y="313" font-size="10.5" font-weight="700" fill="#64748B">▸ thought (1.4s · folded)</text>
+  <rect x="66" y="322" width="270" height="106" rx="12" fill="#1E293B"/>
+  <!-- Mini animated Seattle/Rainier sketch inside Cub bubble -->
+  <path d="M66,396 H336 V428 H66 Z" fill="#312E81" opacity="0.6"/>
+  <path class="sketch-1" d="M160,396 L218,342 L248,358 L272,334 L322,396 Z" fill="none" stroke="#F9A8D4" stroke-width="2.8" stroke-linejoin="round"/>
+  <path class="sketch-2" d="M104,396 V354 M96,354 H112 M122,396 V344 H140 V396" fill="none" stroke="#38BDF8" stroke-width="2.4" stroke-linejoin="round"/>
+  <rect x="256" y="330" width="70" height="18" rx="9" fill="#7C3AED"/>
+  <text x="291" y="342" text-anchor="middle" font-size="9" font-weight="800" fill="#FFFFFF">STREAMING SVG</text>
+  <text x="66" y="450" font-size="10.5" font-weight="700" fill="#15803D" class="mono">54.8 tok/s · first token 0.2s · KaTeX ready</text>
+
+  <!-- Browser-only persistence footer -->
+  <rect x="52" y="476" width="298" height="32" rx="16" fill="#E6F4EA"/>
+  <text x="201" y="496" text-anchor="middle" font-size="10.4" font-weight="800" fill="#137333">🔒 History stays in localStorage · 0 Server DB</text>
+
+  <!-- STAGE 2: GEMMA 4 + MTP 3-TOKEN SPECULATIVE ENGINE ON THOR-1 -->
+  <rect x="424" y="118" width="302" height="404" rx="24" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.8" filter="url(#m3-elev-2)"/>
+  <rect x="424" y="118" width="302" height="8" rx="4" fill="url(#m3-gemma-grad)"/>
+  <rect x="444" y="142" width="44" height="44" rx="13" fill="#EFF6FF"/>
+  <use href="#s-gemma" x="450" y="148" width="32" height="32"/>
+  <use href="#s-nvidia" x="684" y="148" width="28" height="28" color="#76B900"/>
+  <text x="498" y="162" font-size="15.5" font-weight="800" fill="#0F172A">Gemma 4 on thor-1</text>
+  <text x="498" y="180" class="card-s">NVFP4 · vLLM :8000 · 262K ctx</text>
+
+  <!-- Visual MTP Speculative Conveyor -->
+  <rect x="444" y="206" width="262" height="148" rx="18" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.4"/>
+  <text x="460" y="230" font-size="12" font-weight="800" fill="#15803D">MTP Speculative Decoding</text>
+  <text x="460" y="247" font-size="10.5" fill="#166534" class="mono">gemma-4-26B-A4B-it-assistant</text>
+
+  <rect x="460" y="264" width="58" height="36" rx="10" fill="#16A34A" class="mtp-1"/>
+  <text x="489" y="287" text-anchor="middle" font-size="12.5" font-weight="800" fill="#FFFFFF">tok+1</text>
+  <rect x="526" y="264" width="58" height="36" rx="10" fill="#16A34A" class="mtp-2"/>
+  <text x="555" y="287" text-anchor="middle" font-size="12.5" font-weight="800" fill="#FFFFFF">tok+2</text>
+  <rect x="592" y="264" width="58" height="36" rx="10" fill="#16A34A" class="mtp-3"/>
+  <text x="621" y="287" text-anchor="middle" font-size="12.5" font-weight="800" fill="#FFFFFF">tok+3</text>
+  <text x="676" y="286" text-anchor="middle" font-size="14" font-weight="800" fill="#15803D">→</text>
+
+  <rect x="460" y="312" width="230" height="28" rx="10" fill="#FFFFFF" stroke="#4ADE80"/>
+  <text x="575" y="330" text-anchor="middle" font-size="10.6" font-weight="800" fill="#15803D">1 Parallel Target Verify → ~55 tok/s</text>
+
+  <!-- Prefix Cache & Vision Feature Pills -->
+  <rect x="444" y="372" width="262" height="58" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="460" y="394" font-size="12" font-weight="800" fill="#0F172A">Multimodal Vision + 262K KV</text>
+  <text x="460" y="414" font-size="11" fill="#475569">Same weights for code, vision &amp; SVG art</text>
+
+  <rect x="444" y="444" width="262" height="58" rx="14" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="460" y="466" font-size="12" font-weight="800" fill="#1D4ED8">Zero Diffusion Model Swaps</text>
+  <text x="460" y="486" font-size="11" fill="#1E40AF">No VRAM eviction · Instant SSE stream</text>
+
+  <!-- STAGE 3: BROWSER SANDBOX & FLICKER-FREE LIVE SVG CLOSER -->
+  <rect x="782" y="118" width="306" height="404" rx="24" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="1.8" filter="url(#m3-elev-2)"/>
+  <rect x="782" y="118" width="306" height="8" rx="4" fill="url(#m3-purple-pill)"/>
+  <text x="802" y="156" class="card-t">rich.js Live Renderer</text>
+  <text x="802" y="174" class="card-s">Incremental XML closure &amp; XSS isolation</text>
+
+  <!-- Step 1: closeSvg -->
+  <rect x="802" y="196" width="266" height="92" rx="16" fill="#F5F3FF" stroke="#DDD6FE"/>
+  <text x="816" y="218" font-size="12" font-weight="800" fill="#6D28D9">1. Incremental Tag Closure</text>
+  <text x="816" y="238" font-size="10.8" fill="#4C1D95" class="mono">&lt;svg&gt;&lt;g&gt;&lt;path ... /&gt;</text>
+  <text x="816" y="256" font-size="10.8" font-weight="700" fill="#7C3AED" class="mono">  + auto-close &lt;/g&gt;&lt;/svg&gt;</text>
+  <text x="816" y="276" font-size="10.5" fill="#5B21B6">Preloads off-screen → zero flicker swap</text>
+
+  <!-- Step 2: XSS Shield Deflecting Script Payload -->
+  <rect x="802" y="304" width="266" height="114" rx="16" fill="#F0FDF4" stroke="#86EFAC"/>
+  <text x="816" y="326" font-size="12" font-weight="800" fill="#15803D">2. Browser &lt;img&gt; XSS Sandbox</text>
+  <text x="816" y="346" font-size="11" fill="#166534">Drawn as &lt;img src="blob:..."&gt; only.</text>
+  <!-- Visual Deflection -->
+  <g class="xss-deflect">
+    <rect x="816" y="362" width="114" height="24" rx="8" fill="#FEE2E2" stroke="#EF4444"/>
+    <text x="873" y="378" text-anchor="middle" font-size="9.5" font-weight="800" fill="#B91C1C" class="mono">&lt;script&gt; ✗</text>
+  </g>
+  <rect x="944" y="358" width="110" height="32" rx="10" fill="#16A34A"/>
+  <text x="999" y="378" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFFFFF">🛡 Blocked by DOM</text>
+  <text x="816" y="408" font-size="10" fill="#15803D">Verified in CI (attachments.mjs)</text>
+
+  <!-- Step 3: KaTeX & Mermaid -->
+  <rect x="802" y="434" width="266" height="68" rx="16" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="816" y="458" font-size="12" font-weight="800" fill="#1D4ED8">3. KaTeX Math &amp; Mermaid</text>
+  <text x="816" y="479" font-size="11" fill="#1E40AF">Safe DOM construction · zero innerHTML</text>
+
+  <!-- Sleek Fiber-Optic Horizontal Conduits -->
+  <path class="pipe-glow" stroke="#1A73E8" d="M368,262 H422"/>
+  <path id="f3-p1" class="pipe" stroke="#1A73E8" marker-end="url(#ma-blue)" d="M368,262 H420"/>
+  <circle r="4" fill="#1A73E8" stroke="#FFFFFF" stroke-width="1.3"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#f3-p1"/></animateMotion></circle>
+
+  <path class="pipe-glow" stroke="#7C3AED" d="M726,262 H780"/>
+  <path id="f3-p2" class="pipe" stroke="#7C3AED" marker-end="url(#ma-purple)" d="M726,262 H778"/>
+  <circle r="4" fill="#7C3AED" stroke="#FFFFFF" stroke-width="1.3"><animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#f3-p2"/></animateMotion></circle>
+
+</svg>
