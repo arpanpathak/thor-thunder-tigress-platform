@@ -170,6 +170,79 @@ On `thor-1`, `nvidia/Gemma-4-26B-A4B-NVFP4` is paired with its dedicated Multi-T
 2. **Progressive Live SVG Closure (`rich.js`):** Rather than waiting for a multi-kilobyte ` ```svg ` code block to finish generating, `markdown.js` and `rich.js` recognize an open SVG fence on every Server-Sent Event (SSE) chunk. `closeSvg()` truncates after the last complete XML tag, synthesizes closing tags for any unclosed container elements (`<g>`, `<defs>`, `<svg>`), and preloads the resulting SVG blob into an off-screen `Image` object. Only after the browser validates the frame does `rich.js` swap it onto the single visible `<img>` node, guaranteeing zero flicker and graceful fallback to the last valid frame if an intermediate chunk is syntactically incomplete.
 3. **XSS Isolation Invariant:** All prose, code blocks, KaTeX math formulas, and Mermaid diagrams are built via safe DOM APIs (never `innerHTML`). Rendering generated SVG exclusively through `<img src="blob:...">` enforces the browser's native image sandbox: inline `<script>` elements, external resource loads, and parent-document DOM access are categorically disabled by the rendering engine (verified in CI by `jetson-thor/web/tests/attachments.mjs` against an injected `<script>parent.HACKED=1</script>` test fixture).
 
+### 4.3 Sovereign Browser Chat Prompt Playbook (Private Web Search, Think & Paper-to-SVG)
+
+With **Think** enabled and **Web** routed through self-hosted `127.0.0.1:8888` SearXNG, **Thor Tigress Cub** turns a private home GPU into a zero-tracking research, career, and visual-learning workbench. Every prompt below is ready to paste verbatim during live demos or daily work.
+
+#### 1. Live Career & Job Search Radar (Ranked Table + Direct Career Links + Match Score)
+Toggle **Web ON** and **Think ON** (optionally attach your resume PDF via the paperclip so Gemma 4 scores against your exact background, never sending your resume to a third-party cloud):
+
+```text
+Search live official company career pages and ATS boards (Greenhouse, Lever, Workday, Google Careers, NVIDIA Careers, Meta Careers, AWS) for open Senior / Staff AI Infrastructure, LLM Inference Systems, or Agentic Systems Engineer roles in Seattle, WA or Remote (US) posted recently.
+
+Rules:
+- Use ONLY real URLs returned by web search; never invent or guess a career URL.
+- Score every role from 0 to 100 against this profile (or my attached resume PDF): Rust / Python / C++, vLLM / TensorRT-LLM / CUDA inference optimization, distributed GPU clusters, and agentic coding harnesses.
+- Return a single ranked Markdown table sorted highest Match % first with columns:
+  | Rank | Match % | Company & Role | Location / Comp (if listed) | Direct Career Link | Key Match & Gap |
+- Format every link as a direct clickable Markdown link (`[Career Page](https://...)`).
+- Finish with 3 concise bullets recommending the top 2 roles to prioritize today and one targeted resume tweak for each.
+```
+
+#### 2. Research Paper Explainer + Live Material Design 3 SVG Diagram (Attach Any PDF)
+Attach a research paper PDF via the paperclip (extracted locally in-browser by PDF.js), turn **Think ON**, and paste:
+
+```text
+Read the attached research paper carefully.
+
+Part 1 - Executive Synthesis (concise):
+- Summarize in 4 sharp bullets: (1) Core Problem, (2) Key Algorithmic Mechanism, (3) Primary Mathematical Objective or Complexity Bound (use LaTeX `$$...$$`), and (4) Headline Empirical Result.
+
+Part 2 - Live Material Design 3 Visual Architecture (` ```svg ` block, `viewBox="0 0 1000 540"`):
+Draw a clean, publication-grade visual diagram explaining the paper's core pipeline so a reader grasps it in 10 seconds. Adhere strictly to Material Design 3 tokens and layout hygiene:
+- Canvas & Surfaces: Light tonal background `#F8FAFD`, elevated rounded cards (`rx="16"`, fill `#FFFFFF`, stroke `#DCE3EE`, subtle `<feDropShadow>`), clear header bar (`y=0..68`) with title + pill badges.
+- Color Roles: Primary `#1A73E8` (core compute / model blocks), Secondary `#0F9D58` (verified outputs / metrics), Tertiary `#E37400` (attention / routing / memory bottleneck), Neutral Ink `#1F2937` (titles) and `#4B5563` (subtitles).
+- Layout & Connectors: Strict 3-column or left-to-right grid with >= 24px gutters, crisp orthogonal connectors with `<marker id="arrow">` arrowheads, clean sans-serif font stack (`Inter, Roboto, system-ui, sans-serif`), and short wrapped labels (`<= 32` chars per line so text NEVER overflows a card or collides with arrows).
+- Include one compact bottom callout strip summarizing the paper's key speedup or theoretical bound.
+```
+
+#### 3. Live Tech Stack & Release Benchmark Comparison (Web ON + Think ON)
+Everyday engineering research (framework versions, quantization flags, breaking changes) with live citations instead of stale training-cutoff guesses:
+
+```text
+Search current official GitHub releases and documentation to compare vLLM, SGLang, TensorRT-LLM, and llama.cpp for serving Gemma 4 with speculative decoding (MTP) and 4-bit/FP8 quantization.
+
+Return:
+1. A ranked Markdown table:
+   | Engine | Latest Release | Gemma 4 + MTP Support | Quantization (NVFP4/FP8/GGUF) | Best Hardware Target | Official Source |
+2. Direct clickable links to the verified release notes or docs for every row.
+3. A 3-bullet decision rule explaining which engine to pick for Jetson/Blackwell, Colab A100, and MacBook Apple Silicon.
+```
+
+#### 4. Private Hardware / Shopping Price-vs-Spec Audit (Web ON + Think ON)
+Everyday consumer or workstation buying research without feeding your purchase intent into ad-retargeting profiles:
+
+```text
+Search current retail listings and independent technical reviews for the top 5 portable NVMe SSDs or USB4 enclosures (2 TB to 4 TB) for fast local LLM weight transfers and backups.
+
+Return a ranked Markdown table sorted by Value Score (0-100):
+| Rank | Score | Model | Sustained Write / Interface | Street Price (USD) | Known Gotchas (Thermal / Controller) | Verified Link |
+
+Follow with a 2-sentence bottom-line pick for (a) lowest cost per TB and (b) highest sustained throughput for 30+ GB model weights.
+```
+
+#### 5. Local Tech Events, Meetups & Conference CFP Radar (Web ON + Think ON)
+Live community discovery grounded in current web listings:
+
+```text
+Search for upcoming AI, Systems Engineering, Rust, Kubernetes, and Google Developer Group (GDG) meetups, hackathons, or conference CFPs in Seattle / Bellevue / Eastside (or virtual) over the next 60 days.
+
+Return a chronological Markdown table:
+| Date | Event / Conference | Topic Focus | Location / Cost | CFP or RSVP Deadline | Direct Clickable Link |
+
+Include only verified upcoming events returned by web search (no expired dates), and highlight the top 2 highest-signal events for engineers building local AI systems.
+```
+
 ---
 
 ## 5. Art Generation Benchmark & Live Animated SVG Showcase
@@ -471,16 +544,18 @@ The launcher queries `nvidia-smi` (VRAM + CUDA compute capability) and serves **
 
 ---
 
-## 8. Live Demonstration Protocol (GDG 7:15 PM Runbook)
+## 8. Live Demonstration Protocol (15-Minute GDG Runbook: 11 Min Demo + 4 Min Q&A)
 
-> **Pre-talk warm-up (T − 20 min):** Launch the Colab script backstage so the initial ~62 GB model download and FP8 load finish prior to 7:15 PM. Because vLLM runs inside `setsid`, invoking the script again on stage opens `openbatrangs` immediately.
+> **Pre-talk warm-up (T - 15 min):** Open three browser tabs before taking the stage: **Tab 1** = this chapter in fullscreen slide mode (`F`), **Tab 2** = Thor Tigress Cub (`https://voltforge.tech/thor-tigress-cub`, Gemma 4, **Think** ON), **Tab 3** = Google Colab with `vllm-gemma4` warm, `openbatrangs --no-sandbox` open in `/content/project` with `/yolo` toggled on, and the left notebook cell pre-filled with `display(HTML(open("index.html").read()))`. Overlapping generation in Tab 3 with live chat in Tab 2 eliminates all dead airtime.
 
-1. **Architecture Walkthrough (Slide Deck, press `F`):** Step cleanly through **Slides 1 to 6** (`1`-`6`), narrating zero-port Tailscale sovereignty, the 5-Thor 100 GbE cluster, the 6-engine plane, live SVG streaming, the Colab 31B burst path, and the Rust `enum State` harness.
-2. **Tailscale Zero-Port Proof:** Execute `tailscale status` and `openbatrangs --thor` from the presentation laptop, showing direct `100.x.y.z` WireGuard routing, zero open home firewall ports, and live Blackwell GPU wattage/temperature/tok/s streaming from `/v1/system`.
-3. **Live Streaming Art Generation (Thor Tigress Cub):** Open `https://voltforge.tech/thor-tigress-cub`, select **Gemma 4**, and submit the verbatim **Seattle, Lake Washington, and Mount Rainier** prompt from Section 5.1. Watch `rich.js` render the layered vector artwork progressively stroke-by-stroke while tokens stream at ~55 tok/s.
-4. **Private Web Search & Multi-Modal PDF Reasoning:** Toggle **Web** on in Cub to demonstrate live citations grounded by local `127.0.0.1:8888` SearXNG, and attach a technical PDF to show client-side PDF.js extraction plus KaTeX and Mermaid output.
-5. **Agentic Interactive Art Studio in `openBatarangs` (Build, Verify & View Live):**
-   Paste the **Option B Interactive Art Studio prompt** from Section 5.1 into `openbatrangs --thor` (or Colab). Watch Gemma 4 step through `Ask` → `Stream` → `RunTools` inside the sandbox, generate `generate_seattle_art.py` + `test_studio.py` (emitting both a standalone animated `seattle_poster.svg` and a zero-`fetch` self-contained `index.html`), run `unittest` to prove XML validity, standalone visibility, non-overlapping `@keyframes`, window bounds, and geometric grounding, and clear the **Finish Gate**. On a local machine run `python3 -m http.server 8090` and open `http://127.0.0.1:8090`; in Google Colab render `index.html` inline via `IPython.display.HTML` or download `seattle_poster.svg` and `index.html` directly via `google.colab.files.download`. Click **Replay Live Draw**, then switch **Sunrise / Sunset / Aurora Night**, **Spring / Autumn**, and **Rain + Rainbow** on stage to close the talk on why **agentic harnesses with code + verification crush raw single-shot browser chat**.
+1. **0:00 - 2:30 | Sovereign Architecture Hook (Tab 1, Slides 1-3):** Narrate zero cloud APIs, zero open home firewall ports, 5 Jetson AGX Thors on 100 GbE + Tailscale WireGuard, the 6-engine plane, and Gemma 4 26B-A4B NVFP4 + MTP 3-tok draft (~55 tok/s at 262K context).
+2. **2:30 - 3:00 | Kick Off Autonomous Agent Early (Tab 3, Colab `openBatarangs` in `/yolo`):** Paste the **Stage 1 - Stage 5 Algorithmic Option B prompt** from Section 5.1 into `openbatrangs` (running Gemma 4 31B QAT + MTP at ~85 tok/s on A100). Point out live `drafting write_file` + GPU wattage/tok/s telemetry, then let it build and run `unittest` in the background while you demo browser chat.
+3. **3:00 - 6:00 | Sovereign Browser Chat: Live Web Search, PDF-to-SVG & Streaming Art (Tab 2, Thor Tigress Cub):**
+   - **Private Web Search (60s):** Toggle **Web ON** (`127.0.0.1:8888` SearXNG) and run the **Job Search Radar** prompt (Section 4.3) to stream a ranked table with Match % and direct clickable career links.
+   - **Paper-to-Material-SVG or Live Streaming Art (120s):** Attach a research paper PDF with the **Material Design 3 SVG** prompt (Section 4.3) or paste **Option A** (Section 5.1) so the audience watches `rich.js` paint vector paths live inside XSS-safe `<img src="blob:...">`. Call out the limit: raw browser chat has no runtime verification loop.
+4. **6:00 - 8:30 | The Reveal: Verified Interactive Art Studio (Tab 3, Colab `openBatarangs`):** Switch back to Colab where `openbatrangs` has passed `test_studio.py` (XML validity, 100% `url(#id)` integrity, zero sky ovals, grounded horizon) and cleared the **Finish Gate**. Click **Run** on the left `display(HTML(open("index.html").read()))` cell (or serve locally via `python3 -m http.server 8090`), click **Replay Live Draw**, and toggle **Sunrise / Sunset / Aurora Night**, **Spring / Autumn**, and **Rain + Rainbow** live on stage.
+5. **8:30 - 11:00 | Under the Hood: Rust Harness + Algorithmic Prompting (Tab 1, Slides 5-6):** Close on the deterministic Rust `enum State` machine, `bubblewrap` OS containment (~15 ms overhead, 0/12 escapes), LL(1) `<calls>` blocks, and Section 5.2's core takeaway: **adjectives fail on LLM art; compact 5-stage procedural algorithms + `unittest` gates turn local Gemma 4 into a reliable engineering engine.**
+6. **11:00 - 15:00 | Q&A (4 Minutes):** Address audience questions using Section 9's FAQ (Tailscale WireGuard vs Headscale, horizontal cluster isolation vs 100 GbE tensor sharding, `blob:` XSS isolation, and local hardware economics).
 
 ---
 
