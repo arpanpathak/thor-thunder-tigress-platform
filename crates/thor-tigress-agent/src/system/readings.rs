@@ -133,15 +133,22 @@ pub fn power_mode(output: &str) -> Option<String> {
 /// on Thor).
 pub fn board_power_watts(ina3221_root: &Path) -> Option<f64> {
     let rails = ina3221_rails(ina3221_root);
-    let watts = if let Some((_, vdd_in)) = rails.iter().find(|(label, _)| label == "VDD_IN") {
-        *vdd_in
-    } else if !rails.is_empty() {
-        rails.iter().map(|(_, power)| power).sum()
-    } else {
-        return None;
-    };
+    let watts = vdd_in_watts(&rails).or_else(|| summed_watts(&rails))?;
 
     Some((watts * 100.0).round() / 100.0)
+}
+
+/// Power of the `VDD_IN` rail when present (Jetson Orin total input).
+fn vdd_in_watts(rails: &[(String, f64)]) -> Option<f64> {
+    rails
+        .iter()
+        .find(|(label, _)| label == "VDD_IN")
+        .map(|(_, power)| *power)
+}
+
+/// Sum of all discovered rails, or `None` when none exist.
+fn summed_watts(rails: &[(String, f64)]) -> Option<f64> {
+    (!rails.is_empty()).then(|| rails.iter().map(|(_, power)| power).sum())
 }
 
 /// Labeled `(name, watts)` rails discovered under an INA3221 driver folder.
@@ -404,7 +411,7 @@ mod tests {
     }
 
     #[test]
-    fn thor_ina3221_sums_all_three_supply_rails() -> std::io::Result<()> {
+    fn thor_ina3221_sums_all_three_supply_rails() -> anyhow::Result<()> {
         let root = tempfile::tempdir()?;
         let hwmon = root.path().join("2-0040/hwmon/hwmon6");
         std::fs::create_dir_all(&hwmon)?;
@@ -423,7 +430,7 @@ mod tests {
     }
 
     #[test]
-    fn orin_ina3221_uses_vdd_in_without_double_counting_subrails() -> std::io::Result<()> {
+    fn orin_ina3221_uses_vdd_in_without_double_counting_subrails() -> anyhow::Result<()> {
         let root = tempfile::tempdir()?;
         let hwmon = root.path().join("1-0040/hwmon/hwmon1");
         std::fs::create_dir_all(&hwmon)?;
