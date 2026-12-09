@@ -202,59 +202,63 @@ Strict composition & craft rules (no placeholders, no shortcuts):
 - Foreground framing (`y=452..540`): Dark sloped left (`x=0..334`) and right (`x=668..1000`) hillsides (`#111A24`, `#0A1018`) lined with swaying 6-tier jagged dark evergreen-slate Douglas firs (`#0E1620`, `#13202C`, `#172734`, no single triangles) beside branching maple/cherry trees whose 5 layered canopy ellipses cycle Spring pink (`#F9A8D4`), Summer green (`#2D8A56`), Autumn orange/crimson (`#E85D2A`), and Winter frost (`#CBD5E1`) with drifting petals, finished with subtle `feTurbulence` lithograph grain (`opacity="0.06"`, `mix-blend-mode:overlay`).
 ```
 
-#### Option B: Agentic Interactive Art Studio in `openBatarangs` (Build, Verify, and Serve Live)
+#### Option B: Agentic Interactive Art Studio in `openBatarangs` (Algorithmic Procedural Generation + Verification)
 
-Instead of asking a chat window to type 400 blind coordinates, give **Gemma 4 inside `openBatarangs`** a real engineering task: write a procedural Python generator encoding the exact Pacific Northwest palette, atmospheric layering, reflections, and trigonometric landmarks, emit both a **100% standalone animated `seattle_poster.svg`** and a **zero-`fetch` interactive Material 3 studio (`index.html`)**, prove every geometric and rendering invariant in `unittest`, and view or download it live:
+Instead of asking an LLM to guess 400 blind coordinates from visual adjectives (*"volumetric clouds"*, *"jagged mountain"*), give **Gemma 4 inside `openBatarangs`** a compact **5-stage procedural art algorithm** to implement in Python, verify with a strict SVG integrity test suite (`unittest`), and render live:
 
 ```text
-Create a self-contained, zero-dependency, poster-grade Seattle & Mount Rainier Art Studio in this folder with two Python files (`generate_seattle_art.py` and `test_studio.py`). Target the exact atmospheric realism of a vintage Pacific Northwest travel poster meets Firewatch (rich multi-stop gradients, glacier shadow facets, mirrored lake reflections, volumetric shaded clouds, deep slate-evergreen framing, zero flat primary colors).
+Build a self-contained, zero-dependency, gallery-grade Seattle & Mount Rainier Art Studio in this folder with two Python files (`generate_seattle_art.py` and `test_studio.py`). Implement the 5-Stage Procedural Art Algorithm below in Python to emit BOTH `seattle_poster.svg` (must look complete and animate live standalone with ZERO JavaScript) AND `index.html` (embeds `<svg id="poster-svg" ...>` inline with zero `fetch()` / `DOMParser`).
 
-1. `generate_seattle_art.py`: Generates BOTH `seattle_poster.svg` (must look complete and animate live when opened standalone in any browser with ZERO JavaScript) AND `index.html` (embeds the full `<svg id="poster-svg" ...>` markup directly inline).
+STAGE 1 - PAINTER'S DEPTH STACK & NON-OVERLAPPING 28s TEMPORAL CYCLE (`viewBox="0 0 1000 540"`, `HORIZON_Y = 356`):
+- Define EVERY `<linearGradient>`, `<radialGradient>`, `<filter>`, and `<clipPath>` (`clip-sky`: `0..356`, `clip-lake`: `356..540`) inside `<defs>` BEFORE referencing any `url(#id)`. Never reference an undefined gradient ID.
+- Sky & Lake cross-fade: Place Sunrise as the always-visible base rect (`opacity: 1`). Stack Day, Sunset, and Night rects on top using 3 distinct non-overlapping `28s linear infinite` CSS `@keyframes`:
+  * `ph-day`: `0%,14%{opacity:0} 24%,52%{opacity:1} 64%,100%{opacity:0}`
+  * `ph-sunset`: `0%,50%{opacity:0} 60%,72%{opacity:1} 82%,100%{opacity:0}`
+  * `ph-night`: `0%,70%{opacity:0} 78%,94%{opacity:1} 100%{opacity:0}`
+- Palette stops:
+  * Sky: Sunrise `#5E6E9E -> #E5987E -> #FFD8A8`; Day `#2D6DB8 -> #6EB0DF -> #CFE8F7`; Sunset `#2D235A -> #A84A76 -> #E87D4B -> #F7BA63`; Night `#070B19 -> #111C38 -> #1E3052`.
+  * Lake: Sunrise `#F6BE8F -> #B97B84 -> #4A4D6D`; Day `#8BC4E6 -> #3E7FA9 -> #1F4A6D`; Sunset `#F09A59 -> #8B456F -> #2A214A`; Night `#1A2B4C -> #0D172E -> #060A15`.
+- NEVER set static `opacity: 0` on `.reveal-layer` inside `seattle_poster.svg`. Keep progressive "Live Draw" reveal CSS strictly inside `index.html`'s outer `<style>` using `@keyframes layerReveal` with `animation-fill-mode: both`.
 
-   NON-NEGOTIABLE ARCHITECTURE & STANDALONE RULES:
-   - NEVER use `fetch()`, `XMLHttpRequest`, or `DOMParser` in `index.html`.
-   - NEVER put static `opacity: 0` on `.reveal-layer` or any main scene layer inside `seattle_poster.svg` (opening `seattle_poster.svg` directly must NEVER show a blank/black canvas). Put any progressive "Live Draw" reveal animation exclusively inside `index.html`'s outer `<style>` using `@keyframes layerReveal` with `animation-fill-mode: both` so every layer settles at `opacity: 1`.
-   - NEVER animate CSS `--var` custom properties inside `@keyframes`. Use stacked `<linearGradient>` rects with explicit opacity keyframes that run by default with zero JS required.
-   - Pin `HORIZON_Y = 356` strictly (`viewBox="0 0 1000 540"`), clipped into `<clipPath id="clip-sky">` (`0..356`) and `<clipPath id="clip-lake">` (`356..540`).
+STAGE 2 - FRACTAL RIDGE SYNTHESIS FOR MOUNT RAINIER (`x=404..986`, grounded at `y=356`):
+- Do NOT draw Rainier as a smooth flat-topped Bezier blob. Sample `N = 28` x-coordinates across `[404, 986]` using a broad volcanic Gaussian envelope perturbed by deterministic multi-octave harmonic ridge noise:
+  `y_ridge(x) = 356 - 202 * exp(-((x - 700) / 145)^2) - 9*sin(0.06*x) - 5*cos(0.14*x)`
+- Derive ALL four mountain layers mathematically from that SAME `(x, y_ridge)` vertex array:
+  1. Distant hazy Cascade ridge behind (`#6E7FA3`, `opacity="0.45"`, solid hex fill).
+  2. Rainier massif body (`url(#rainier-body)`: `#6F86A8 -> #4B5F82 -> #344564`) closed cleanly down to `y=356`.
+  3. Serrated glacier snowcap (`url(#rainier-snow)`: `#FFFFFF -> #D7E6F5`) following the upper vertices down to a jagged sawtooth snowline `y_snow(x) = y_ridge(x) + 46 + 14*sin(0.11*x)` where `y_ridge(x) < 238`, plus 3 angled cool-blue shadow facet polygons (`#8EA6C9`, `#7D96BC`, `#6A83AA`, solid hex fills at `opacity="0.52"`) projecting down-right from the 3 highest peaks, plus a pink-coral alpenglow overlay (`url(#rainier-alpenglow)`: `#FFB4C6 -> #FF8C69`) animated at sunrise/sunset (`0-12%` and `62-72%`).
+  4. Two curved misty foothills in front (`#3B4968` at `opacity="0.72"`, `#27324C` at `opacity="0.88"`) grounding Rainier cleanly at `y=356`.
 
-   EXACT VISUAL CRAFT & COLOR PALETTE SPEC (use these cohesive hex stops, never bright blue/neon trees or generic flat colors):
-   - Sky & Lake 28-Second Living Cycle (Sunrise is the always-visible base rect; Day, Sunset, and Night stack on top with 3 distinct non-overlapping `28s linear infinite` keyframes: `.phase-day` 0-14% 0 / 24-52% 1 / 64-100% 0; `.phase-sunset` 0-50% 0 / 60-72% 1 / 82-100% 0; `.phase-night` 0-70% 0 / 78-94% 1 / 100% 0):
-     * Sky gradients: Sunrise `#5E6E9E -> #E5987E -> #FFD8A8`; Day `#2D6DB8 -> #6EB0DF -> #CFE8F7`; Sunset `#2D235A -> #A84A76 -> #E87D4B -> #F7BA63`; Night `#070B19 -> #111C38 -> #1E3052`.
-     * Synced Lake gradients: Sunrise `#F6BE8F -> #B97B84 -> #4A4D6D`; Day `#8BC4E6 -> #3E7FA9 -> #1F4A6D`; Sunset `#F09A59 -> #8B456F -> #2A214A`; Night `#1A2B4C -> #0D172E -> #060A15`.
-   - Celestial & Sky Atmosphere:
-     * 20 twinkling stars (`#FFF9E6`) + 2 blurred waving aurora borealis ribbons (`#22D3EE -> #34D399 -> #6EE7B7 -> #A78BFA -> #22D3EE`, `<feGaussianBlur stdDeviation="5"/>`) inside `.phase-night`.
-     * Glowing sun (`#FFF1B8` with `<feGaussianBlur stdDeviation="10"/>`) arcing smoothly across `M90,340 Q500,26 910,340` (`animateMotion dur="28s"`), plus a night crescent moon arcing across `M160,150 Q500,40 840,150`.
-     * Volumetric multi-stop shaded clouds (`#FFFFFF -> #FDE2C8 -> #94A3B8` and `#F8FAFC -> #CBD5E1 -> #64748B`) built from smooth cubic-Bezier silhouettes drifting slowly across the sky.
-     * Brief afternoon diagonal rain shower (34%-47% of cycle) followed by a soft blurred translucent rainbow arc (`#FF6B6B`, `#FFD166`, `#6EE7B7`, `#60A5FA`, `#C084FC` at `stop-opacity="0.35"`, strictly ordered stops `0%, 25%, 50%, 75%, 100%`) arching near Mount Rainier (42%-60% of cycle).
-   - Mount Rainier Massif (Right side, `x=404..986`, grounded cleanly at `y=356`):
-     * Distant hazy Cascade ridge behind (`#6E7FA3`, `opacity="0.45"`).
-     * Massive broad-shouldered volcanic silhouette (`#6F86A8 -> #4B5F82 -> #344564`) rising smoothly with cubic Beziers to a jagged 3-peak summit ridge (Liberty Cap, Columbia Crest `y=154`, Little Tahoma).
-     * Serrated upper glacier snowcap (`#FFFFFF -> #D7E6F5`) layered with 3 angled cool-blue glacier shadow facets (`#8EA6C9`, `#7D96BC`, `#6A83AA` at opacity `0.46..0.58`), plus a pink-coral sunrise/sunset alpenglow overlay (`#FFB4C6 -> #FF8C69`) fading in at 0-12% and 62-72%.
-     * Two curved misty layered foothills in front (`#3B4968` opacity `0.72` and `#27324C` opacity `0.88`) grounding the mountain into the horizon.
-   - Seattle Skyline (Left/center-left, `x=98..520`, grounded strictly at `y=356`):
-     * Overlapping multi-depth downtown silhouette (`#181C2E` foreground + `#121626` deeper midground) with Columbia Center setbacks, Smith Tower pyramidal spire (`#2B314C`), and varied skyscraper heights.
-     * Iconic Space Needle at `x=211`: two graceful inward-curving cubic-Bezier hourglass tripod legs + central core + cross-brace + layered flying-saucer deck (`rx=28`) with glowing night rim + tall spire (`y=206`) + blinking `#FF3B30` aviation beacon.
-     * Waterfront Great Wheel (`cx=498, cy=326, r=23`): grounded A-frame support legs + 16 spokes computed via `math.cos`/`math.sin` + 16 glowing `#FFD17A` gondola dots rotating smoothly around exact `transform-origin: 498px 326px`.
-     * Procedural warm `#FFE08A` night window grids (`width="2.8" height="3.2"`) generated strictly INSIDE each building's `(x, top_y, w, h)` bounds (`top_y + 4 <= wy <= HORIZON_Y - 6`, NEVER floating above roofs!) inside `.night-glow`.
-   - Lake Washington (`y=356..540`, clipped to `#clip-lake`):
-     * Four sky-synced gradient rects + soft vertically mirrored reflection of Rainier and the skyline (`transform="translate(0, 712) scale(1, -0.45)" opacity="0.28" filter="url(#soft-blur)"`).
-     * Moving radial water specular glow (`#FFF7D6 -> #FDE68A -> transparent`) synced to the sun/moon path + drifting horizontal `#FFF4D6` water shimmer bars.
-     * Detailed double-ended Washington State Ferry cruising smoothly at `y=386..424` (`@keyframes ferry` from `translateX(-170px)` to `translateX(1120px)`): `#0F6B43` hull, `#F8FAFC` car deck, `#FFFFFF` upper cabin, `#15803D` stripe, twin pilot houses, center funnel, 7 glowing `#FFE08A` windows, and soft `#E0F2FE` wake line.
-   - Grounded PNW Shoreline Hillsides & Seasonal Trees (`y=452..540`):
-     * Left (`x=0..334`) and right (`x=668..1000`) layered dark hillsides (`#111A24`, `#0A1018`) framing the water.
-     * Procedural `douglas_fir(x, base_y, h, w, fill)` generating 6 asymmetric zig-zag branch tiers per side (trace cleanly: apex -> left branch tips/notches top-to-bottom -> trunk base -> right branch tips/notches bottom-to-top -> `Z`, >= 18 vertices, zero single triangles) in deep dark evergreen-slate shades (`#0E1620`, `#13202C`, `#172734`, varied heights `118..182px`, NEVER bright blue or neon green), gently swaying around their trunk base.
-     * Procedural `seasonal_tree(x, base_y, h, flip)` with curved dark `#1E1722` branching trunk/limbs and 5 overlapping canopy ellipses (`foliage-a/b/c`) cycling Spring cherry pink (`#F9A8D4/#F472B6/#FBCFE8`), Summer green (`#2D8A56/#1E6F43/#3DA368`), Autumn burnt orange/crimson/gold (`#E85D2A/#C9381E/#F59E0B`), and Winter frost (`#CBD5E1/#E2E8F0/#94A3B8`) + drifting petals.
-   - Lithograph Polish:
-     * One final subtle paper-grain overlay (`<feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="3"/>` + `feColorMatrix saturate 0`) at `opacity="0.065"`, `style="mix-blend-mode:overlay"`, `pointer-events="none"`.
+STAGE 3 - SINGLE-PATH CUMULUS CLOUDS, ATMOSPHERE & OPTICALLY CORRECT REFLECTIONS:
+- CLOUDS RULE (CRITICAL): NEVER stack multiple ellipses to fake clouds, and NEVER draw circles/ovals wider than `rx=40` in the sky. Draw ONLY 2 compact, flat-bottomed cumulus cloud `<path>` silhouettes (width ~150px, height ~36px, flat base + 4 smooth top cubic-Bezier puffs), each filled with ONE vertical linearGradient (`#FFFFFF -> #FDE2C8 -> #94A3B8`) and drifting horizontally via CSS `@keyframes translateX(-180px -> 1160px)`.
+- Celestial & Weather: 20 twinkling stars (`#FFF9E6`, `r=1.0..1.7`) + 2 soft blurred aurora ribbons (`#22D3EE -> #34D399 -> #6EE7B7 -> #A78BFA`) inside `.phase-night`; glowing sun (`r=22`, `#FFF1B8`, `feGaussianBlur`) arcing `M90,340 Q500,26 910,340`; night crescent moon `<path>` arcing `M160,150 Q500,40 840,150`; animated afternoon diagonal rain shower (`@keyframes ph-rain` 34%-47%, 35 crisp diagonal `<line>` strokes falling via `@keyframes rain-fall`); and an animated soft blurred translucent rainbow arc (`@keyframes ph-rainbow` 42%-60%, stops strictly `0%, 25%, 50%, 75%, 100%`).
+- Lake Washington (`<g clip-path="url(#clip-lake)">`):
+  * Four sky-synced lake gradient rects.
+  * Mirrored reflection: ONE inner `<g transform="translate(0, 712) scale(1, -0.45)" opacity="0.28" filter="url(#soft-blur)">` containing simple reflection silhouette paths of Rainier and the skyline (NEVER put `clip-path="url(#clip-sky)"` inside this flipped group!).
+  * Water specular highlight: ONE soft radial-gradient `<ellipse cx="500" cy="396" rx="220" ry="48" fill="url(#lake-specular)">` shifting horizontally with the sun (NEVER animate a large white circle along the sky path!). Plus 6 thin horizontal `#FFF4D6` shimmer bars (`height="2.4"`).
+  * Double-ended Washington State Ferry (`y=386..424`, `@keyframes ferry` `translateX(-170px -> 1120px)`): `#0F6B43` hull, `#F8FAFC` car deck, `#FFFFFF` upper cabin, `#15803D` stripe, twin pilot houses, center green funnel, 7 glowing `#FFE08A` windows, and soft `#E0F2FE` wake line.
 
-   Interactive Material Design 3 Studio in `index.html`:
-   - Clean dark-slate card layout showcasing `#poster-svg` at full crisp aspect ratio, with progressive "Live Draw" reveal on load (animated purely in `index.html`'s outer CSS so standalone `seattle_poster.svg` stays 100% visible at `t=0`).
-   - Toolbar toggling classes on `#poster-svg`: Time of Day (`Auto Cycle`, `Sunrise`, `Afternoon`, `Sunset`, `Aurora Night`), Season (`Auto`, `Spring`, `Summer`, `Autumn`, `Winter`), `Rain + Rainbow` toggle, `Play / Pause` (`animation-play-state`), `Replay Live Draw`, and `Download SVG` (serializes a clean `#poster-svg` copy to `seattle_poster.svg` without any hidden reveal classes).
+STAGE 4 - PARAMETRIC ARCHITECTURAL SKYLINE (Left `x=98..520`, grounded strictly at `y=356`):
+- Overlapping multi-depth downtown silhouette (`#181C2E` foreground + `#121626` midground) with Columbia Center tiered setbacks and Smith Tower (narrow vertical tower shaft topped by a small pyramid spire `#2B314C`, NOT a giant ground-to-sky triangle).
+- Space Needle (`cx=211`): Compute two symmetric hyperbolic hourglass legs from `y=356` up to `y=249` using cubic Beziers curving inward at `y=295` (`M188,356 C198,320 202,286 196,249` and mirrored right leg) + center core touching the saucer directly (zero gap!) + layered flying-saucer deck (`cy=248, rx=28`) with glowing night rim + tall spire (`y=205`) + blinking `#FF3B30` beacon.
+- Waterfront Great Wheel (`cx=498, cy=326, r=23`): grounded A-frame support legs + outer/inner rim rings + 16 spokes & glowing `#FFD17A` gondolas via `math.cos`/`math.sin`, rotating smoothly around exact `transform-origin: 498px 326px`.
+- Night window grids: `#FFE08A` `2.8x3.2` rects inside `.night-glow`, strictly bounded inside each tower `[top_y + 6, 350]`.
 
-2. `test_studio.py`: Automated unittest suite that runs `generate_seattle_art.py` and asserts:
-   - `seattle_poster.svg` parses cleanly with `xml.etree.ElementTree`, has `viewBox="0 0 1000 540"`, and contains `@keyframes ph-day`, `@keyframes ph-sunset`, `@keyframes ph-night`.
-   - Standalone visibility invariant: `seattle_poster.svg` contains NO `.reveal-layer` rule setting `opacity: 0` (so opening the downloaded SVG standalone never produces a black/blank canvas).
-   - Geometric invariants: ferry elements sit strictly on Lake Washington (`356 <= y <= 500`), every night building window rect sits strictly inside `[160, 356]`, every Douglas fir path has >= 14 vertices and uses dark slate/evergreen fills (never bright blue), and rainbow gradient stops are monotonically non-decreasing.
+STAGE 5 - BOTANICAL SILHOUETTES, SEASONAL CYCLING & REFERENTIAL INTEGRITY:
+- Grounded dark left (`x=0..334`) and right (`x=668..1000`) shoreline hillsides (`#111A24`, `#0A1018`, base `y=540`).
+- Procedural `douglas_fir(x, base_y, h, w, fill)`: 6 asymmetric zig-zag branch tiers per side (apex -> left tips/notches -> trunk base -> right tips/notches -> `Z`, >= 20 vertices) in deep slate-evergreen (`#0E1620`, `#13202C`, `#172734`), placed 3 on left flank and 3 on right flank (`h=118..182px`). Wrap each fir in `<g class="sway" style="transform-origin:{x}px {base_y}px">` (NEVER generic `transform-origin: bottom`!).
+- Procedural `seasonal_tree(x, base_y, h, flip)`: Place ONLY 2 framing trees (one left `x=182`, one right `x=816`) with curved dark `#1E1722` branching trunks and 5 canopy ellipses using CSS classes `.foliage-a`, `.foliage-b`, `.foliage-c` animated smoothly across 28s (`Spring #F9A8D4/#F472B6/#FBCFE8 -> Summer #2D8A56/#1E6F43/#3DA368 -> Autumn #E85D2A/#C9381E/#F59E0B -> Winter #CBD5E1/#E2E8F0/#94A3B8`) + 6 gently drifting petals.
+- Subtle lithograph paper grain overlay (`<feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="3"/>` + `feColorMatrix saturate 0`, `opacity="0.06"`, `mix-blend-mode:overlay`, `pointer-events="none"`).
+
+Interactive Material Design 3 Studio in `index.html`:
+- Clean dark-slate card framing `#poster-svg` at full crisp 1000:540 aspect ratio, with progressive "Live Draw" reveal in `index.html`'s outer CSS only.
+- Controls below toggling classes on `#poster-svg`: Time of Day (`Auto Cycle`, `Sunrise`, `Afternoon`, `Sunset`, `Aurora Night`), Season (`Auto`, `Spring`, `Summer`, `Autumn`, `Winter`), `Rain + Rainbow` toggle, `Play / Pause`, `Replay Live Draw`, and `Download SVG`.
+
+2. `test_studio.py`: Automated unittest suite running `generate_seattle_art.py` and strictly asserting:
+   - `seattle_poster.svg` parses via `xml.etree.ElementTree`, has `viewBox="0 0 1000 540"`, and contains `@keyframes ph-day`, `@keyframes ph-sunset`, `@keyframes ph-night`, `@keyframes ph-rain`, `@keyframes ph-rainbow`.
+   - **Referential integrity gate:** Every `url(#id)` referenced anywhere in `seattle_poster.svg` MUST have a matching `id="..."` defined inside `<defs>` (zero broken black fills!).
+   - **Anti-oval / anti-blank gate:** NO `.reveal-layer` static `opacity: 0` inside `seattle_poster.svg`; NO `<ellipse>` inside the sky (`cy < 356`) with `rx > 40`; NO `transform-origin: bottom` on swaying trees.
+   - **Geometric bounds gate:** Ferry sits strictly on Lake Washington (`356 <= y <= 500`), every night building window rect sits strictly inside `[160, 356]`, every Douglas fir path has >= 18 vertices, and rainbow gradient stops are monotonically non-decreasing.
    - `index.html` embeds `<svg id="poster-svg"` inline, contains NO `fetch(` and NO `DOMParser`, and includes `Replay Live Draw` and `Download SVG`.
 
 Run `python3 generate_seattle_art.py` and `python3 -m unittest test_studio.py` until every test passes, then print both the local server command (`python3 -m http.server 8090`) and the Google Colab inline-preview & download snippet.
@@ -277,7 +281,51 @@ files.download("seattle_poster.svg")
 files.download("index.html")
 ```
 
-### 5.2 Why Browser Chat Alone Is Not Fully Reliable (Single-Shot Chat vs. Agentic Harness)
+### 5.2 Algorithmic Prompt Engineering: The 5-Stage Creative Art Pipeline
+
+A key practical lesson from benchmarking local Gemma 4 on generative art is that **adjectives fail where compact procedural algorithms succeed**. Telling a model *"draw volumetric clouds, a jagged mountain with glacier shadows, and swaying Douglas firs"* leaves every curve unconstrained, producing predictable visual artifacts: wall-to-wall overlapping oval clouds, flat-topped mountain blobs, undefined `url(#id)` gradients that render solid black, and CSS `transform-origin: bottom` pivots that swing trees sideways across the viewport.
+
+Replacing prose adjectives with a **high-level 5-stage procedural algorithm** gives the model deterministic mathematical structure while keeping creative freedom over lighting and detail:
+
+```text
+Algorithm: Procedural Atmospheric Vector Scene (Canvas W x H, Horizon Y_h)
+--------------------------------------------------------------------------
+Stage 1 (Depth & Temporal Stack):
+  Register all <defs> gradients/filters first; stack Base(opacity=1) + 3
+  non-overlapping trapezoidal @keyframes envelopes (day, sunset, night)
+  so scene luminance never drops to zero.
+
+Stage 2 (Fractal Ridge Synthesis):
+  Sample N points along a Gaussian volcanic profile + harmonic ridge noise:
+    y(x) = Y_h - A * exp(-((x - x0)/sigma)^2) - sum_k a_k * sin(w_k*x + phi_k)
+  Derive body, serrated snow skirt, directional glacier shadow polygons,
+  and alpenglow overlay from the SAME vertex array.
+
+Stage 3 (Atmospheric Optics & Single-Path Primitives):
+  Render cumulus clouds as ONE closed flat-bottom Bezier <path> per cloud
+  with a single vertical scattering gradient (never stacked solid ovals).
+  Mirror skyline/mountain into Lake clip via translate(0, 2*Y_h) scale(1, -0.45).
+
+Stage 4 (Parametric Landmarks):
+  Express architectural geometry via equations: hyperbolic hourglass tripod
+  Beziers (Space Needle), polar spoke loops (cx + r*cos(theta), cy + r*sin(theta)),
+  and bounded skyscraper window matrices (top_y + 6 <= y <= Y_h - 6).
+
+Stage 5 (Botanical Silhouettes & Referential Verification Gate):
+  Generate 6-tier asymmetric fir polygons with explicit numeric pivots
+  (transform-origin: x_i base_y), animate shared seasonal trees via CSS
+  palette keyframes, and assert 100% url(#id) referential integrity in unittest.
+```
+
+| Observed LLM Art Failure | Why Prose Prompting Causes It | Algorithmic Primitive & Automated Test Fix |
+|---|---|---|
+| **Giant static ovals plastered across the sky** | *"Volumetric clouds"* triggers loops of 3 stacked `<ellipse>` primitives + invalid `<animate attributeName="cx">` on `<g>`. | Specify a **single flat-bottom Bezier `<path>`** per cloud + CSS `translateX`, and assert `no sky <ellipse> has rx > 40`. |
+| **Solid black mountain patches** | Model references `url(#grad-rainier-shadows)` or `url(#grad-rainier-ridge)` without defining them in `<defs>`. | Add a **referential integrity regex test**: every `url(#id)` in the SVG must exist in `<defs>`. |
+| **Flat-topped blob mountain** | 4 guessed cubic-Bezier control points flatten the peak. | **Gaussian + harmonic ridge equation** sampled at `N=28` points, driving body, snowline, and glacier facets from one vertex array. |
+| **Trees swinging sideways across the screen** | CSS `transform-origin: bottom` in SVG pivots around the entire canvas center `(500, 540)` instead of each trunk base. | Emit per-tree `style="transform-origin:{x}px {base_y}px"` and forbid `transform-origin: bottom` in `test_studio.py`. |
+| **Standalone downloaded SVG opens solid black** | Static `.reveal-layer { opacity: 0; }` waits on JS from `index.html`. | Keep progressive reveal strictly in `index.html`'s outer CSS (`animation-fill-mode: both`) and assert zero static `opacity: 0` on reveal layers inside the SVG. |
+
+### 5.3 Why Browser Chat Alone Is Not Fully Reliable (Single-Shot Chat vs. Agentic Harness)
 
 Comparing Option A (Thor Tigress Cub browser chat) against Option B (`openBatarangs` agentic execution) exposes a fundamental boundary in local LLM systems engineering: **an autoregressive text stream has no runtime feedback loop**.
 
