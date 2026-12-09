@@ -598,6 +598,8 @@ fn fake_thor_report() -> serde_json::Value {
             "temperature_celsius": 41.0
         },
         "cpu": { "utilization_percent": null, "cores": 1 },
+        "board_power_watts": 47.44,
+        "power_mode": "MAXN",
         "models": [{ "id": "Gemma-4-26B-A4B-NVFP4", "engine": "tensorrt-edgellm" }]
     })
 }

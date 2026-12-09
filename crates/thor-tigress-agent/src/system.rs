@@ -35,6 +35,12 @@ const NVIDIA_SMI: [&str; 4] = [
     "--id=0",
 ];
 
+/// Command that reports the active Jetson power profile.
+const NVPMODEL: [&str; 2] = ["nvpmodel", "-q"];
+
+/// Sysfs driver folder holding Jetson INA3221 power monitors.
+const INA3221_DIR: &str = "/sys/bus/i2c/drivers/ina3221";
+
 /// One answer of `/v1/system`.
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 pub struct Report {
@@ -46,6 +52,12 @@ pub struct Report {
     pub gpu: Gpu,
     /// All CPU cores together.
     pub cpu: Cpu,
+    /// Total board power draw in watts from INA3221 sensors on Jetson.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub board_power_watts: Option<f64>,
+    /// Active Jetson power mode (e.g. `MAXN`), when available.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub power_mode: Option<String>,
     /// The models `/v1/models` lists.
     pub models: Vec<ServedModel>,
 }
@@ -103,6 +115,10 @@ pub struct Sources {
     pub cpu_interval: Duration,
     /// The file holding the hostname.
     pub hostname: PathBuf,
+    /// Sysfs INA3221 driver folder for total board power on Jetson.
+    pub ina3221_dir: PathBuf,
+    /// Program and arguments that print the active Jetson power mode.
+    pub power_mode_command: Vec<String>,
 }
 
 impl Sources {
@@ -116,6 +132,8 @@ impl Sources {
             stat: PathBuf::from("/proc/stat"),
             cpu_interval: CPU_INTERVAL,
             hostname: PathBuf::from("/proc/sys/kernel/hostname"),
+            ina3221_dir: PathBuf::from(INA3221_DIR),
+            power_mode_command: NVPMODEL.iter().map(ToString::to_string).collect(),
         }
     }
 }
@@ -209,12 +227,15 @@ async fn sample(
     models: impl FnOnce() -> Vec<ServedModel> + Send + 'static,
 ) -> Report {
     let listing = tokio::task::spawn_blocking(models);
+    let ina3221_dir = sources.ina3221_dir.clone();
+    let board_power = tokio::task::spawn_blocking(move || readings::board_power_watts(&ina3221_dir));
 
-    let (gpu_line, meminfo, cpu, hostname) = tokio::join!(
+    let (gpu_line, meminfo, cpu, hostname, mode_output) = tokio::join!(
         command_output(&sources.gpu_command, sources.gpu_timeout),
         read_text(&sources.meminfo),
         cpu(&sources.stat, sources.cpu_interval),
         read_text(&sources.hostname),
+        command_output(&sources.power_mode_command, sources.gpu_timeout),
     );
 
     let system_memory = meminfo.as_deref().and_then(readings::system_memory);
@@ -229,6 +250,8 @@ async fn sample(
         sampled_at_unix_ms: unix_ms(SystemTime::now()),
         gpu,
         cpu,
+        board_power_watts: board_power.await.ok().flatten(),
+        power_mode: mode_output.as_deref().and_then(readings::power_mode),
         models: listing.await.unwrap_or_default(),
     }
 }

@@ -37,10 +37,22 @@ pub fn fake_sources(folder: &Path) -> Outcome<Sources> {
     let meminfo = folder.join("meminfo");
     let stat = folder.join("stat");
     let hostname = folder.join("hostname");
+    let ina3221_dir = folder.join("ina3221");
+    let hwmon = ina3221_dir.join("2-0040/hwmon/hwmon6");
 
     std::fs::write(&meminfo, "MemTotal: 1000 kB\nMemAvailable: 250 kB\n")?;
     std::fs::write(&stat, "cpu  1 2 3 4 5 6 7 8 0 0\ncpu0 1 2 3 4 5 6 7\n")?;
     std::fs::write(&hostname, "thor\n")?;
+    std::fs::create_dir_all(&hwmon)?;
+    std::fs::write(hwmon.join("in1_label"), "VDD_GPU\n")?;
+    std::fs::write(hwmon.join("in1_input"), "19872\n")?;
+    std::fs::write(hwmon.join("curr1_input"), "920\n")?;
+    std::fs::write(hwmon.join("in2_label"), "VDD_CPU_SOC_MSS\n")?;
+    std::fs::write(hwmon.join("in2_input"), "19872\n")?;
+    std::fs::write(hwmon.join("curr2_input"), "760\n")?;
+    std::fs::write(hwmon.join("in3_label"), "VIN_SYS_5V0\n")?;
+    std::fs::write(hwmon.join("in3_input"), "5056\n")?;
+    std::fs::write(hwmon.join("curr3_input"), "2780\n")?;
 
     Ok(Sources {
         gpu_command: vec!["echo".to_string(), THOR_GPU_LINE.to_string()],
@@ -49,6 +61,8 @@ pub fn fake_sources(folder: &Path) -> Outcome<Sources> {
         stat,
         cpu_interval: Duration::ZERO,
         hostname,
+        ina3221_dir,
+        power_mode_command: vec!["echo".to_string(), "NV Power Mode: MAXN".to_string()],
     })
 }
 

@@ -40,6 +40,8 @@ async fn a_sample_reads_every_source() -> Result<()> {
                 utilization_percent: None,
                 cores: Some(1),
             },
+            board_power_watts: Some(47.44),
+            power_mode: Some("MAXN".to_string()),
             models: gemma(),
         }
     );
@@ -70,7 +72,9 @@ async fn sources_that_are_missing_measure_nothing() -> Result<()> {
         meminfo: nowhere.clone(),
         stat: nowhere.clone(),
         cpu_interval: Duration::ZERO,
-        hostname: nowhere,
+        hostname: nowhere.clone(),
+        ina3221_dir: nowhere.clone(),
+        power_mode_command: vec![nowhere.display().to_string()],
     };
 
     let report = Monitor::new(sources).report(Vec::new).await;
