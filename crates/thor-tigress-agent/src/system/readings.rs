@@ -2,7 +2,12 @@
 //! file, turned into numbers. Each function takes the text, so tests can give
 //! it fixed input; a value the text does not hold is `None`.
 
+use std::path::Path;
+
 use super::Gpu;
+
+/// Millivolts times milliamps per watt.
+const MICROWATTS_PER_WATT: f64 = 1_000_000.0;
 
 /// What `nvidia-smi` prints for a value it cannot measure, such as GPU
 /// memory on a machine whose GPU shares system RAM.
@@ -110,6 +115,90 @@ pub fn host_name(text: &str) -> Option<String> {
     let name = text.trim();
 
     (!name.is_empty()).then(|| name.to_string())
+}
+
+/// Active Jetson power mode from `nvpmodel -q`, such as `MAXN`.
+pub fn power_mode(output: &str) -> Option<String> {
+    output
+        .lines()
+        .find_map(|line| line.strip_prefix("NV Power Mode:"))
+        .map(str::trim)
+        .filter(|mode| !mode.is_empty())
+        .map(ToString::to_string)
+}
+
+/// Total board power draw in watts from an INA3221 driver directory such as
+/// `/sys/bus/i2c/drivers/ina3221`. Uses `VDD_IN` when present (Orin), else
+/// sums every labeled channel (`VDD_GPU`, `VDD_CPU_SOC_MSS`, `VIN_SYS_5V0`
+/// on Thor).
+pub fn board_power_watts(ina3221_root: &Path) -> Option<f64> {
+    let rails = ina3221_rails(ina3221_root);
+    let watts = vdd_in_watts(&rails).or_else(|| summed_watts(&rails))?;
+
+    Some((watts * 100.0).round() / 100.0)
+}
+
+/// Power of the `VDD_IN` rail when present (Jetson Orin total input).
+fn vdd_in_watts(rails: &[(String, f64)]) -> Option<f64> {
+    rails
+        .iter()
+        .find(|(label, _)| label == "VDD_IN")
+        .map(|(_, power)| *power)
+}
+
+/// Sum of all discovered rails, or `None` when none exist.
+fn summed_watts(rails: &[(String, f64)]) -> Option<f64> {
+    (!rails.is_empty()).then(|| rails.iter().map(|(_, power)| power).sum())
+}
+
+/// Labeled `(name, watts)` rails discovered under an INA3221 driver folder.
+fn ina3221_rails(ina3221_root: &Path) -> Vec<(String, f64)> {
+    let mut rails = Vec::new();
+    let Ok(devices) = std::fs::read_dir(ina3221_root) else {
+        return rails;
+    };
+
+    for device in devices.flatten() {
+        let Ok(hwmons) = std::fs::read_dir(device.path().join("hwmon")) else {
+            continue;
+        };
+        for hwmon in hwmons.flatten() {
+            collect_hwmon_rails(&hwmon.path(), &mut rails);
+        }
+    }
+
+    rails
+}
+
+/// Appends channels 1..=3 from one INA3221 `hwmon` directory.
+fn collect_hwmon_rails(hwmon: &Path, rails: &mut Vec<(String, f64)>) {
+    for channel in 1..=3 {
+        if let Some(rail) = read_ina3221_channel(hwmon, channel) {
+            rails.push(rail);
+        }
+    }
+}
+
+/// Reads one INA3221 channel's label and power in watts (`inN_input * currN_input`).
+fn read_ina3221_channel(hwmon: &Path, channel: u8) -> Option<(String, f64)> {
+    let label = std::fs::read_to_string(hwmon.join(format!("in{channel}_label")))
+        .ok()?
+        .trim()
+        .to_string();
+    if label.is_empty() {
+        return None;
+    }
+
+    let millivolts = read_u64(&hwmon.join(format!("in{channel}_input")))?;
+    let milliamps = read_u64(&hwmon.join(format!("curr{channel}_input")))?;
+    let watts = (millivolts as f64 * milliamps as f64) / MICROWATTS_PER_WATT;
+
+    Some((label, watts))
+}
+
+/// Reads a trimmed unsigned integer from a sysfs file.
+fn read_u64(path: &Path) -> Option<u64> {
+    std::fs::read_to_string(path).ok()?.trim().parse().ok()
 }
 
 /// The counters of `/proc/stat`'s first line, `cpu  user nice system idle
@@ -306,5 +395,58 @@ mod tests {
     fn the_hostname_is_the_trimmed_file() {
         assert_eq!(host_name("thor\n"), Some("thor".to_string()));
         assert_eq!(host_name("\n"), None);
+    }
+
+    #[test]
+    fn nvpmodel_output_gives_the_active_power_mode() {
+        assert_eq!(
+            power_mode("NV Power Mode: MAXN\n0\n"),
+            Some("MAXN".to_string())
+        );
+        assert_eq!(
+            power_mode("NV Power Mode: MAXN_SUPER\n0\n"),
+            Some("MAXN_SUPER".to_string())
+        );
+        assert_eq!(power_mode(""), None);
+    }
+
+    #[test]
+    fn thor_ina3221_sums_all_three_supply_rails() -> anyhow::Result<()> {
+        let root = tempfile::tempdir()?;
+        let hwmon = root.path().join("2-0040/hwmon/hwmon6");
+        std::fs::create_dir_all(&hwmon)?;
+        std::fs::write(hwmon.join("in1_label"), "VDD_GPU\n")?;
+        std::fs::write(hwmon.join("in1_input"), "19872\n")?;
+        std::fs::write(hwmon.join("curr1_input"), "920\n")?;
+        std::fs::write(hwmon.join("in2_label"), "VDD_CPU_SOC_MSS\n")?;
+        std::fs::write(hwmon.join("in2_input"), "19872\n")?;
+        std::fs::write(hwmon.join("curr2_input"), "760\n")?;
+        std::fs::write(hwmon.join("in3_label"), "VIN_SYS_5V0\n")?;
+        std::fs::write(hwmon.join("in3_input"), "5056\n")?;
+        std::fs::write(hwmon.join("curr3_input"), "2780\n")?;
+
+        assert_eq!(board_power_watts(root.path()), Some(47.44));
+        Ok(())
+    }
+
+    #[test]
+    fn orin_ina3221_uses_vdd_in_without_double_counting_subrails() -> anyhow::Result<()> {
+        let root = tempfile::tempdir()?;
+        let hwmon = root.path().join("1-0040/hwmon/hwmon1");
+        std::fs::create_dir_all(&hwmon)?;
+        std::fs::write(hwmon.join("in1_label"), "VDD_IN\n")?;
+        std::fs::write(hwmon.join("in1_input"), "19000\n")?;
+        std::fs::write(hwmon.join("curr1_input"), "600\n")?;
+        std::fs::write(hwmon.join("in2_label"), "VDD_CPU_GPU_CV\n")?;
+        std::fs::write(hwmon.join("in2_input"), "19000\n")?;
+        std::fs::write(hwmon.join("curr2_input"), "200\n")?;
+
+        assert_eq!(board_power_watts(root.path()), Some(11.4));
+        Ok(())
+    }
+
+    #[test]
+    fn missing_ina3221_reports_no_board_power() {
+        assert_eq!(board_power_watts(Path::new("/nonexistent/ina3221")), None);
     }
 }
