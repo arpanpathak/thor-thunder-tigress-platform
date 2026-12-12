@@ -1209,6 +1209,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "thor-agentic-corpus"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
 name = "thor-hammer-trainer"
 version = "0.1.0"
 dependencies = [
