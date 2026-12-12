@@ -8,8 +8,12 @@ use thor_agentic_corpus::build_directory;
 
 fn main() -> ExitCode {
     let mut args = env::args().skip(1);
-    let input_dir = args.next().map_or_else(|| PathBuf::from("train/agentic"), PathBuf::from);
-    let output_path = args.next().map_or_else(|| input_dir.join("dist/train.jsonl"), PathBuf::from);
+    let input_dir = args
+        .next()
+        .map_or_else(|| PathBuf::from("train/agentic"), PathBuf::from);
+    let output_path = args
+        .next()
+        .map_or_else(|| input_dir.join("dist/train.jsonl"), PathBuf::from);
 
     match build_directory(&input_dir, &output_path) {
         Ok(built) => {
@@ -23,7 +27,10 @@ fn main() -> ExitCode {
     }
 }
 
-fn print_summary(built: &[thor_agentic_corpus::trajectory::BuiltTrajectory], out: &std::path::Path) {
+fn print_summary(
+    built: &[thor_agentic_corpus::trajectory::BuiltTrajectory],
+    out: &std::path::Path,
+) {
     let total_calls: usize = built.iter().map(|b| b.validated_calls).sum();
     for item in built {
         println!(
@@ -33,5 +40,9 @@ fn print_summary(built: &[thor_agentic_corpus::trajectory::BuiltTrajectory], out
             item.validated_calls
         );
     }
-    println!("\nWrote {} trajectories ({total_calls} typed tool calls) -> {}", built.len(), out.display());
+    println!(
+        "\nWrote {} trajectories ({total_calls} typed tool calls) -> {}",
+        built.len(),
+        out.display()
+    );
 }

@@ -1,47 +1,51 @@
-//! Typed error definitions for trajectory parsing, LL(1) call validation, and export.
+//! Typed error hierarchy for trajectory ingestion, LL(1) `<calls>` parsing, and JSONL export.
+//!
+//! Every fallible operation in this crate returns [`CorpusResult`] rather than stringly-typed
+//! errors or `Box<dyn std::error::Error>`, allowing callers and tests to match structurally on
+//! filesystem, syntax, schema, and document-layout failures.
 
 use std::path::PathBuf;
 use thiserror::Error;
 
-/// Errors returned while reading, validating, or exporting agentic trajectories.
+/// Failures encountered while reading, validating, or exporting agentic training trajectories.
 #[derive(Debug, Error)]
 pub enum CorpusError {
-    /// Filesystem read or write failure.
+    /// An operating-system I/O operation failed while reading a trajectory or writing JSONL output.
     #[error("i/o error at {path}: {source}")]
     Io {
-        /// Path associated with the failed operation.
+        /// Filesystem path associated with the failed operation.
         path: PathBuf,
-        /// Underlying operating-system error.
+        /// Underlying OS error reported by `std::fs` or `std::io`.
         source: std::io::Error,
     },
-    /// JSON serialization failure.
+    /// Serializing a validated [`crate::trajectory::TrajectoryRecord`] to JSON failed.
     #[error("json serialization error: {0}")]
     Json(#[from] serde_json::Error),
-    /// Syntactic fault inside a `<calls>` block.
+    /// A `<calls>...</calls>` block violated the LL(1) lexical or syntactic grammar.
     #[error("invalid <calls> block at offset {offset}: {detail}")]
     CallSyntax {
-        /// Byte offset inside the block where parsing failed.
+        /// Zero-based UTF-8 byte offset within the `<calls>` block where parsing halted.
         offset: usize,
-        /// Description of the expected grammar construct.
+        /// Human-readable description of the expected token or delimiter.
         detail: String,
     },
-    /// Unknown tool name or invalid argument schema for a parsed call.
+    /// A syntactically valid call referenced an unknown tool or violated its typed parameter contract.
     #[error("invalid tool call `{tool}`: {detail}")]
     ToolSchema {
-        /// Name of the invoked tool.
+        /// Identifier of the tool that failed validation.
         tool: String,
-        /// Description of the missing, extra, or mistyped argument.
+        /// Description of the missing, unexpected, or mistyped parameter.
         detail: String,
     },
-    /// Structural error in a trajectory Markdown document.
+    /// A trajectory Markdown file violated the frontmatter or turn-ordering structure.
     #[error("invalid trajectory {path}: {detail}")]
     Trajectory {
-        /// Source trajectory file path.
+        /// Path to the malformed Markdown trajectory file.
         path: PathBuf,
-        /// Description of the structural violation.
+        /// Description of the violated structural invariant.
         detail: String,
     },
 }
 
-/// Convenience result alias for [`CorpusError`].
+/// Result alias parameterized by [`CorpusError`].
 pub type CorpusResult<T> = Result<T, CorpusError>;

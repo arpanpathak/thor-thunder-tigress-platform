@@ -1,4 +1,10 @@
-//! Trajectory Markdown parser and Gemma 4 JSONL serializer.
+//! Markdown trajectory parser and Gemma 4 training-sequence serializer.
+//!
+//! Each `.md` file contains YAML frontmatter (`id`, `category`, `tags`) followed by alternating
+//! `### User`, `### Thought`, `### Calls`, and `### Results` sections. Every `### Thought` must
+//! be paired immediately with a `### Calls` block validated by [`crate::call_block::parse_and_validate`],
+//! and every `### Results` section must be wrapped in `<results>...</results>` so loss-masking
+//! trainers treat tool observations as unmasked user context.
 
 use std::fs;
 use std::path::Path;
@@ -8,7 +14,10 @@ use serde::Serialize;
 use crate::call_block::parse_and_validate;
 use crate::error::{CorpusError, CorpusResult};
 
-/// Lean Staff Engineer system prompt shared across exported trajectories.
+/// Minimal system prompt declaring the `<calls>` contract and closed 11-tool signatures.
+///
+/// Behavioral policy (concise chain-of-thought, version checking, workspace hygiene, and
+/// deterministic editing) is encoded in the training trajectories rather than prompt prose.
 pub const SYSTEM_PROMPT: &str = "\
 You are a Staff Engineer. Think concisely, then emit one `<calls>` block per turn.
 
@@ -27,41 +36,44 @@ run_command(command) - Run a shell command.
 ask_user(question, options?, multiple?) - Ask the user a concise question.
 finish(summary) - End the task with the final summary.";
 
-/// One structured conversation turn exported in JSONL.
+/// A single model-agnostic conversation turn serialized inside [`TrajectoryRecord::messages`].
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct TurnMessage {
-    /// Conversation role (`system`, `user`, or `assistant`).
+    /// Speaker role: `"system"`, `"user"` (including `<results>` tool observations), or `"assistant"`.
     pub role: String,
-    /// Optional chain-of-thought reasoning emitted by the model.
+    /// Concise internal reasoning emitted prior to `<calls>`; omitted for non-assistant turns.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub thought: Option<String>,
-    /// Turn content (`<calls>` block, `<results>` payload, or prose).
+    /// Visible turn payload (`<calls>` block, `<results>` block, or user prompt).
     pub content: String,
 }
 
-/// Complete validated trajectory record serialized as one JSONL row.
+/// A validated multi-turn trajectory exported as one line of JSONL.
+///
+/// Both portable `messages` and pre-rendered Gemma 4 `text` are included so the same artifact
+/// supports downstream re-templating on Hugging Face and zero-preprocessing fine-tuning.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct TrajectoryRecord {
-    /// Unique identifier from frontmatter or filename stem.
+    /// Stable identifier from YAML frontmatter, defaulting to the source filename stem.
     pub id: String,
-    /// Provenance tag (`handcrafted:agentic`).
+    /// Provenance label identifying hand-crafted multi-turn agentic trajectories.
     pub source: String,
-    /// Primary engineering category.
+    /// Primary engineering or epistemic category (for example `intellectual-humility`).
     pub category: String,
-    /// Fine-grained topic and modality tags.
+    /// Fine-grained domain and modality tags (for example `rust`, `ask-user`, `svg-diagram`).
     pub tags: Vec<String>,
-    /// Portable structured conversation turns.
+    /// Ordered conversation turns starting with [`SYSTEM_PROMPT`].
     pub messages: Vec<TurnMessage>,
-    /// Pre-rendered Gemma 4 training sequence with thought channels.
+    /// Exact Gemma 4 sequence with `<|turn>model` and `<|channel>thought` delimiters.
     pub text: String,
 }
 
-/// Summary statistics returned after parsing one trajectory file.
+/// Output of compiling a single trajectory Markdown file, paired with validation counts.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BuiltTrajectory {
-    /// Serialized record ready for JSONL output.
+    /// Validated record ready for JSONL serialization.
     pub record: TrajectoryRecord,
-    /// Total number of LL(1)-validated tool calls inside the trajectory.
+    /// Number of typed [`crate::call_block::ToolCall`] invocations verified in this trajectory.
     pub validated_calls: usize,
 }
 
@@ -73,13 +85,20 @@ enum SectionKind {
     Results,
 }
 
+#[derive(Default)]
 struct Frontmatter {
     id: Option<String>,
     category: Option<String>,
     tags: Vec<String>,
 }
 
-/// Parses, validates, and renders a single trajectory Markdown file.
+/// Reads, validates, and renders a single Markdown trajectory file at `path`.
+///
+/// # Errors
+///
+/// Returns [`CorpusError::Io`] if `path` cannot be read, [`CorpusError::Trajectory`] if
+/// frontmatter or section pairing is invalid, or [`CorpusError::CallSyntax`] /
+/// [`CorpusError::ToolSchema`] if any embedded `<calls>` block fails LL(1) validation.
 pub fn build_trajectory(path: &Path) -> CorpusResult<BuiltTrajectory> {
     let raw = fs::read_to_string(path).map_err(|source| CorpusError::Io {
         path: path.to_path_buf(),
@@ -98,31 +117,30 @@ fn traj_err(path: &Path, detail: impl Into<String>) -> CorpusError {
 }
 
 fn parse_frontmatter<'a>(raw: &'a str, path: &Path) -> CorpusResult<(Frontmatter, &'a str)> {
-    let Some(after_open) = raw.strip_prefix("---\n") else {
-        return Err(traj_err(path, "missing opening YAML frontmatter `---`"));
-    };
-    let Some((header, body)) = after_open.split_once("\n---\n") else {
-        return Err(traj_err(path, "missing closing YAML frontmatter `---`"));
-    };
+    let after_open = raw
+        .strip_prefix("---\n")
+        .ok_or_else(|| traj_err(path, "missing opening YAML frontmatter `---`"))?;
+    let (header, body) = after_open
+        .split_once("\n---\n")
+        .ok_or_else(|| traj_err(path, "missing closing YAML frontmatter `---`"))?;
 
-    let mut meta = Frontmatter {
-        id: None,
-        category: None,
-        tags: Vec::new(),
-    };
+    let mut meta = Frontmatter::default();
     for line in header.lines().map(str::trim).filter(|l| !l.is_empty()) {
-        let Some((key, value)) = line.split_once(':') else {
-            return Err(traj_err(path, format!("malformed frontmatter line `{line}`")));
-        };
-        let val = value.trim();
-        match key.trim() {
-            "id" => meta.id = Some(val.to_string()),
-            "category" => meta.category = Some(val.to_string()),
-            "tags" => meta.tags = parse_tag_list(val),
-            _ => {}
-        }
+        let (key, value) = line
+            .split_once(':')
+            .ok_or_else(|| traj_err(path, format!("malformed frontmatter line `{line}`")))?;
+        apply_meta_field(&mut meta, key.trim(), value.trim());
     }
     Ok((meta, body))
+}
+
+fn apply_meta_field(meta: &mut Frontmatter, key: &str, value: &str) {
+    match key {
+        "id" => meta.id = Some(value.to_string()),
+        "category" => meta.category = Some(value.to_string()),
+        "tags" => meta.tags = parse_tag_list(value),
+        _ => {}
+    }
 }
 
 fn parse_tag_list(raw: &str) -> Vec<String> {
@@ -136,27 +154,31 @@ fn parse_tag_list(raw: &str) -> Vec<String> {
 }
 
 fn parse_sections(body: &str, path: &Path) -> CorpusResult<Vec<(SectionKind, String)>> {
-    let mut sections: Vec<(SectionKind, String)> = Vec::new();
+    let mut sections = Vec::new();
     let mut current: Option<(SectionKind, Vec<&str>)> = None;
 
     for line in body.lines() {
-        if let Some(next_kind) = match_heading(line) {
-            if let Some((kind, lines)) = current.take() {
-                sections.push((kind, lines.join("\n").trim().to_string()));
+        match (match_heading(line), &mut current) {
+            (Some(next), prev) => {
+                if let Some((kind, lines)) = prev.replace((next, Vec::new())) {
+                    sections.push((kind, lines.join("\n").trim().to_string()));
+                }
             }
-            current = Some((next_kind, Vec::new()));
-        } else if let Some((_, lines)) = current.as_mut() {
-            lines.push(line);
+            (None, Some((_, lines))) => lines.push(line),
+            (None, None) => {}
         }
     }
 
     if let Some((kind, lines)) = current {
         sections.push((kind, lines.join("\n").trim().to_string()));
     }
-    if sections.is_empty() {
-        return Err(traj_err(path, "no `### User / Thought / Calls / Results` sections found"));
+    match sections.is_empty() {
+        true => Err(traj_err(
+            path,
+            "no `### User / Thought / Calls / Results` sections found",
+        )),
+        false => Ok(sections),
     }
-    Ok(sections)
 }
 
 fn match_heading(line: &str) -> Option<SectionKind> {
@@ -212,14 +234,22 @@ fn append_turns(
         match kind {
             SectionKind::User => push_user_turn(messages, gemma, content),
             SectionKind::Results => push_results_turn(path, messages, gemma, content)?,
-            SectionKind::Thought => {
-                let Some((SectionKind::Calls, calls_text)) = iter.next() else {
-                    return Err(traj_err(path, "`### Thought` must be followed by `### Calls`"));
-                };
-                total_calls += push_model_turn(messages, gemma, content, calls_text)?;
-            }
+            SectionKind::Thought => match iter.next() {
+                Some((SectionKind::Calls, calls_text)) => {
+                    total_calls += push_model_turn(messages, gemma, content, calls_text)?;
+                }
+                _ => {
+                    return Err(traj_err(
+                        path,
+                        "`### Thought` must be followed by `### Calls`",
+                    ));
+                }
+            },
             SectionKind::Calls => {
-                return Err(traj_err(path, "unexpected `### Calls` without preceding `### Thought`"));
+                return Err(traj_err(
+                    path,
+                    "unexpected `### Calls` without preceding `### Thought`",
+                ));
             }
         }
     }
@@ -232,11 +262,16 @@ fn push_results_turn(
     gemma: &mut String,
     content: &str,
 ) -> CorpusResult<()> {
-    if !(content.starts_with("<results>") && content.ends_with("</results>")) {
-        return Err(traj_err(path, "Results section must wrap `<results>...</results>`"));
+    match content.starts_with("<results>") && content.ends_with("</results>") {
+        true => {
+            push_user_turn(messages, gemma, content);
+            Ok(())
+        }
+        false => Err(traj_err(
+            path,
+            "Results section must wrap `<results>...</results>`",
+        )),
     }
-    push_user_turn(messages, gemma, content);
-    Ok(())
 }
 
 fn push_model_turn(

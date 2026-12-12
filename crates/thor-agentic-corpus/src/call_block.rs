@@ -1,4 +1,23 @@
 //! LL(1) recursive-descent parser and closed-enum validator for `<calls>` blocks.
+//!
+//! Training trajectories invoke tools using plain-text programming-language syntax rather than
+//! JSON schemas so that server-side tool parsers cannot strip calls and multi-line source files
+//! require zero escaping inside triple-quoted verbatim strings (`"""..."""`).
+//!
+//! # Grammar
+//!
+//! Over a longest-match lexer, the grammar is LL(1), unambiguous, and parses in $O(n)$ time:
+//!
+//! ```text
+//! block    = "<calls>" , call , { call } , "</calls>" ;
+//! call     = ident , "(" , [ arg , { "," , arg } , [ "," ] ] , ")" , [ ";" ] ;
+//! arg      = ident , "=" , value ;
+//! value    = verbatim | string | list | int | bool ;
+//! ```
+//!
+//! Every parsed call is lowered into the closed 11-variant [`ToolCall`] enum; unknown tool names,
+//! missing required arguments, mistyped literals, and unexpected extra arguments are rejected
+//! before any record reaches training output.
 
 use std::collections::BTreeMap;
 
@@ -7,116 +26,147 @@ use crate::error::{CorpusError, CorpusResult};
 const BLOCK_OPEN: &str = "<calls>";
 const BLOCK_CLOSE: &str = "</calls>";
 
-/// A typed literal value permitted by the `<calls>` LL(1) grammar.
+/// A typed literal value accepted in argument position by the `<calls>` LL(1) grammar.
+///
+/// The grammar intentionally omits floating-point numbers, `null`, and nested maps because none
+/// of the 11 closed tool signatures require them.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CallValue {
-    /// Escaped or triple-quoted UTF-8 string.
+    /// Standard escaped double-quoted string or unescaped triple-quoted verbatim string.
     Str(String),
-    /// Signed 64-bit integer.
+    /// Signed 64-bit decimal integer literal.
     Int(i64),
-    /// Boolean literal (`true` or `false`).
+    /// Boolean keyword literal (`true` or `false`).
     Bool(bool),
-    /// Homogeneous or mixed list of values.
+    /// Bracketed list of literal values, supporting an optional trailing comma.
     List(Vec<CallValue>),
 }
 
-/// A raw parsed function call before typed schema dispatch.
+/// An untyped function call produced by the syntactic pass before [`ToolCall`] validation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RawCall {
-    /// Identifier of the invoked tool.
+    /// Tool identifier as written in the `<calls>` block.
     pub name: String,
-    /// Named arguments preserved in declaration order.
+    /// Named arguments keyed by parameter identifier; repeated keys resolve to the last value.
     pub args: BTreeMap<String, CallValue>,
 }
 
-/// Closed 11-tool action enum matching the deterministic `openbatrangs` contract.
+/// Closed 11-tool action enum enforcing typed boundary soundness over the agent harness.
+///
+/// Each variant carries strictly the parameters accepted by the corresponding tool, preventing
+/// stringly-typed dispatch and guaranteeing exhaustive matching across callers.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ToolCall {
-    /// Lists files under an optional relative directory.
+    /// Recursively lists files inside the workspace under `path` (or `.` when omitted).
     ListFiles {
-        /// Target directory path, defaulting to `.`.
+        /// Optional relative directory path within the workspace root.
         path: Option<String>,
     },
-    /// Reads lines from a file inside the workspace.
+    /// Reads whole lines of a UTF-8 text file inside the workspace.
     ReadFile {
-        /// Relative file path.
+        /// Required workspace-relative path of the file to inspect.
         path: String,
-        /// Optional starting line offset.
+        /// Optional 1-based starting line number.
         offset: Option<i64>,
-        /// Optional line limit.
+        /// Optional maximum number of lines to return.
         limit: Option<i64>,
-        /// Optional character cap.
+        /// Optional character budget capping the returned observation.
         max_chars: Option<i64>,
     },
-    /// Searches files with a regular expression.
+    /// Executes a regular-expression search across workspace files.
     GrepFiles {
-        /// Regex pattern.
+        /// Regular expression pattern matched against file contents.
         pattern: String,
-        /// Optional directory scope.
+        /// Optional relative directory or file restricting the search scope.
         path: Option<String>,
-        /// Optional match cap.
+        /// Optional upper bound on returned match lines.
         max_results: Option<i64>,
     },
-    /// Queries local web search.
+    /// Queries a local web-search gateway for up-to-date documentation or release notes.
     WebSearch {
-        /// Focused search query.
+        /// Focused natural-language or keyword search query.
         query: String,
     },
-    /// Fetches a public documentation URL.
+    /// Fetches and extracts readable text from a public documentation URL.
     WebRead {
-        /// Document URL.
+        /// Target HTTPS URL returned by search or cited by the user.
         url: String,
     },
-    /// Creates a new file with verbatim contents.
+    /// Creates a new workspace file with complete contents.
     WriteFile {
-        /// Target relative path.
+        /// Workspace-relative destination path for the new file.
         path: String,
-        /// Complete file text.
+        /// Full UTF-8 contents to write verbatim.
         content: String,
     },
-    /// Appends text to an existing file.
+    /// Appends additional UTF-8 text to an existing workspace file.
     AppendFile {
-        /// Target relative path.
+        /// Workspace-relative path of the existing file.
         path: String,
-        /// Text to append.
+        /// Verbatim text appended to the end of the file.
         content: String,
     },
-    /// Applies a deterministic exact-match replacement.
+    /// Applies a deterministic exact-match replacement inside an existing file.
     EditFile {
-        /// Target relative path.
+        /// Workspace-relative path of the file to modify.
         path: String,
-        /// Exact substring to locate.
+        /// Exact substring copied from a prior `read_file` observation.
         old_string: String,
-        /// Replacement text.
+        /// Drop-in replacement text for `old_string`.
         new_string: String,
-        /// Whether to replace every match.
+        /// When `true`, replaces every occurrence instead of requiring a unique match.
         replace_all: bool,
     },
-    /// Executes a shell command in the sandbox.
+    /// Runs a shell command inside the harness sandbox (for builds, tests, or linters).
     RunCommand {
-        /// Command line string.
+        /// Command line executed by the sandboxed shell.
         command: String,
     },
-    /// Pauses execution to ask the user a clarifying question.
+    /// Pauses the agent loop to ask the user a clarifying or policy question.
     AskUser {
-        /// Concise question text.
+        /// Concise question presented to the user.
         question: String,
-        /// Optional selectable choices.
+        /// Optional discrete choices the user may select from.
         options: Vec<String>,
-        /// Whether multiple options may be selected.
+        /// When `true`, permits selecting more than one entry from `options`.
         multiple: bool,
     },
-    /// Terminates the task with the user-facing summary.
+    /// Terminates the current task and delivers the final user-facing response.
     Finish {
-        /// Final answer or summary text.
+        /// Complete technical answer, diagram, or verified change summary.
         summary: String,
     },
 }
 
-/// Parses and validates a complete `<calls>...</calls>` block into typed [`ToolCall`] items.
+/// Parses a `<calls>...</calls>` block and validates every call against the closed [`ToolCall`] schema.
+///
+/// # Errors
+///
+/// Returns [`CorpusError::CallSyntax`] if the block is malformed, empty, missing `</calls>`, or
+/// followed by trailing text. Returns [`CorpusError::ToolSchema`] if any call names an unknown
+/// tool, omits a required parameter, passes an unexpected parameter, or supplies a wrong type.
+///
+/// # Examples
+///
+/// ```
+/// use thor_agentic_corpus::call_block::{ToolCall, parse_and_validate};
+///
+/// let block = "<calls>\nweb_search(query=\"rust edition 2024\");\n</calls>";
+/// let calls = parse_and_validate(block)?;
+/// assert_eq!(
+///     calls,
+///     vec![ToolCall::WebSearch {
+///         query: "rust edition 2024".to_string(),
+///     }]
+/// );
+/// # Ok::<(), thor_agentic_corpus::error::CorpusError>(())
+/// ```
 pub fn parse_and_validate(block: &str) -> CorpusResult<Vec<ToolCall>> {
-    let raw_calls = Parser::new(block).parse_block()?;
-    raw_calls.into_iter().map(ToolCall::try_from).collect()
+    Parser::new(block)
+        .parse_block()?
+        .into_iter()
+        .map(ToolCall::try_from)
+        .collect()
 }
 
 struct Parser<'a> {
@@ -133,6 +183,10 @@ impl<'a> Parser<'a> {
         &self.src[self.pos..]
     }
 
+    fn peek(&self) -> Option<u8> {
+        self.rest().as_bytes().first().copied()
+    }
+
     fn syntax_err(&self, detail: impl Into<String>) -> CorpusError {
         CorpusError::CallSyntax {
             offset: self.pos,
@@ -141,137 +195,129 @@ impl<'a> Parser<'a> {
     }
 
     fn skip_ws(&mut self) {
-        let skipped = self
+        self.pos += self
             .rest()
             .bytes()
             .take_while(u8::is_ascii_whitespace)
             .count();
-        self.pos += skipped;
+    }
+
+    fn expect_tag(&mut self, tag: &str, detail: &str) -> CorpusResult<()> {
+        self.skip_ws();
+        match self.rest().starts_with(tag) {
+            true => {
+                self.pos += tag.len();
+                Ok(())
+            }
+            false => Err(self.syntax_err(detail)),
+        }
+    }
+
+    fn consume_if(&mut self, byte: u8) -> bool {
+        self.skip_ws();
+        match self.peek() {
+            Some(b) if b == byte => {
+                self.pos += 1;
+                true
+            }
+            _ => false,
+        }
     }
 
     fn parse_block(&mut self) -> CorpusResult<Vec<RawCall>> {
-        self.skip_ws();
-        if !self.rest().starts_with(BLOCK_OPEN) {
-            return Err(self.syntax_err("block must start with <calls>"));
-        }
-        self.pos += BLOCK_OPEN.len();
-
+        self.expect_tag(BLOCK_OPEN, "block must start with <calls>")?;
         let mut calls = Vec::new();
         loop {
             self.skip_ws();
-            if self.rest().is_empty() {
-                return Err(self.syntax_err("missing closing </calls>"));
-            }
-            if self.rest().starts_with(BLOCK_CLOSE) {
-                self.pos += BLOCK_CLOSE.len();
-                break;
-            }
-            calls.push(self.parse_call()?);
-            self.skip_ws();
-            if self.rest().starts_with(';') {
-                self.pos += 1;
+            match self.rest() {
+                "" => return Err(self.syntax_err("missing closing </calls>")),
+                r if r.starts_with(BLOCK_CLOSE) => {
+                    self.pos += BLOCK_CLOSE.len();
+                    break;
+                }
+                _ => {
+                    calls.push(self.parse_call()?);
+                    self.consume_if(b';');
+                }
             }
         }
-
         self.skip_ws();
-        if !self.rest().is_empty() {
-            return Err(self.syntax_err("unexpected trailing text after </calls>"));
+        match (self.rest().is_empty(), calls.is_empty()) {
+            (false, _) => Err(self.syntax_err("unexpected trailing text after </calls>")),
+            (true, true) => Err(self.syntax_err("<calls> block contains no call")),
+            (true, false) => Ok(calls),
         }
-        if calls.is_empty() {
-            return Err(self.syntax_err("<calls> block contains no call"));
-        }
-        Ok(calls)
     }
 
     fn parse_ident(&mut self) -> CorpusResult<String> {
         self.skip_ws();
-        let bytes = self.rest().as_bytes();
-        let Some(&first) = bytes.first() else {
-            return Err(self.syntax_err("expected identifier"));
-        };
-        if !(first.is_ascii_alphabetic() || first == b'_') {
-            return Err(self.syntax_err("expected identifier"));
+        match self.peek() {
+            Some(b) if b.is_ascii_alphabetic() || b == b'_' => {
+                let len = self
+                    .rest()
+                    .bytes()
+                    .take_while(|b| b.is_ascii_alphanumeric() || *b == b'_')
+                    .count();
+                let ident = self.rest()[..len].to_string();
+                self.pos += len;
+                Ok(ident)
+            }
+            _ => Err(self.syntax_err("expected identifier")),
         }
-        let len = bytes
-            .iter()
-            .take_while(|&&b| b.is_ascii_alphanumeric() || b == b'_')
-            .count();
-        let ident = self.rest()[..len].to_string();
-        self.pos += len;
-        Ok(ident)
     }
 
     fn parse_call(&mut self) -> CorpusResult<RawCall> {
         let name = self.parse_ident()?;
-        self.skip_ws();
-        if !self.rest().starts_with('(') {
-            return Err(self.syntax_err(format!("expected `(` after `{name}`")));
-        }
-        self.pos += 1;
-
+        self.expect_tag("(", &format!("expected `(` after `{name}`"))?;
         let mut args = BTreeMap::new();
         loop {
-            self.skip_ws();
-            if self.rest().starts_with(')') {
-                self.pos += 1;
+            if self.consume_if(b')') {
                 return Ok(RawCall { name, args });
             }
             let (key, value) = self.parse_arg()?;
             args.insert(key, value);
             self.skip_ws();
-            if self.rest().starts_with(',') {
-                self.pos += 1;
-            } else if !self.rest().starts_with(')') {
-                return Err(self.syntax_err(format!("expected `,` or `)` in `{name}`")));
+            match self.peek() {
+                Some(b',') => self.pos += 1,
+                Some(b')') => {}
+                _ => return Err(self.syntax_err(format!("expected `,` or `)` in `{name}`"))),
             }
         }
     }
 
     fn parse_arg(&mut self) -> CorpusResult<(String, CallValue)> {
         let key = self.parse_ident()?;
-        self.skip_ws();
-        if !self.rest().starts_with('=') {
-            return Err(self.syntax_err(format!("expected `=` after argument `{key}`")));
-        }
-        self.pos += 1;
+        self.expect_tag("=", &format!("expected `=` after argument `{key}`"))?;
         Ok((key, self.parse_value()?))
     }
 
     fn parse_value(&mut self) -> CorpusResult<CallValue> {
         self.skip_ws();
-        let rest = self.rest();
-        if rest.starts_with("\"\"\"") {
-            return self.parse_verbatim().map(CallValue::Str);
+        match self.rest() {
+            r if r.starts_with("\"\"\"") => self.parse_verbatim().map(CallValue::Str),
+            r if r.starts_with('"') => self.parse_string().map(CallValue::Str),
+            r if r.starts_with('[') => self.parse_list().map(CallValue::List),
+            r if r.starts_with("true") => {
+                self.pos += 4;
+                Ok(CallValue::Bool(true))
+            }
+            r if r.starts_with("false") => {
+                self.pos += 5;
+                Ok(CallValue::Bool(false))
+            }
+            _ if matches!(self.peek(), Some(b'-' | b'0'..=b'9')) => {
+                self.parse_int().map(CallValue::Int)
+            }
+            _ => Err(self.syntax_err("unexpected value token")),
         }
-        if rest.starts_with('"') {
-            return self.parse_string().map(CallValue::Str);
-        }
-        if rest.starts_with('[') {
-            return self.parse_list().map(CallValue::List);
-        }
-        if rest.starts_with("true") {
-            self.pos += 4;
-            return Ok(CallValue::Bool(true));
-        }
-        if rest.starts_with("false") {
-            self.pos += 5;
-            return Ok(CallValue::Bool(false));
-        }
-        if rest
-            .as_bytes()
-            .first()
-            .is_some_and(|&b| b == b'-' || b.is_ascii_digit())
-        {
-            return self.parse_int().map(CallValue::Int);
-        }
-        Err(self.syntax_err("unexpected value token"))
     }
 
     fn parse_verbatim(&mut self) -> CorpusResult<String> {
         self.pos += 3;
-        let Some(end) = self.rest().find("\"\"\"") else {
-            return Err(self.syntax_err("unterminated triple-quoted string"));
-        };
+        let end = self
+            .rest()
+            .find("\"\"\"")
+            .ok_or_else(|| self.syntax_err("unterminated triple-quoted string"))?;
         let content = self.rest()[..end].to_string();
         self.pos += end + 3;
         Ok(content)
@@ -282,16 +328,14 @@ impl<'a> Parser<'a> {
         let mut out = String::new();
         let mut chars = self.rest().char_indices();
         while let Some((idx, ch)) = chars.next() {
-            if ch == '"' {
-                self.pos += idx + 1;
-                return Ok(out);
+            match ch {
+                '"' => {
+                    self.pos += idx + 1;
+                    return Ok(out);
+                }
+                '\\' => out.push(decode_escape(chars.next().map(|(_, c)| c), self.pos + idx)?),
+                other => out.push(other),
             }
-            let decoded = if ch == '\\' {
-                decode_escape(chars.next().map(|(_, c)| c), self.pos + idx)?
-            } else {
-                ch
-            };
-            out.push(decoded);
         }
         Err(self.syntax_err("unterminated string literal"))
     }
@@ -300,41 +344,36 @@ impl<'a> Parser<'a> {
         self.pos += 1;
         let mut items = Vec::new();
         loop {
-            self.skip_ws();
-            if self.rest().starts_with(']') {
-                self.pos += 1;
+            if self.consume_if(b']') {
                 return Ok(items);
             }
             items.push(self.parse_value()?);
             self.skip_ws();
-            if self.rest().starts_with(',') {
-                self.pos += 1;
-                continue;
+            match self.peek() {
+                Some(b',') => self.pos += 1,
+                Some(b']') => {}
+                _ => return Err(self.syntax_err("expected `,` or `]` in list")),
             }
-            if self.rest().starts_with(']') {
-                self.pos += 1;
-                return Ok(items);
-            }
-            return Err(self.syntax_err("expected `,` or `]` in list"));
         }
     }
 
     fn parse_int(&mut self) -> CorpusResult<i64> {
-        let bytes = self.rest().as_bytes();
-        let sign = usize::from(bytes.first() == Some(&b'-'));
-        let digits = bytes[sign..]
+        let sign = usize::from(self.peek() == Some(b'-'));
+        let digits = self.rest().as_bytes()[sign..]
             .iter()
-            .take_while(|&&b| b.is_ascii_digit())
+            .take_while(|b| b.is_ascii_digit())
             .count();
-        if digits == 0 {
-            return Err(self.syntax_err("expected integer digits"));
+        match digits {
+            0 => Err(self.syntax_err("expected integer digits")),
+            n => {
+                let slice = &self.rest()[..sign + n];
+                let value = slice
+                    .parse::<i64>()
+                    .map_err(|_| self.syntax_err(format!("invalid integer `{slice}`")))?;
+                self.pos += sign + n;
+                Ok(value)
+            }
         }
-        let slice = &self.rest()[..sign + digits];
-        let value = slice
-            .parse::<i64>()
-            .map_err(|_| self.syntax_err(format!("invalid integer `{slice}`")))?;
-        self.pos += sign + digits;
-        Ok(value)
     }
 }
 
@@ -418,7 +457,10 @@ fn build_write_call(tool: &str, args: &mut BTreeMap<String, CallValue>) -> Corpu
     }
 }
 
-fn build_control_call(tool: &str, args: &mut BTreeMap<String, CallValue>) -> CorpusResult<ToolCall> {
+fn build_control_call(
+    tool: &str,
+    args: &mut BTreeMap<String, CallValue>,
+) -> CorpusResult<ToolCall> {
     match tool {
         "run_command" => Ok(ToolCall::RunCommand {
             command: req_str(args, tool, "command")?,
@@ -486,24 +528,28 @@ fn opt_str_list(
     tool: &str,
     key: &str,
 ) -> CorpusResult<Vec<String>> {
-    let Some(val) = args.remove(key) else {
-        return Ok(Vec::new());
-    };
-    let CallValue::List(items) = val else {
-        return Err(schema_err(tool, format!("`{key}` must be a list of strings")));
-    };
-    items
-        .into_iter()
-        .map(|item| match item {
-            CallValue::Str(s) => Ok(s),
-            _ => Err(schema_err(tool, format!("`{key}` elements must be strings"))),
-        })
-        .collect()
+    match args.remove(key) {
+        None => Ok(Vec::new()),
+        Some(CallValue::List(items)) => items
+            .into_iter()
+            .map(|item| match item {
+                CallValue::Str(s) => Ok(s),
+                _ => Err(schema_err(
+                    tool,
+                    format!("`{key}` elements must be strings"),
+                )),
+            })
+            .collect(),
+        Some(_) => Err(schema_err(
+            tool,
+            format!("`{key}` must be a list of strings"),
+        )),
+    }
 }
 
 fn reject_extra_args(args: &BTreeMap<String, CallValue>, tool: &str) -> CorpusResult<()> {
-    if let Some(extra) = args.keys().next() {
-        return Err(schema_err(tool, format!("unexpected argument `{extra}`")));
+    match args.keys().next() {
+        Some(extra) => Err(schema_err(tool, format!("unexpected argument `{extra}`"))),
+        None => Ok(()),
     }
-    Ok(())
 }

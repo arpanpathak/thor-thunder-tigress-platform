@@ -93,7 +93,9 @@ mod tests {
     #[test]
     fn rejects_unknown_tool_and_extra_args() {
         assert!(parse_and_validate("<calls>\nunknown_tool(x=\"1\");\n</calls>").is_err());
-        assert!(parse_and_validate("<calls>\nweb_search(query=\"q\", bogus=\"1\");\n</calls>").is_err());
+        assert!(
+            parse_and_validate("<calls>\nweb_search(query=\"q\", bogus=\"1\");\n</calls>").is_err()
+        );
         assert!(parse_and_validate("<calls>\n</calls>").is_err());
     }
 
