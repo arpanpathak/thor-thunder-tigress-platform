@@ -66,9 +66,12 @@ Fullstack private LLM cloud platform for edge hardware: multi-engine model servi
   26B-A4B and Qwen3.6 35B-A3B are served now. Speeds in
   [Engines and models](#engines-and-models).
 - Chat UI: web search with citations, image and PDF attachments up to 200 MB.
-- Eval: `spark` scores model output for prose and code quality.
-- Training data: 13,114 examples, 6.5M tokens, 35 sources. Fine-tune not
-  started, see [Status](#status).
+- Training data: [Scientific Computing and Autonomous Systems Programming](https://huggingface.co/datasets/arpanpathak/scientific-computing-and-autonomous-systems-programming)
+  (Apache 2.0 on Hugging Face; 511 LL(1)-validated examples, ~1.16M tokens,
+  216 inline SVG diagrams; [interactive browser viewer](https://huggingface.co/spaces/arpanpathak/scientific-computing-and-autonomous-systems-programming-viewer)).
+- Fine-tuning: Gemma 4 26B-A4B BF16 LoRA completed on Jetson AGX Thor (156
+  steps, 2 epochs, 1h54m at ~40 W, `train_loss = 0.93`, final `loss = 0.84`);
+  merge to BF16 and NVFP4 export next, see [Status](#status).
 
 Docs: https://arpanpathak.github.io/thor-thunder-tigress-platform/
 (`mdbook serve book` to build locally).
@@ -232,9 +235,8 @@ The logos belong to their owners; where each one comes from is listed in
 
 | Stage | State |
 |---|---|
-| 0. Slop and rule checker (`spark`) | Done. It has scored the two baseline models in `runs/` |
-| 1. Training data | Done: 13,114 examples, about 6.5M tokens, from 35 sources |
-| 2. QLoRA on the Thor: train, merge, quantize, serve, score before and after | Not started |
+| 0. Training data | Published on Hugging Face: [scientific-computing-and-autonomous-systems-programming](https://huggingface.co/datasets/arpanpathak/scientific-computing-and-autonomous-systems-programming) (511 LL(1)-validated examples, ~1.16M tokens, 216 SVG diagrams) |
+| 1. BF16 LoRA on the Thor | Trained Gemma 4 26B-A4B (37.17M LoRA params, 156 steps, 2 epochs, `train_loss = 0.93`); merge to BF16, NVFP4 quantization, and controlled benchmark next |
 | 3. Distillation: keep the teacher's answers that pass the checker and compile | The question generator is written and tested against a stand-in server |
 | 4. A small trainer in Rust with Candle | Only if it earns its place |
 
