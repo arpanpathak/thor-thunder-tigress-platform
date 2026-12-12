@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "thor-lora"
+version = "0.1.0"
+description = "Typed BF16/QLoRA fine-tuning and ModelOpt NVFP4 export pipeline for Gemma 4 on Jetson AGX Thor."
+requires-python = ">=3.10"
+dependencies = [
+    "datasets>=3.0",
+    "peft>=0.15",
+    "tomli>=2.0; python_version < '3.11'",
+    "torch>=2.6",
+    "transformers>=5.0",
+]
+
+[project.optional-dependencies]
+quant = ["nvidia-modelopt>=0.49"]
+dev = ["pytest>=8.0", "mypy>=1.11", "ruff>=0.6"]
+
+[project.scripts]
+thor-lora = "thor_lora.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_ignores = true
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "C90", "ANN"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 3
