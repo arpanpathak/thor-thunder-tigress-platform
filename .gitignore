@@ -8,3 +8,5 @@ CLAUDE.md
 attic/
 labels/
 __pycache__/
+
+train/agentic/dist/
