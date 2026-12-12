@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
 members = [
+    "crates/thor-agentic-corpus",
     "crates/thor-hammer-trainer",
     "crates/thor-lasso-distiller",
     "crates/thor-spark-safety-eval",

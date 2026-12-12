@@ -58,7 +58,7 @@ tags: [cuda-oxide, web-search, ask-user, rust]
 ## Build, validate, and export
 
 ```bash
-python3 train/agentic/build_dataset.py
+cargo run -p thor-agentic-corpus -- train/agentic
 ```
 
 This validates every `<calls>` block against the LL(1) grammar and closed 11-tool set, checks embedded Rust code with `target/release/spark` (when available), and writes `train/agentic/dist/train.jsonl`.

@@ -1,0 +1,13 @@
+[package]
+name = "thor-agentic-corpus"
+version = "0.1.0"
+edition = "2024"
+description = "LL(1) call-block validator and Gemma 4 JSONL exporter for hand-crafted agentic trajectories."
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.151"
+thiserror = "2"
