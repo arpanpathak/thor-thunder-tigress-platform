@@ -181,13 +181,24 @@ mod tests {
         );
     }
 
-    #[test]
-    fn rejects_malformed_trajectories() -> Result<(), Box<dyn std::error::Error>> {
-        let dir = env::temp_dir().join("thor_agentic_bad_traj_test");
-        if dir.exists() {
-            fs::remove_dir_all(&dir)?;
+    fn io_err(path: &Path, source: std::io::Error) -> CorpusError {
+        CorpusError::Io {
+            path: path.to_path_buf(),
+            source,
         }
-        fs::create_dir_all(&dir)?;
+    }
+
+    fn reset_dir(dir: &Path) -> Result<(), CorpusError> {
+        if dir.exists() {
+            fs::remove_dir_all(dir).map_err(|e| io_err(dir, e))?;
+        }
+        fs::create_dir_all(dir).map_err(|e| io_err(dir, e))
+    }
+
+    #[test]
+    fn rejects_malformed_trajectories() -> Result<(), CorpusError> {
+        let dir = env::temp_dir().join("thor_agentic_bad_traj_test");
+        reset_dir(&dir)?;
 
         let bad_cases = [
             "no frontmatter",
@@ -201,29 +212,30 @@ mod tests {
 
         for (i, content) in bad_cases.iter().enumerate() {
             let p = dir.join(format!("bad_{i}.md"));
-            fs::write(&p, content)?;
+            fs::write(&p, content).map_err(|e| io_err(&p, e))?;
             assert!(build_trajectory(&p).is_err());
-            fs::remove_file(&p)?;
+            fs::remove_file(&p).map_err(|e| io_err(&p, e))?;
         }
 
-        fs::remove_dir_all(&dir)?;
-        Ok(())
+        fs::remove_dir_all(&dir).map_err(|e| io_err(&dir, e))
     }
 
     #[test]
-    fn builds_directory_and_skips_readme() -> Result<(), Box<dyn std::error::Error>> {
+    fn builds_directory_and_skips_readme() -> Result<(), CorpusError> {
         let dir = env::temp_dir().join("thor_agentic_dir_ok_test");
-        if dir.exists() {
-            fs::remove_dir_all(&dir)?;
-        }
-        fs::create_dir_all(&dir)?;
+        reset_dir(&dir)?;
 
-        fs::write(dir.join("README.md"), "# ignored")?;
-        fs::write(dir.join("notes.txt"), "ignored")?;
-        fs::write(
-            dir.join("01-valid.md"),
-            "---\ncategory: test\ntags: [a, b]\n---\n\n### User\nhi\n\n### Thought\ncheck\n\n### Calls\n<calls>\nlist_files();\n</calls>\n\n### Results\n<results>\nok\n</results>\n",
-        )?;
+        for (name, body) in [
+            ("README.md", "# ignored"),
+            ("notes.txt", "ignored"),
+            (
+                "01-valid.md",
+                "---\ncategory: test\ntags: [a, b]\n---\n\n### User\nhi\n\n### Thought\ncheck\n\n### Calls\n<calls>\nlist_files();\n</calls>\n\n### Results\n<results>\nok\n</results>\n",
+            ),
+        ] {
+            let p = dir.join(name);
+            fs::write(&p, body).map_err(|e| io_err(&p, e))?;
+        }
 
         let out_jsonl = dir.join("nested/train.jsonl");
         let built = build_directory(&dir, &out_jsonl)?;
@@ -232,8 +244,7 @@ mod tests {
         assert!(out_jsonl.is_file());
         assert!(build_directory(&dir.join("missing"), &out_jsonl).is_err());
 
-        fs::remove_dir_all(&dir)?;
-        Ok(())
+        fs::remove_dir_all(&dir).map_err(|e| io_err(&dir, e))
     }
 
     #[test]

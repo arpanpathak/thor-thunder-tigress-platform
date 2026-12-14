@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use thor_agentic_corpus::build_directory;
+use thor_agentic_corpus::error::{CorpusError, CorpusResult};
 use thor_agentic_corpus::trajectory::BuiltTrajectory;
 
 fn main() -> ExitCode {
@@ -40,8 +41,13 @@ fn write_summary(
     built: &[BuiltTrajectory],
     out_path: &Path,
     out: &mut impl Write,
-) -> io::Result<()> {
+) -> CorpusResult<()> {
     let total_calls: usize = built.iter().map(|b| b.validated_calls).sum();
+    let map_io = |source: io::Error| CorpusError::Io {
+        path: out_path.to_path_buf(),
+        source,
+    };
+
     for item in built {
         writeln!(
             out,
@@ -49,14 +55,17 @@ fn write_summary(
             item.record.id,
             item.record.messages.len(),
             item.validated_calls
-        )?;
+        )
+        .map_err(map_io)?;
     }
+
     writeln!(
         out,
         "\nWrote {} trajectories ({total_calls} typed tool calls) -> {}",
         built.len(),
         out_path.display()
     )
+    .map_err(map_io)
 }
 
 #[cfg(test)]
@@ -64,17 +73,25 @@ mod tests {
     use super::*;
     use std::fs;
 
+    fn io_err(path: &Path, source: io::Error) -> CorpusError {
+        CorpusError::Io {
+            path: path.to_path_buf(),
+            source,
+        }
+    }
+
     #[test]
-    fn cli_writes_summary_and_returns_success() -> Result<(), Box<dyn std::error::Error>> {
+    fn cli_writes_summary_and_returns_success() -> CorpusResult<()> {
         let dir = env::temp_dir().join("thor_agentic_cli_ok");
         if dir.exists() {
-            fs::remove_dir_all(&dir)?;
+            fs::remove_dir_all(&dir).map_err(|e| io_err(&dir, e))?;
         }
-        fs::create_dir_all(&dir)?;
+        fs::create_dir_all(&dir).map_err(|e| io_err(&dir, e))?;
 
         let out_file = dir.join("out.jsonl");
+        let sample_path = dir.join("01-sample.md");
         let sample = "---\nid: cli-ok\ncategory: test\ntags: [rust]\n---\n\n### User\nhi\n\n### Thought\ndone\n\n### Calls\n<calls>\nfinish(summary=\"ok\");\n</calls>\n";
-        fs::write(dir.join("01-sample.md"), sample)?;
+        fs::write(&sample_path, sample).map_err(|e| io_err(&sample_path, e))?;
 
         let mut stdout = Vec::new();
         let mut stderr = Vec::new();
@@ -86,17 +103,16 @@ mod tests {
         let code = run_with_args(args.into_iter(), &mut stdout, &mut stderr);
 
         assert_eq!(code, ExitCode::SUCCESS);
-        let text = String::from_utf8(stdout)?;
+        let text = String::from_utf8_lossy(&stdout);
         assert!(text.contains("OK  cli-ok"));
         assert!(text.contains("Wrote 1 trajectories"));
         assert!(stderr.is_empty());
 
-        fs::remove_dir_all(&dir)?;
-        Ok(())
+        fs::remove_dir_all(&dir).map_err(|e| io_err(&dir, e))
     }
 
     #[test]
-    fn cli_reports_error_on_missing_directory() -> Result<(), Box<dyn std::error::Error>> {
+    fn cli_reports_error_on_missing_directory() {
         let mut stdout = Vec::new();
         let mut stderr = Vec::new();
         let args = ["/nonexistent/thor-agentic-corpus-missing".to_string()];
@@ -105,7 +121,6 @@ mod tests {
 
         assert_eq!(code, ExitCode::FAILURE);
         assert!(stdout.is_empty());
-        assert!(String::from_utf8(stderr)?.contains("error:"));
-        Ok(())
+        assert!(String::from_utf8_lossy(&stderr).contains("error:"));
     }
 }
