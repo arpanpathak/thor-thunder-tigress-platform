@@ -71,26 +71,26 @@ mod tests {
             fs::remove_dir_all(&dir)?;
         }
         fs::create_dir_all(&dir)?;
+
         let out_file = dir.join("out.jsonl");
         let sample = "---\nid: cli-ok\ncategory: test\ntags: [rust]\n---\n\n### User\nhi\n\n### Thought\ndone\n\n### Calls\n<calls>\nfinish(summary=\"ok\");\n</calls>\n";
         fs::write(dir.join("01-sample.md"), sample)?;
 
         let mut stdout = Vec::new();
         let mut stderr = Vec::new();
-        let code = run_with_args(
-            [
-                dir.to_string_lossy().into_owned(),
-                out_file.to_string_lossy().into_owned(),
-            ]
-            .into_iter(),
-            &mut stdout,
-            &mut stderr,
-        );
+        let args = [
+            dir.to_string_lossy().into_owned(),
+            out_file.to_string_lossy().into_owned(),
+        ];
+
+        let code = run_with_args(args.into_iter(), &mut stdout, &mut stderr);
+
         assert_eq!(code, ExitCode::SUCCESS);
         let text = String::from_utf8(stdout)?;
         assert!(text.contains("OK  cli-ok"));
         assert!(text.contains("Wrote 1 trajectories"));
         assert!(stderr.is_empty());
+
         fs::remove_dir_all(&dir)?;
         Ok(())
     }
@@ -99,11 +99,10 @@ mod tests {
     fn cli_reports_error_on_missing_directory() -> Result<(), Box<dyn std::error::Error>> {
         let mut stdout = Vec::new();
         let mut stderr = Vec::new();
-        let code = run_with_args(
-            ["/nonexistent/thor-agentic-corpus-missing".to_string()].into_iter(),
-            &mut stdout,
-            &mut stderr,
-        );
+        let args = ["/nonexistent/thor-agentic-corpus-missing".to_string()];
+
+        let code = run_with_args(args.into_iter(), &mut stdout, &mut stderr);
+
         assert_eq!(code, ExitCode::FAILURE);
         assert!(stdout.is_empty());
         assert!(String::from_utf8(stderr)?.contains("error:"));

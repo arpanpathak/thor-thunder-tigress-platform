@@ -188,6 +188,7 @@ mod tests {
             fs::remove_dir_all(&dir)?;
         }
         fs::create_dir_all(&dir)?;
+
         let bad_cases = [
             "no frontmatter",
             "---\nid: x\nno closing",
@@ -197,12 +198,14 @@ mod tests {
             "---\nid: x\n---\n### Calls\n<calls>finish(summary=\"x\");</calls>\n",
             "---\nid: x\n---\n### Results\nmissing tags\n",
         ];
+
         for (i, content) in bad_cases.iter().enumerate() {
             let p = dir.join(format!("bad_{i}.md"));
             fs::write(&p, content)?;
             assert!(build_trajectory(&p).is_err());
             fs::remove_file(&p)?;
         }
+
         fs::remove_dir_all(&dir)?;
         Ok(())
     }
@@ -214,17 +217,21 @@ mod tests {
             fs::remove_dir_all(&dir)?;
         }
         fs::create_dir_all(&dir)?;
+
         fs::write(dir.join("README.md"), "# ignored")?;
         fs::write(dir.join("notes.txt"), "ignored")?;
         fs::write(
             dir.join("01-valid.md"),
             "---\ncategory: test\ntags: [a, b]\n---\n\n### User\nhi\n\n### Thought\ncheck\n\n### Calls\n<calls>\nlist_files();\n</calls>\n\n### Results\n<results>\nok\n</results>\n",
         )?;
+
         let out_jsonl = dir.join("nested/train.jsonl");
         let built = build_directory(&dir, &out_jsonl)?;
+
         assert_eq!(built.len(), 1);
         assert!(out_jsonl.is_file());
         assert!(build_directory(&dir.join("missing"), &out_jsonl).is_err());
+
         fs::remove_dir_all(&dir)?;
         Ok(())
     }
