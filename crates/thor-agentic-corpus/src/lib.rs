@@ -71,36 +71,166 @@ fn collect_markdown_files(dir: &Path) -> CorpusResult<Vec<PathBuf>> {
 
 #[cfg(test)]
 mod tests {
+    use super::build_directory;
     use super::call_block::{ToolCall, parse_and_validate};
+    use super::error::CorpusError;
     use super::trajectory::build_trajectory;
+    use std::env;
+    use std::fs;
     use std::path::Path;
 
     #[test]
-    fn parses_verbatim_and_list_arguments() -> Result<(), super::error::CorpusError> {
+    fn parses_read_and_write_tool_variants() -> Result<(), CorpusError> {
         let block = concat!(
             "<calls>\n",
-            "ask_user(question=\"Where?\", options=[\"a\", \"b\"]);\n",
-            "edit_file(path=\"src/lib.rs\", old_string=\"\"\"fn a() {}\"\"\", new_string=\"\"\"fn b() {}\"\"\");\n",
+            "list_files();\n",
+            "read_file(path=\"a.rs\", offset=1, limit=50, max_chars=-1);\n",
+            "grep_files(pattern=\"fn\\tmain\\n\\\"\\\\\", path=\"src\", max_results=5);\n",
+            "web_search(query=\"q\");\n",
+            "web_read(url=\"https://example.com\");\n",
+            "write_file(path=\"n.rs\", content=\"\"\"line1\nline2\"\"\");\n",
+            "append_file(path=\"n.rs\", content=\"tail\");\n",
+            "edit_file(path=\"n.rs\", old_string=\"a\", new_string=\"b\", replace_all=true);\n",
             "</calls>"
         );
         let calls = parse_and_validate(block)?;
-        assert_eq!(calls.len(), 2);
-        assert!(matches!(calls.first(), Some(ToolCall::AskUser { .. })));
-        assert!(matches!(calls.get(1), Some(ToolCall::EditFile { .. })));
+        assert_eq!(calls.len(), 8);
+        assert!(matches!(
+            calls.first(),
+            Some(ToolCall::ListFiles { path: None })
+        ));
+        assert!(matches!(
+            calls.get(7),
+            Some(ToolCall::EditFile {
+                replace_all: true,
+                ..
+            })
+        ));
         Ok(())
     }
 
     #[test]
-    fn rejects_unknown_tool_and_extra_args() {
-        assert!(parse_and_validate("<calls>\nunknown_tool(x=\"1\");\n</calls>").is_err());
-        assert!(
-            parse_and_validate("<calls>\nweb_search(query=\"q\", bogus=\"1\");\n</calls>").is_err()
+    fn parses_control_tool_variants() -> Result<(), CorpusError> {
+        let block = concat!(
+            "<calls>\n",
+            "run_command(command=\"cargo test\");\n",
+            "ask_user(question=\"ok?\", options=[\"y\", \"n\",], multiple=false);\n",
+            "finish(summary=\"done\");\n",
+            "</calls>"
         );
-        assert!(parse_and_validate("<calls>\n</calls>").is_err());
+        let calls = parse_and_validate(block)?;
+        assert_eq!(calls.len(), 3);
+        assert!(matches!(
+            calls.get(1),
+            Some(ToolCall::AskUser {
+                multiple: false,
+                ..
+            })
+        ));
+        Ok(())
     }
 
     #[test]
-    fn validates_canonical_repository_examples() -> Result<(), super::error::CorpusError> {
+    fn rejects_syntax_and_escape_errors() {
+        let invalid = [
+            "web_search(query=\"q\");</calls>",
+            "<calls>\nweb_search(query=\"q\");",
+            "<calls>\nweb_search(query=\"q\");\n</calls> trailing",
+            "<calls>\n</calls>",
+            "<calls>\n123();\n</calls>",
+            "<calls>\nweb_search query=\"q\");\n</calls>",
+            "<calls>\nweb_search(query \"q\");\n</calls>",
+            "<calls>\nweb_search(query=\"q\" extra=\"x\");\n</calls>",
+            "<calls>\nweb_search(query=@);\n</calls>",
+            "<calls>\nweb_search(query=\"\"\"unterminated);\n</calls>",
+            "<calls>\nweb_search(query=\"unterminated);\n</calls>",
+            "<calls>\nweb_search(query=\"\\x\");\n</calls>",
+            "<calls>\nweb_search(query=\"\\",
+            "<calls>\nask_user(question=\"q\", options=[\"a\" \"b\"]);\n</calls>",
+            "<calls>\nread_file(path=\"a\", offset=-);\n</calls>",
+            "<calls>\nread_file(path=\"a\", offset=9999999999999999999999999);\n</calls>",
+        ];
+        for case in invalid {
+            assert!(
+                parse_and_validate(case).is_err(),
+                "expected err for: {case}"
+            );
+        }
+    }
+
+    #[test]
+    fn rejects_schema_and_type_errors() {
+        let invalid = [
+            "<calls>\nunknown_tool(x=\"1\");\n</calls>",
+            "<calls>\nweb_search(query=\"q\", bogus=\"1\");\n</calls>",
+            "<calls>\nweb_search();\n</calls>",
+            "<calls>\nweb_search(query=42);\n</calls>",
+            "<calls>\nread_file(path=\"a\", offset=\"bad\");\n</calls>",
+            "<calls>\nedit_file(path=\"a\", old_string=\"x\", new_string=\"y\", replace_all=\"yes\");\n</calls>",
+            "<calls>\nask_user(question=\"q\", options=\"not-a-list\");\n</calls>",
+            "<calls>\nask_user(question=\"q\", options=[1, 2]);\n</calls>",
+        ];
+        for case in invalid {
+            assert!(
+                parse_and_validate(case).is_err(),
+                "expected err for: {case}"
+            );
+        }
+        assert!(
+            parse_and_validate("<calls>\nask_user(question=\"q\", options=[]);\n</calls>").is_ok()
+        );
+    }
+
+    #[test]
+    fn rejects_malformed_trajectories() -> Result<(), Box<dyn std::error::Error>> {
+        let dir = env::temp_dir().join("thor_agentic_bad_traj_test");
+        if dir.exists() {
+            fs::remove_dir_all(&dir)?;
+        }
+        fs::create_dir_all(&dir)?;
+        let bad_cases = [
+            "no frontmatter",
+            "---\nid: x\nno closing",
+            "---\nbadline\n---\n### User\nhi\n",
+            "---\nid: x\nextra: ignored\n---\nno headings",
+            "---\nid: x\n---\n### Thought\nonly thought\n",
+            "---\nid: x\n---\n### Calls\n<calls>finish(summary=\"x\");</calls>\n",
+            "---\nid: x\n---\n### Results\nmissing tags\n",
+        ];
+        for (i, content) in bad_cases.iter().enumerate() {
+            let p = dir.join(format!("bad_{i}.md"));
+            fs::write(&p, content)?;
+            assert!(build_trajectory(&p).is_err());
+            fs::remove_file(&p)?;
+        }
+        fs::remove_dir_all(&dir)?;
+        Ok(())
+    }
+
+    #[test]
+    fn builds_directory_and_skips_readme() -> Result<(), Box<dyn std::error::Error>> {
+        let dir = env::temp_dir().join("thor_agentic_dir_ok_test");
+        if dir.exists() {
+            fs::remove_dir_all(&dir)?;
+        }
+        fs::create_dir_all(&dir)?;
+        fs::write(dir.join("README.md"), "# ignored")?;
+        fs::write(dir.join("notes.txt"), "ignored")?;
+        fs::write(
+            dir.join("01-valid.md"),
+            "---\ncategory: test\ntags: [a, b]\n---\n\n### User\nhi\n\n### Thought\ncheck\n\n### Calls\n<calls>\nlist_files();\n</calls>\n\n### Results\n<results>\nok\n</results>\n",
+        )?;
+        let out_jsonl = dir.join("nested/train.jsonl");
+        let built = build_directory(&dir, &out_jsonl)?;
+        assert_eq!(built.len(), 1);
+        assert!(out_jsonl.is_file());
+        assert!(build_directory(&dir.join("missing"), &out_jsonl).is_err());
+        fs::remove_dir_all(&dir)?;
+        Ok(())
+    }
+
+    #[test]
+    fn validates_canonical_repository_examples() -> Result<(), CorpusError> {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../train/agentic");
         let built = build_trajectory(&dir.join("01-cuda-oxide-search-and-ask.md"))?;
         assert_eq!(built.validated_calls, 11);
