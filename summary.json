@@ -1,9 +1,9 @@
 {
-  "commit": "e838af3",
-  "measured_at": "2026-12-12T03:54:01Z",
+  "commit": "9dc2804",
+  "measured_at": "2026-12-14T07:06:01Z",
   "all_passed": true,
-  "coverage": 96.73,
-  "tests": 683,
+  "coverage": 97.59,
+  "tests": 689,
   "rules": {
     "files": 171,
     "problems": 0
@@ -12,11 +12,11 @@
     {
       "crate": "thor-agentic-corpus",
       "passed": true,
-      "tests": 3,
+      "tests": 9,
       "failed": 0,
-      "lines": 590,
-      "covered": 393,
-      "coverage": 66.61016949152543
+      "lines": 745,
+      "covered": 683,
+      "coverage": 91.67785234899328
     },
     {
       "crate": "thor-hammer-trainer",
