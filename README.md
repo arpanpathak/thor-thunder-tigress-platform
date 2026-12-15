@@ -12,6 +12,10 @@
   <a href="#crates"><img src="https://raw.githubusercontent.com/arpanpathak/thor-thunder-tigress-platform/badges/rules.svg" alt="The five Rust rules" height="28"></a>
   <a href="rust-toolchain.toml"><img src="https://raw.githubusercontent.com/arpanpathak/thor-thunder-tigress-platform/badges/rust.svg" alt="Rust version" height="28"></a>
   <a href="LICENSE"><img src="https://raw.githubusercontent.com/arpanpathak/thor-thunder-tigress-platform/badges/license.svg" alt="License" height="28"></a>
+  <a href="book/tigress-cub-v2-engineering-report.pdf"><img src="book/src/art/badges/paper.svg" alt="Research Paper PDF" height="28"></a>
+  <a href="https://huggingface.co/arpanpathak/tigress_cub"><img src="book/src/art/badges/model.svg" alt="Tigress Cub v2 Model on Hugging Face" height="28"></a>
+  <a href="https://huggingface.co/datasets/arpanpathak/scientific-computing-and-autonomous-systems-programming"><img src="book/src/art/badges/dataset.svg" alt="Training Dataset on Hugging Face" height="28"></a>
+  <a href="https://github.com/arpanpathak/thor-thunder-tigress-platform/releases/tag/v2.0-tigress-cub"><img src="book/src/art/badges/release.svg" alt="GitHub Release v2.0-tigress-cub" height="28"></a>
 </p>
 
 <p align="center"><b>Engines</b></p>
@@ -48,17 +52,6 @@
     <td align="center"><a href="#engines-and-models"><img src="jetson-thor/clients/logos/gemma.svg" alt="Gemma 4" height="44"></a><br><sub>Gemma 4</sub></td>
     <td align="center"><a href="#engines-and-models"><img src="jetson-thor/clients/logos/qwen.png" alt="Qwen" height="44"></a><br><sub>Qwen3.8, Qwen3.6, Qwen3.5, Qwen2.5-Coder</sub></td>
     <td align="center"><a href="#engines-and-models"><img src="jetson-thor/clients/logos/nvidia.png" alt="Nemotron" height="44"></a><br><sub>Nemotron 3 and 3.5</sub></td>
-  </tr>
-</table>
-</div>
-
-<p align="center"><b>Research &amp; Open Releases</b></p>
-<div align="center">
-<table>
-  <tr>
-    <td align="center"><a href="book/tigress-cub-v2-engineering-report.pdf"><img src="book/src/art/cover.png" alt="Tigress Cub v2 Research Paper (PDF)" height="52"></a><br><sub><b>Research Paper (PDF)</b><br>Two-Column LaTeX &middot; LL(1) DPDA &amp; NVFP4</sub></td>
-    <td align="center"><a href="https://huggingface.co/arpanpathak/tigress_cub"><img src="book/src/art/cub.svg" alt="Tigress Cub v2 on Hugging Face" height="52"></a><br><sub><b>Tigress Cub v2 Model</b><br>Hugging Face &middot; Gemma 4 26B-A4B NVFP4</sub></td>
-    <td align="center"><a href="https://huggingface.co/datasets/arpanpathak/scientific-computing-and-autonomous-systems-programming"><img src="jetson-thor/clients/logos/gemma.svg" alt="Training Dataset on Hugging Face" height="48"></a><br><sub><b>Training Dataset</b><br>Apache 2.0 &middot; 1,893 rows &middot; 243 SVGs</sub></td>
   </tr>
 </table>
 </div>
