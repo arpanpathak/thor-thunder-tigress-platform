@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 390" width="460" height="390" role="img" aria-label="Unified memory partitioning at 262k context and deterministic evaluation throughput.">
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "DejaVu Sans", Arial, sans-serif; fill: #1B1F27; }
+    .paper { fill: #FFFFFF; }
+    .frame { fill: #FFFFFF; stroke: #DCE0E7; stroke-width: 1.2; }
+    .card { fill: #FFFFFF; stroke: #DCE0E7; stroke-width: 1; }
+    .hair { stroke: #DCE0E7; stroke-width: 1.0; fill: none; }
+    .wire { stroke: #475569; stroke-width: 1.5; fill: none; stroke-linecap: round; }
+    .title { font-size: 13.5px; font-weight: 700; }
+    .head { font-size: 12px; font-weight: 700; }
+    .body { font-size: 10.8px; }
+    .sub { font-size: 10.2px; fill: #566070; }
+    .mono { font-size: 9.8px; font-family: "SF Mono", "DejaVu Sans Mono", ui-monospace, Menlo, monospace; }
+    .monob { font-size: 9.8px; font-weight: 700; font-family: "SF Mono", "DejaVu Sans Mono", ui-monospace, Menlo, monospace; }
+    .c-blue { fill: #E6EFFD; }
+    .m-blue { fill: #C7DBFA; }
+    .a-blue { fill: #1A5FC4; }
+    .t-blue { fill: #1A5FC4; }
+    .c-purple { fill: #EFE8FD; }
+    .m-purple { fill: #DAC9FA; }
+    .a-purple { fill: #6B35C9; }
+    .t-purple { fill: #6B35C9; }
+    .c-green { fill: #E2F4E7; }
+    .m-green { fill: #BEE5C9; }
+    .a-green { fill: #1B7A3A; }
+    .t-green { fill: #1B7A3A; }
+    .c-amber { fill: #FFF1D9; }
+    .m-amber { fill: #FCE0AD; }
+    .a-amber { fill: #A65E00; }
+    .t-amber { fill: #A65E00; }
+    .c-red { fill: #FDE8E8; }
+    .a-red { fill: #B91C1C; }
+    .t-red { fill: #B91C1C; }
+    .c-slate { fill: #F1F5F9; }
+  </style>
+  <defs>
+    <filter id="lift" x="-8%" y="-12%" width="116%" height="130%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.0" flood-color="#1B2430" flood-opacity="0.14"/>
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#1B2430" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A5FC4"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="459" height="389" rx="14" class="frame"/>
+  <text x="16" y="28" class="title"><tspan class="t-blue">Fig. 3.</tspan> KV-cache memory scaling &amp; eval throughput.</text>
+
+  <text x="16" y="52" class="head">A. Memory Footprint at 262,144 Context (18.68 GiB Weights)</text>
+  <rect x="16" y="60" width="90" height="18" rx="4" class="m-blue"/>
+  <rect x="106" y="60" width="190" height="18" rx="4" class="c-blue"/>
+  <text x="302" y="73" class="sub">BF16 KV: 39.1G (~61G tot)</text>
+  <rect x="16" y="83" width="90" height="18" rx="4" class="m-green"/>
+  <rect x="106" y="83" width="96" height="18" rx="4" class="c-green"/>
+  <text x="208" y="96" class="monob t-green">FP8 KV: 19.8G (~39G, 6.4x)</text>
+  <rect x="16" y="106" width="90" height="18" rx="4" class="m-green"/>
+  <rect x="106" y="106" width="39" height="18" rx="4" class="c-green"/>
+  <text x="151" y="119" class="monob t-green">FP8 KV (0.25): 8.1G (~30G, 2.6x)</text>
+
+  <line x1="16" y1="132" x2="444" y2="132" class="hair"/>
+  <text x="16" y="148" class="head">B. Deterministic Eval Throughput (T = 0.0, MTP-5)</text>
+
+  <!-- Scale: x0=118, width=220 for 100 tok/s (2.2 px / tok/s) -->
+  <line x1="118" y1="150" x2="118" y2="358" stroke="#94A3B8" stroke-width="1.1"/>
+  <line x1="206" y1="150" x2="206" y2="358" class="hair" stroke-dasharray="3 3"/>
+  <line x1="294" y1="150" x2="294" y2="358" class="hair" stroke-dasharray="3 3"/>
+  <text x="118" y="373" text-anchor="middle" class="sub">0</text>
+  <text x="206" y="373" text-anchor="middle" class="sub">40 tok/s</text>
+  <text x="294" y="373" text-anchor="middle" class="sub">80 tok/s</text>
+
+  <!-- T1 -->
+  <text x="16" y="168" class="monob">01-ring-buf</text>
+  <rect x="118" y="156" width="73" height="12" rx="3" fill="#94A3B8"/>
+  <text x="196" y="166" class="sub">33.2 (stall)</text>
+  <rect x="118" y="171" width="138" height="12" rx="3" fill="#1A5FC4"/>
+  <text x="261" y="181" class="sub">62.7 (sim stdout)</text>
+
+  <!-- T2 -->
+  <text x="16" y="210" class="monob">02-humility</text>
+  <rect x="118" y="198" width="148" height="12" rx="3" fill="#94A3B8"/>
+  <text x="271" y="208" class="sub">67.2 (web_search)</text>
+  <rect x="118" y="213" width="92" height="12" rx="3" fill="#1A5FC4"/>
+  <text x="215" y="223" class="sub">42.0 (ask_user)</text>
+
+  <!-- T3 -->
+  <text x="16" y="252" class="monob">03-refactor</text>
+  <rect x="118" y="240" width="203" height="12" rx="3" fill="#94A3B8"/>
+  <text x="326" y="250" class="sub">92.2 (2x edit)</text>
+  <rect x="118" y="255" width="184" height="12" rx="3" fill="#1B7A3A"/>
+  <text x="307" y="265" class="monob t-green">83.8 (+run_cmd)</text>
+
+  <!-- T4 -->
+  <text x="16" y="294" class="monob">04-perf-ask</text>
+  <rect x="118" y="282" width="129" height="12" rx="3" fill="#94A3B8"/>
+  <text x="252" y="292" class="sub">58.8 (1x read)</text>
+  <rect x="118" y="297" width="115" height="12" rx="3" fill="#1A5FC4"/>
+  <text x="238" y="307" class="sub">52.2 (3x read)</text>
+
+  <!-- T5 -->
+  <text x="16" y="336" class="monob">05-svg-rej</text>
+  <rect x="118" y="324" width="63" height="12" rx="3" fill="#B91C1C"/>
+  <text x="186" y="334" class="monob t-red">28.5 (STALLED)</text>
+  <rect x="118" y="339" width="94" height="12" rx="3" fill="#1B7A3A"/>
+  <text x="217" y="349" class="monob t-green">42.6 (0 stall, +49%)</text>
+</svg>

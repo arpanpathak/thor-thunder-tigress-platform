@@ -2,6 +2,10 @@
 
 [Introduction](introduction.md)
 
+# Engineering Reports
+
+- [Tigress Cub v2: Engineering & Evaluation Report](ch35-tigress-cub-v2-engineering-report.md)
+
 # Presentation
 
 - [Sovereign Multi-Modal AI: System Design (GDG)](ch34-sovereign-ai-architecture.md)

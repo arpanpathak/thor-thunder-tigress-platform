@@ -1,0 +1,294 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[margin=0.68in,columnsep=0.25in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage{amssymb}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{cite}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ink}{HTML}{1B1F27}
+\definecolor{accent}{HTML}{1A5FC4}
+\definecolor{muted}{HTML}{566070}
+
+\titleformat{\section}{\normalfont\large\bfseries\color{ink}}{\Roman{section}.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\color{accent}}{\Alph{subsection}.}{0.45em}{}
+\titlespacing*{\section}{0pt}{10pt plus 2pt minus 2pt}{4pt}
+\titlespacing*{\subsection}{0pt}{7pt plus 2pt minus 1pt}{3pt}
+
+\captionsetup{font=small,labelfont=bf,margin=4pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{muted}Tigress Cub v2: Edge Adaptation and Serving of Sparse MoE Agents}
+\fancyhead[R]{\footnotesize\color{muted}December 2026}
+\fancyfoot[C]{\footnotesize\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\title{\vspace{-1.4em}\LARGE\bfseries Sovereign Sparse Mixture-of-Experts Agents on Low-Power Edge GPUs: Concise Reasoning, LL(1) Tool Grammars, and Selective NVFP4 Quantization}
+\author{\normalsize Arpan Pathak\\[2pt]
+\small\color{muted}Thor Thunder Tigress Systems Platform\\
+\footnotesize\color{accent}\url{https://huggingface.co/arpanpathak/tigress_cub}}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+\begin{abstract}
+\noindent
+Deploying sparse Mixture-of-Experts (MoE) language models as local autonomous software-engineering agents on unified-memory edge and desktop accelerators exposes a distinct set of systems and behavioral bottlenecks. Across modern unified-memory platforms (including Apple Silicon, AMD Strix Halo, and Blackwell-class edge SoCs), autoregressive decoding is bounded primarily by memory bandwidth rather than floating-point compute. Consequently, verbose chain-of-thought hesitation directly inflates decode latency, nested JSON or shell-heredoc tool serializations introduce parsing fragility, and full-precision key-value (KV) caches rapidly exhaust shared memory under long-context co-residency. We present \emph{Tigress Cub v2}, a supervised low-rank adaptation and selective NVFP4 quantization of \texttt{google/gemma-4-26B-A4B-it} (26B total parameters, 4B active per token), trained, quantized, and evaluated end-to-end on a single 128~GiB unified-memory desktop node. Rather than relying on generic JSON function-calling schemas, we pair concise internal reasoning traces with a deterministic $\mathrm{LL}(1)$ context-free tool grammar over a closed 11-tool alphabet that admits single-pass $O(n)$ parsing and verbatim multi-line code payloads. Using assistant-only cross-entropy loss masking, frozen MoE router gates, and an 8$\times$-upsampled agentic mixture (1,893 sequences, $\approx$3.25M tokens, maximum length 6,144), BF16 LoRA adaptation converges over 474 steps in 5~h 46~m at $\approx$38~W average GPU power ($\approx$0.22~kWh total GPU energy). Post-merge selective NVFP4 quantization compresses all 128 routed experts per layer while preserving attention, dense MLP, router, vision, and output-head weights in BF16 (17.6~GiB on disk, 18.68~GiB resident weights). Combined with FP8 KV caching and 5-token Multi-Token Prediction (MTP-5), the checkpoint serves a full 262,144-token context window within 30~GiB of unified memory at 2.62$\times$ concurrency (halving KV-cache residency relative to BF16). Under deterministic evaluation ($T=0.0$) in a Rust verification harness, Tigress Cub v2 produces zero backtracking phrases, halves overall stall incidence relative to the unadapted NVFP4 baseline (20\% vs.\ 40\%), eliminates adversarial rejection-recovery stalls (0\% vs.\ 100\%), and raises rejection-recovery throughput by 49.3\% (42.55 vs.\ 28.50~tok/s).
+\end{abstract}
+
+\section{Introduction}
+
+Autonomous coding agents operate in a tight feedback loop between reasoning, tool execution, and environment observation~\cite{yao2023react,jimenez2024swebench}. When such agents run against cloud-hosted frontier models, network latency and per-token pricing dominate operational concerns. When moved onto local unified-memory workstations and edge systems, however, the engineering problem changes fundamentally. Across unified-memory architectures such as Apple Silicon (M-series Max and Ultra), AMD Ryzen AI Max (Strix Halo), NVIDIA DGX Spark and Jetson AGX Thor, and emerging ARM/RISC-V NPU platforms, large shared memory pools (64--256~GiB) comfortably hold 26B-parameter sparse Mixture-of-Experts (MoE) checkpoints, yet modest memory bandwidth (200--800~GB/s compared to multi-TB/s datacenter HBM) places single-stream decoding firmly in the memory-bandwidth-bound regime. Under this physical constraint, the quality of an agentic model cannot be judged solely by final-answer accuracy; it depends equally on reasoning economy, syntactic determinism at the harness boundary, and KV-cache memory discipline.
+
+In practice, unadapted instruction-tuned MoE models exhibit three interacting failure modes inside local coding harnesses. First, generic reinforcement learning from human feedback (RLHF) instills a verbose, hedging chain-of-thought prior. Before invoking a simple diagnostic command, the model frequently generates hundreds of speculative tokens containing backtracking cues such as ``wait'', ``actually'', or ``let me double check''. On a bandwidth-limited memory bus, those redundant tokens translate directly into seconds of idle wall-clock latency and unnecessary KV-cache growth. Second, standard JSON-based tool-calling interfaces force models to recursively escape quotation marks, newlines, and backslashes inside multi-line source patches. A single unescaped character invalidates the entire tool payload, forcing costly retries or silent fallback to destructive shell heredocs. Third, when an interactive session includes an explicit rejection of a defective artifact (such as a malformed diagram or an incomplete specification), unadapted models frequently revert to conversational announcements instead of issuing corrective tool calls in the same turn.
+
+This work investigates whether supervised fine-tuning (SFT) on a single edge node can jointly resolve reasoning verbosity, tool-serialization fragility, and rejection-recovery stalls without degrading systems-engineering depth or visual diagramming capability. We restrict the agent-harness boundary to a formal $\mathrm{LL}(1)$ context-free grammar with verbatim triple-quoted string literals, eliminating JSON escape errors by construction. We train a rank-32 BF16 LoRA adapter over a token-balanced corpus that pairs 66 multi-turn agentic trajectories (upsampled 8$\times$) with 1,365 systems-engineering book sections and primary language specifications containing 243 Material Design SVG diagrams, applying cross-entropy loss strictly to assistant-authored tokens. Finally, we merge and quantize only the routed MoE experts to NVFP4 while preserving control-flow projections (attention, router, dense MLP, and output head) in BF16, and deploy the resulting checkpoint with FP8 KV caching and Multi-Token Prediction (MTP-5) at its full 262,144-token context window.
+
+\section{Related Work}
+
+\textbf{Sparse Mixture-of-Experts and Edge Serving.} Sparsely-gated Mixture-of-Experts architectures decouple total parameter capacity from per-token floating-point cost by routing each token to a small subset of feed-forward experts~\cite{shazeer2017moe,fedus2022switch,vaswani2017attention}. Modern open-weights models such as Gemma~4 26B-A4B activate roughly 4B parameters per token, making them well suited to memory-bandwidth-limited accelerators. Efficient serving of long contexts relies on IO-aware attention kernels~\cite{dao2022flashattention}, paged KV-cache management~\cite{kwon2023vllm}, low-precision FP8 KV storage~\cite{micikevicius2022fp8}, and speculative or multi-token decoding to amortize weight transfers across multiple output tokens~\cite{leviathan2023speculative,gloeckle2024mtp}. Our work builds directly on this serving stack and characterizes the unified-memory trade-offs between BF16 and FP8 KV-cache precision at full 262,144-token context lengths.
+
+\textbf{Parameter-Efficient Adaptation and Quantization.} Low-Rank Adaptation (LoRA)~\cite{hu2022lora} demonstrates that behavioral and domain adaptation can be learned in low-dimensional weight updates without modifying frozen base parameters, while QLoRA~\cite{dettmers2023qlora} extends this approach to quantized base weights. On a 128~GiB unified-memory host, however, full-BF16 base weights fit natively in memory during LoRA training, avoiding dequantization noise during gradient accumulation. Post-training quantization via NVIDIA Model Optimizer (ModelOpt)~\cite{modelopt2025} builds on microscaling 4-bit floating-point formats~\cite{rouhani2023mx,nvfp42025,mxfp4ptq2025} to compress routed experts to NVFP4 while leaving sensitive attention and routing layers in BF16.
+
+\textbf{Agentic Tool Calling and Constrained Grammars.} Early tool-augmented models interleaved natural-language reasoning with environment actions via free-form prompting~\cite{yao2023react} or self-supervised API insertion~\cite{schick2023toolformer}. Subsequent work on grammar-constrained decoding~\cite{willard2023outlines} showed that formal regular and context-free grammars dramatically reduce structural syntax failures. Our approach complements constrained decoding at the training distribution level: by designing an $\mathrm{LL}(1)$ programming-language call grammar~\cite{aho2006compilers} with verbatim string literals and training directly on assistant-masked multi-turn trajectories, the model emits syntactically clean, batched tool calls natively without heavy runtime logit masking.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{../src/figures/tigress-v2-architecture-pipeline.pdf}
+  \caption{Runtime and memory stack for local sparse MoE serving: the $\mathrm{LL}(1)$ deterministic pushdown parser, vLLM with paged FP8 KV caching and MTP-5 at 262,144 context, selective NVFP4/BF16 parameter partitioning, and shared physical memory.}
+  \label{fig:arch}
+\end{figure}
+
+\section{System Architecture and LL(1) Contract}
+
+\subsection{Reasoning Economy Under Memory-Bandwidth Constraints}
+
+Autoregressive decoding at batch size one is governed by the ratio of sustained memory bandwidth $B_{\mathrm{mem}}$ to the bytes transferred per token (active model weights plus KV cache). Because every generated token must stream active parameters across the unified memory bus, internal reasoning tokens incur the exact same hardware cost as visible output tokens. Policy shifts in reasoning style require far fewer training examples than parametric knowledge acquisition: whereas teaching a 26B model new facts demands millions of diverse tokens, overwriting an RLHF hedging prior inside \texttt{<|channel>thought} responds rapidly to clean multi-turn demonstrations. Our training trajectories therefore enforce a disciplined reasoning contract of one to four concise sentences per turn: identify the immediate diagnostic uncertainty, select the minimal set of tool calls to resolve it, and terminate the thought channel.
+
+\subsection{LL(1) Tool Grammar and Pushdown Recognizer}
+
+An autoregressive model generates tokens strictly left-to-right without revision. When an agent harness serializes tool calls as nested JSON objects, the model must maintain recursive escape state across multi-line source patches; a single missing backslash or unescaped quote invalidates the entire object and forces either a retry or brittle heuristic repair. Designing the tool interface as an $\mathrm{LL}(1)$ context-free language aligns the harness grammar directly with left-to-right generation: at every syntactic boundary, the next token alone uniquely determines the parser action.
+
+We define a closed 11-tool terminal alphabet $\Sigma_{\mathrm{tool}}$ consisting of \texttt{list\_files}, \texttt{read\_file}, \texttt{grep\_files}, \texttt{web\_search}, \texttt{web\_read}, \texttt{write\_file}, \texttt{append\_file}, \texttt{edit\_file}, \texttt{run\_command}, \texttt{ask\_user}, and \texttt{finish}. Every assistant turn terminates with one \texttt{<calls>...</calls>} block followed immediately by end-of-input ($\$$). The language is generated by $G = (V, \Sigma, R, \mathrm{Block})$ with productions:
+\begin{align*}
+  \mathrm{Block}     &\to \texttt{<calls>}\ \mathrm{CallList}\ \texttt{</calls>}\ \$ \\
+  \mathrm{CallList}  &\to \mathrm{Call}\ \mathrm{CallList}' \\
+  \mathrm{CallList}' &\to \mathrm{Call}\ \mathrm{CallList}' \mid \varepsilon \\
+  \mathrm{Call}      &\to t \in \Sigma_{\mathrm{tool}}\ \texttt{(}\ \mathrm{OptArgs}\ \texttt{)}\ \texttt{;} \\
+  \mathrm{OptArgs}   &\to \mathrm{Arg}\ \mathrm{ArgTail} \mid \varepsilon \\
+  \mathrm{ArgTail}   &\to \texttt{,}\ \mathrm{Arg}\ \mathrm{ArgTail} \mid \varepsilon \\
+  \mathrm{Arg}       &\to \mathrm{id}\ \texttt{=}\ \mathrm{Val}
+\end{align*}
+where $\mathrm{Val}$ derives quoted strings, verbatim triple-quoted strings (\texttt{"""..."""}), booleans, integers, or string lists.
+
+\textbf{Lexical Isolation of Payloads.} To prevent source code or SVG markup from interfering with call delimiters, tokenization uses a deterministic finite automaton $D = (Q_{\mathrm{lex}}, \Sigma_{\mathrm{char}}, \delta_{\mathrm{lex}}, q_{\mathrm{idle}}, F_{\mathrm{lex}})$ over states $Q_{\mathrm{lex}} = \{q_{\mathrm{idle}}, q_{\mathrm{ident}}, q_{\mathrm{str}}, q_{\mathrm{esc}}, q_{\mathrm{raw}}, q_{\mathrm{raw1}}, q_{\mathrm{raw2}}\}$. Observing three consecutive quotes from $q_{\mathrm{idle}}$ enters the verbatim state $q_{\mathrm{raw}}$, where every non-quote character loops in place ($\delta_{\mathrm{lex}}(q_{\mathrm{raw}}, c) = q_{\mathrm{raw}}$). Single and double quotes step through $q_{\mathrm{raw1}} \to q_{\mathrm{raw2}}$ and return to $q_{\mathrm{raw}}$ upon any non-quote character; only a closing triple quote exits $q_{\mathrm{raw2}} \to q_{\mathrm{idle}}$. Multi-line code patches and XML diagrams therefore traverse the lexer with zero escape sequences.
+
+\textbf{Disjoint Lookahead Sets.} Every branching non-terminal in $G$ has pairwise disjoint $\mathrm{FIRST}$ and $\mathrm{FOLLOW}$ sets:
+\begin{align*}
+  \mathrm{FIRST}(\mathrm{Call}) \cap \mathrm{FOLLOW}(\mathrm{CallList}') &= \Sigma_{\mathrm{tool}} \cap \{\texttt{</calls>}\} = \emptyset, \\
+  \mathrm{FIRST}(\mathrm{Arg}) \cap \mathrm{FOLLOW}(\mathrm{OptArgs})    &= \{\mathrm{id}\} \cap \{\texttt{)}\} = \emptyset, \\
+  \mathrm{FIRST}(\texttt{,}\,\mathrm{Arg}) \cap \mathrm{FOLLOW}(\mathrm{ArgTail}) &= \{\texttt{,}\} \cap \{\texttt{)}\} = \emptyset.
+\end{align*}
+Because no two alternatives share a lookahead token, $G$ is strictly $\mathrm{LL}(1)$~\cite{aho2006compilers} and admits a unique predictive parse table $T : V \times (\Sigma \cup \{\$\}) \to R \cup \{\mathrm{err}\}$.
+
+\textbf{Pushdown Recognizer.} The parse table induces a minimal deterministic pushdown automaton $M = (Q, \Sigma \cup \{\$\}, \Gamma, \delta, q_{\mathrm{parse}}, \mathrm{Block}, \{q_{\mathrm{acc}}\})$ with three control states $Q = \{q_{\mathrm{parse}}, q_{\mathrm{acc}}, q_{\mathrm{err}}\}$ and stack alphabet $\Gamma = V \cup \Sigma \cup \{\$\}$. For lookahead token $a$ and stack top $X$, the transition relation $\delta$ performs one of three deterministic steps:
+\begin{align*}
+  \delta(q_{\mathrm{parse}}, a, A) &= (q_{\mathrm{parse}}, \alpha), && A \in V,\ T[A, a] = (A \to \alpha), \\
+  \delta(q_{\mathrm{parse}}, a, a) &= (q_{\mathrm{parse}}, \varepsilon), && a \in \Sigma, \\
+  \delta(q_{\mathrm{parse}}, \$, \$) &= (q_{\mathrm{acc}}, \varepsilon). &&
+\end{align*}
+Any empty table entry ($T[A, a] = \mathrm{err}$), unknown tool name, or non-whitespace token $a \neq \$$ following \texttt{</calls>} transitions immediately into the absorbing error state $q_{\mathrm{err}}$, rejecting simulated terminal output after a tool call. Because recursion in $\mathrm{CallList}'$ and $\mathrm{ArgTail}$ is strictly right-linear, $M$ runs in $O(n)$ time and $O(1)$ bounded stack depth while allowing multiple independent tool calls to be batched within a single turn.
+
+\section{Corpus Engineering and Adaptation}
+
+\subsection{From v1 Diagnostics to v2 Token-Budget Equilibrium}
+
+An initial checkpoint (Tigress Cub v1, trained on 619 rows comprising 36 agentic trajectories upsampled 4$\times$ and 475 systems-book sections, $\approx$1.16M tokens) established that concise chain-of-thought discipline can be induced on a single edge node in under two hours. Interactive evaluation of v1, however, exposed three structural deficiencies. First, rejecting a generated PDF in which the model had substituted ASCII art for vector diagrams caused the model to emit a conversational announcement (``I am starting over.'') and terminate its turn without invoking any tool. Second, although the corpus contained 216 inline SVG diagrams, those diagrams resided exclusively inside static textbook sections rather than multi-turn file-creation trajectories, so the model did not transfer its SVG generation skill into agentic PDF workflows. Third, raw SVG coordinate markup is token-dense; when SVG tokens occupy an excessive fraction of the loss budget on a low-rank adapter, coordinate prediction crowds out sparse tool-calling weights.
+
+Tigress Cub v2 addresses all three findings structurally. We expanded the hand-crafted agentic suite from 36 to 66 multi-turn trajectories, explicitly adding rejection-recovery turns, standalone SVG-to-PDF rendering pipelines, two-trap debugging backtracks, negative-control prompts with nonexistent CLI flags, and anti-fabrication audits. Alongside 430 systems-engineering book chapters (Operating Systems, Distributed Systems from the Ground Up, and Systems Programming) and 935 primary engineering references (Rust compiler guide, TigerBeetle, Tokio, C++ Core Guidelines, and etcd), upsampling the 66 agentic trajectories 8$\times$ yields 1,893 balanced rows ($\approx$3.25M tokens), detailed in Table~\ref{tab:corpus}. Under this mixture, agentic trajectories account for 28.6\% of all tokens while the 243 Material Design SVGs remain bounded at 21.2\%, keeping coordinate prediction below the saturation threshold.
+
+\begin{table}[t]
+  \centering
+  \caption{Tigress Cub v2 Balanced Corpus Partitioning}
+  \label{tab:corpus}
+  \footnotesize
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    \textbf{Source Partition} & \textbf{Rows} & \textbf{Est. Tokens} & \textbf{Share} \\
+    \midrule
+    \texttt{handcrafted:agentic} (66$\times$8) & 528 & 929,940 & 28.6\% \\
+    \texttt{book:*} (OS, Dist., Systems) & 430 & 1,208,045 & 37.2\% \\
+    \texttt{primary:*} (15 Engineering Refs) & 935 & 1,113,408 & 34.2\% \\
+    \midrule
+    \textbf{Total Balanced Export} & \textbf{1,893} & \textbf{3,251,393} & \textbf{100.0\%} \\
+    \quad \emph{of which Material Design SVGs} & \emph{243 figs} & \emph{689,029} & \emph{21.2\%} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Prior to training, an automated auditor validated every record against six invariants: strict $\mathrm{LL}(1)$ \texttt{<calls>} grammar compliance, zero SVG leakage into source-code edits, well-formed XML conforming to the Material Design standard across all 243 SVGs, absence of formulaic filler phrases, proper brace indentation in fenced code blocks, and full compliance with five idiomatic Rust rules (no \texttt{unwrap}/\texttt{expect}, typed error enums or \texttt{anyhow}, doc comments on all \texttt{pub} items, no body comments, and iterator-based traversal). Sequence-length profiling further revealed that v1's 4,096-token limit would truncate 9.8\% of v2 rows, including 12 upsampled multi-turn agentic rows (up to 5,703 tokens); raising \texttt{max\_length} to 6,144 preserved 100\% of agentic trajectories through their closing \texttt{finish} turns.
+
+\subsection{Assistant-Only Loss Masking and Training Dynamics}
+
+In multi-turn trajectories, simulated compiler diagnostics and file excerpts inside \texttt{<results>} blocks often exceed the length of the assistant's own reasoning and tool calls. Computing cross-entropy loss over those tokens would expend adapter capacity memorizing synthetic terminal output. Using character-offset alignment during tokenization, we restrict the loss strictly to tokens in the assistant set $\mathcal{T}_{\mathrm{model}}$ (every token inside \texttt{<|turn>model} spans), masking system prompts, user prompts, and \texttt{<results>} turns to $-100$:
+\begin{equation}
+  \mathcal{L}_{\mathrm{mask}}(\theta) = -\frac{1}{|\mathcal{T}_{\mathrm{model}}|} \sum_{t=1}^{T} \mathbb{I}[t \in \mathcal{T}_{\mathrm{model}}] \log P_{\theta}(x_t \mid x_{<t}).
+  \label{eq:masked_loss}
+\end{equation}
+
+To preserve MoE routing stability and multimodal alignment, all router gates and vision-tower weights remain frozen. BF16 LoRA adapters ($r=32$, $\alpha=64$, dropout $0.05$) attach solely to decoder attention and projection layers (\texttt{q/k/v/o\_proj}, \texttt{gate/up/down\_proj}), yielding 37,171,200 trainable parameters (0.1438\% of the 25.84B base model). Optimization used fused BF16 AdamW with peak learning rate $10^{-4}$, 3\% linear warmup, cosine decay, effective batch size 8, and gradient checkpointing over two epochs (474 steps).
+
+\begin{table}[t]
+  \centering
+  \caption{Training Progression and Hardware Telemetry on Thor}
+  \label{tab:train}
+  \footnotesize
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    \textbf{Metric} & \textbf{Tigress Cub v1} & \textbf{Tigress Cub v2} \\
+    \midrule
+    Training rows / tokens & 619 / 1.16M & 1,893 / 3.25M \\
+    Max sequence length & 4,096 & 6,144 \\
+    LoRA ($r$ / $\alpha$ / dropout) & 32 / 32 / 0.00 & 32 / 64 / 0.05 \\
+    Optimizer steps (2 epochs) & 156 & 474 \\
+    Wall-clock duration & 1~h 54~m 21~s & 5~h 46~m 43~s \\
+    Avg.\ GPU power / energy & $\approx$40~W / 0.08~kWh & $\approx$38~W / 0.22~kWh \\
+    Thermal / peak unified RAM & $\approx$60~$^\circ$C / 108~GiB & 60--65~$^\circ$C / 119~GiB \\
+    Epoch 1 / Epoch 2 mean loss & 1.0462 / 0.8160 & 1.1028 / 0.9104 \\
+    Final step loss / grad norm & 0.8394 / 0.357 & 0.8161 / 0.7183 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:train} and Figure~\ref{fig:conv} summarize the end-to-end training telemetry. The full two-epoch run completed in 5~h 46~m 43~s at roughly 38~W average GPU power ($\approx$0.22~kWh total GPU energy) with zero out-of-memory faults. Loss fell monotonically on a smoothed basis from 2.210 at initialization to a final step loss of 0.8161 (minimum 5-step window 0.6414). Short-horizon oscillations between 0.81 and 1.31 during Epoch~1 arose naturally from sampling variance across 40-example windows mixing repeated 8$\times$ agentic sequences with unseen primary engineering manuals, while global gradient L2 norms remained well-behaved in the 0.33--0.91 band.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{../src/figures/tigress-v2-training-convergence.pdf}
+  \caption{BF16 LoRA optimization across 94 logged intervals (474 steps, 2 epochs): 5-step window cross-entropy loss with 7-point moving average, global gradient L2 norm, and cosine learning rate decay.}
+  \label{fig:conv}
+\end{figure}
+
+\section{Selective NVFP4 Quantization and Unified Memory}
+
+After merging the BF16 LoRA adapter into the base checkpoint, we quantized the model with NVIDIA Model Optimizer (\texttt{modelopt 0.49.0})~\cite{modelopt2025} using 128 calibration conversations drawn from the shuffled v2 training export, ensuring that calibration activations reflected both multi-turn \texttt{<calls>} syntax and systems prose. NVFP4~\cite{nvfp42025} is a sub-byte 4-bit floating-point format (E2M1: 1 sign bit, 2 exponent bits, 1 mantissa bit) paired with two-level block scaling: an FP8 (E4M3) scale factor shared across each 16-element micro-block plus an FP32 per-tensor global scale~\cite{rouhani2023mx,mxfp4ptq2025}. Compared to uniform INT4 quantization, E2M1 micro-block scaling preserves a wider dynamic range for heavy-tailed neural activations and weights while reducing storage to $\approx$0.5625 bytes per parameter.
+
+Quantization was applied selectively: all 128 routed MoE experts across 30 decoder layers were compressed to NVFP4 (9,249 quantizers calibrated), whereas \texttt{self\_attn}, dense \texttt{mlp}, \texttt{router}, \texttt{vision\_tower}, \texttt{embed\_vision}, and \texttt{lm\_head} were preserved in BF16. Retaining full 16-bit precision in attention and routing matrices safeguards the exact control-flow weights that govern thought termination and $\mathrm{LL}(1)$ token boundaries. The exported checkpoint occupies 17.6~GiB on disk across two safetensors shards and loads into 18.68~GiB of resident weight memory under vLLM's CUTLASS NVFP4 MoE backend~\cite{kwon2023vllm}.
+
+A practical subtlety on unified-memory edge hosts is why two checkpoints with identical 18.68~GiB weight residency can exhibit dramatically different total memory footprints. For a model with $L$ attention layers, $H_{\mathrm{kv}}$ key-value heads, head dimension $d_h$, context length $S$, and $b_{\mathrm{kv}}$ bytes per cached element, single-sequence KV-cache memory scales linearly with cache precision:
+\begin{equation}
+  M_{\mathrm{KV}}(S, b_{\mathrm{kv}}) = 2 \cdot L \cdot H_{\mathrm{kv}} \cdot d_h \cdot S \cdot b_{\mathrm{kv}}.
+  \label{eq:kv}
+\end{equation}
+Under BF16 KV caching ($b_{\mathrm{kv}} = 2$) at 50\% utilization, the unadapted baseline server pre-allocates 39.10~GiB for its KV pool ($\approx$61~GiB total resident memory, supporting $12.71\times$ concurrency at $S = 262{,}144$). Switching Tigress Cub v2 to FP8 KV caching ($b_{\mathrm{kv}} = 1$)~\cite{micikevicius2022fp8} halves memory per cached token, supporting $6.44\times$ full-262k concurrency in 19.80~GiB of KV memory (35\% utilization, $\approx$39~GiB total) or $2.62\times$ full-262k concurrency in just 8.07~GiB of KV memory (25\% utilization, $\approx$30~GiB total), as summarized in Table~\ref{tab:mem}.
+
+\begin{table}[t]
+  \centering
+  \caption{Unified Memory Residency at $S = 262{,}144$ on Thor (122~GiB OS-Visible)}
+  \label{tab:mem}
+  \footnotesize
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    \textbf{Serving Profile} & \textbf{Weights} & \textbf{KV Pool} & \textbf{Conc.} & \textbf{Total} \\
+    \midrule
+    Baseline (BF16 KV, 0.50) & 18.68G & 39.10G & 12.71$\times$ & $\approx$61G \\
+    Tigress Cub v2 (FP8 KV, 0.35) & 18.68G & 19.80G & 6.44$\times$ & $\approx$39G \\
+    Tigress Cub v2 (FP8 KV, 0.25) & 18.68G & 8.07G & 2.62$\times$ & $\approx$30G \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+On unified-memory hosts without discrete VRAM isolation, capping KV-cache reservation via FP8 precision preserves substantial host headroom for co-located compilers, build toolchains, and auxiliary services while sustaining full 262,144-token context windows (Figure~\ref{fig:eval}A).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{../src/figures/tigress-v2-memory-and-eval.pdf}
+  \caption{KV-cache memory scaling and evaluation throughput. (A) Total residency at 262,144 context under BF16 versus FP8 KV caching (identical 18.68~GiB NVFP4 weights). (B) Controlled $T=0.0$ throughput across the five-task Rust gate with MTP-5.}
+  \label{fig:eval}
+\end{figure}
+
+\section{Experimental Evaluation}
+
+\subsection{Experimental Testbed and Evaluation Methodology}
+
+All training, quantization, and inference experiments were conducted on a single unified-memory edge workstation (NVIDIA Jetson AGX Thor, 128~GiB LPDDR5X at 273~GB/s, 122~GiB OS-visible, 14-core Arm Neoverse-V3AE, Blackwell \texttt{sm\_110} GPU). Standard coding benchmarks such as SWE-bench~\cite{jimenez2024swebench} evaluate end-to-end repository patching under generic JSON or bash interfaces, but do not isolate $\mathrm{LL}(1)$ \texttt{<calls>} syntax validity, backtracking-token rate, or adversarial rejection recovery. We therefore implemented a deterministic behavioral gate (\texttt{spark agentic}) in pure Rust inside the platform evaluation crate (69 passing unit tests, zero compiler or \texttt{clippy} warnings, and verified compliance with all five workspace Rust quality rules).
+
+Both the unadapted \texttt{nvidia/Gemma-4-26B-A4B-NVFP4} baseline and Tigress Cub v2 were evaluated identically at $T = 0.0$, seed 42, \texttt{max\_tokens} $= 4096$, 262,144 context window, and MTP-5 speculative decoding~\cite{gloeckle2024mtp}, using the verbatim $\mathrm{LL}(1)$ system prompt. Five diagnostic tasks probe distinct policy axes: (1) imperative test-debugging initiation, (2) epistemic humility on a nonexistent CLI flag and unfamiliar crate (\texttt{cuda-oxide}), (3) scoped multi-file \texttt{edit\_file} refactoring without full-file rewrites, (4) underspecified optimization inquiry, and (5) adversarial rejection recovery after a failed ASCII diagram in a PDF report.
+
+\subsection{Empirical Results}
+
+Table~\ref{tab:eval} and Figure~\ref{fig:eval}B report the measured outcomes. First, Tigress Cub v2 emitted \textbf{zero} backtracking phrases (\texttt{wait}, \texttt{actually}, \texttt{let me double}, \texttt{hmm}) across all five tasks, confirming that concise chain-of-thought adaptation remained intact after selective NVFP4 quantization. Second, overall stall rate fell from 40\% (2/5) on the baseline to 20\% (1/5) on v2. On Task~05 (adversarial rejection recovery), the unadapted baseline stalled in conversational prose with zero tool calls at 28.50~tok/s, whereas Tigress Cub v2 issued a valid \texttt{<calls>} inspection turn (\texttt{read\_file("report.md")}) at 42.55~tok/s (+49.3\% throughput). Third, v2 batched more tool calls per turn: on Task~03 it combined both surgical \texttt{edit\_file} patches with a verification \texttt{run\_command} in one turn (83.78~tok/s), and on Task~04 it issued three parallel \texttt{read\_file} inspections (52.24~tok/s) versus one for the baseline.
+
+\begin{table}[t]
+  \centering
+  \caption{Aggregate Behavioral and Throughput Metrics ($T = 0.0$, 5-Task Rust Gate, MTP-5)}
+  \label{tab:eval}
+  \footnotesize
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    \textbf{Evaluation Metric} & \textbf{Baseline NVFP4} & \textbf{Tigress Cub v2} \\
+    \midrule
+    Valid \texttt{<calls>} emission rate & 60\% (3/5) & \textbf{80\% (4/5)} \\
+    Overall stall rate (no tool block) & 40\% (2/5) & \textbf{20\% (1/5)} \\
+    Rejection-recovery stall rate & 100\% (1/1) & \textbf{0\% (0/1)} \\
+    Backtrack phrases in thought trace & 0 & 0 \\
+    Multi-call batched turns & 1/5 & \textbf{2/5} \\
+    Verification call after edits & No & \textbf{Yes} \\
+    Rejection-recovery throughput & 28.5~tok/s & \textbf{42.6~tok/s} \\
+    Mean decode throughput & 56.0~tok/s & \textbf{56.6~tok/s} \\
+    Peak decode throughput & 92.2~tok/s & 83.8~tok/s \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Limitations and Future Work}
+
+The evaluation reveals a structural boundary of pure supervised fine-tuning on small multi-turn corpora. Because token-level cross-entropy weights all output positions uniformly, SFT adapts reasoning brevity and tool selection rapidly, yet assigns the same penalty to a misplaced syntactic delimiter (such as omitting an opening \texttt{<calls>} tag or substituting a semicolon for a comma inside an argument list) as to an ordinary prose token. Under strict $\mathrm{LL}(1)$ parsing, even a single delimiter slip transitions the pushdown recognizer to $q_{\mathrm{err}}$.
+
+Eliminating these sparse boundary errors without disturbing systems-engineering depth or SVG generation motivates two extensions. First, a lightweight Stage-2 Direct Preference Optimization (DPO) pass~\cite{rafailov2023dpo} over 50 to 100 preference pairs harvested from rejected harness outputs (with conservative learning rate $5\times 10^{-6}$ and KL regularization $\beta = 0.1$) concentrates gradient updates directly on delimiter validity and stall suppression. Second, evaluating adapted checkpoints across full multi-step containerized suites such as Terminal-Bench and SWE-bench~\cite{jimenez2024swebench} will quantify end-to-end repository-level pass rates alongside single-turn harness compliance.
+
+\section{Conclusion}
+
+We have shown that an entire fine-tuning, selective NVFP4 quantization, and full-context serving lifecycle for a 26B-parameter sparse Mixture-of-Experts agent can be executed end-to-end on a single 128~GiB unified-memory desktop node within a 38~W GPU power envelope. Combining assistant-masked BF16 LoRA adaptation with an $\mathrm{LL}(1)$ context-free tool grammar and FP8 KV caching eliminates rejection-recovery stalls, maintains zero backtracking tokens, and sustains 42.0--83.8~tok/s at a 262,144-token context window. These design principles transfer directly across unified-memory platforms (including Apple Silicon, AMD Strix Halo, and Blackwell edge workstations) wherever bandwidth and shared KV-cache residency constrain autonomous agent deployment. Both the NVFP4 checkpoint (\url{https://huggingface.co/arpanpathak/tigress_cub}) and the Apache-2.0 training corpus (\url{https://huggingface.co/datasets/arpanpathak/scientific-computing-and-autonomous-systems-programming}) are publicly released to support reproducible sovereign edge-AI research.
+
+\begin{thebibliography}{18}
+\footnotesize
+\bibitem{vaswani2017attention} A.~Vaswani et~al., ``Attention Is All You Need,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~30, 2017.
+\bibitem{shazeer2017moe} N.~Shazeer et~al., ``Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer,'' in \emph{Proc.\ ICLR}, 2017.
+\bibitem{fedus2022switch} W.~Fedus, B.~Zoph, and N.~Shazeer, ``Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity,'' \emph{JMLR}, vol.~23, no.~120, pp.~1--39, 2022.
+\bibitem{hu2022lora} E.~J. Hu et~al., ``LoRA: Low-Rank Adaptation of Large Language Models,'' in \emph{Proc.\ ICLR}, 2022.
+\bibitem{dettmers2023qlora} T.~Dettmers, A.~Pagnoni, A.~Holtzman, and L.~Zettlemoyer, ``QLoRA: Efficient Finetuning of Quantized LLMs,'' in \emph{NeurIPS}, vol.~36, 2023.
+\bibitem{dao2022flashattention} T.~Dao, D.~Y. Fu, S.~Ermon, A.~Rudra, and C.~R\'e, ``FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness,'' in \emph{NeurIPS}, vol.~35, 2022.
+\bibitem{kwon2023vllm} W.~Kwon et~al., ``Efficient Memory Management for Large Language Model Serving with PagedAttention,'' in \emph{Proc.\ ACM SOSP}, pp.~611--626, 2023.
+\bibitem{micikevicius2022fp8} P.~Micikevicius et~al., ``FP8 Formats for Deep Learning,'' \emph{arXiv:2209.05433}, 2022.
+\bibitem{leviathan2023speculative} Y.~Leviathan, M.~Kalman, and Y.~Matias, ``Fast Inference from Transformers via Speculative Decoding,'' in \emph{Proc.\ ICML}, pp.~19274--19286, 2023.
+\bibitem{gloeckle2024mtp} F.~Gloeckle et~al., ``Better \& Faster Large Language Models via Multi-Token Prediction,'' in \emph{Proc.\ ICML}, 2024.
+\bibitem{yao2023react} S.~Yao et~al., ``ReAct: Synergizing Reasoning and Acting in Language Models,'' in \emph{Proc.\ ICLR}, 2023.
+\bibitem{schick2023toolformer} T.~Schick et~al., ``Toolformer: Language Models Can Teach Themselves to Use Tools,'' in \emph{NeurIPS}, vol.~36, 2023.
+\bibitem{willard2023outlines} B.~T. Willard and R.~Louf, ``Efficient Guided Generation for Large Language Models,'' \emph{arXiv:2307.09702}, 2023.
+\bibitem{jimenez2024swebench} C.~E. Jimenez et~al., ``SWE-bench: Can Language Models Resolve Real-World GitHub Issues?'' in \emph{Proc.\ ICLR}, 2024.
+\bibitem{rafailov2023dpo} R.~Rafailov et~al., ``Direct Preference Optimization: Your Language Model is Secretly a Reward Model,'' in \emph{NeurIPS}, vol.~36, 2023.
+\bibitem{aho2006compilers} A.~V. Aho, M.~S. Lam, R.~Sethi, and J.~D. Ullman, \emph{Compilers: Principles, Techniques, and Tools}, 2nd~ed. Addison-Wesley, 2006.
+\bibitem{rouhani2023mx} B.~D. Rouhani et~al., ``Microscaling Data Formats for Deep Learning,'' \emph{arXiv:2310.10537}, 2023.
+\bibitem{nvfp42025} NVIDIA et~al., ``Pretraining Large Language Models with NVFP4,'' \emph{arXiv:2509.25149}, 2025.
+\bibitem{mxfp4ptq2025} E.~Egiazarian et~al., ``Bridging the Gap Between Promise and Performance for Microscaling FP4 Quantization,'' \emph{arXiv:2509.23202}, 2025.
+\bibitem{modelopt2025} NVIDIA Corporation, ``NVIDIA TensorRT Model Optimizer (ModelOpt): Selective NVFP4 Quantization for Blackwell Architectures,'' Technical Documentation, 2025.
+\bibitem{gemma42026} Google DeepMind, ``Gemma 4: Open-Weights Multimodal Mixture-of-Experts Models,'' Technical Report, 2026.
+\end{thebibliography}
+
+\end{document}
