@@ -46,33 +46,21 @@
     </marker>
   </defs>
   <rect x="0.5" y="0.5" width="459" height="389" rx="14" class="frame"/>
-  <text x="16" y="28" class="title"><tspan class="t-blue">Fig. 3.</tspan> 122 GiB unified memory map &amp; eval throughput.</text>
+  <text x="16" y="28" class="title"><tspan class="t-blue">Fig. 3.</tspan> KV-cache memory scaling &amp; eval throughput.</text>
 
-  <text x="16" y="52" class="head">A. Co-Resident Allocation (262,144 Context on Both)</text>
-  <!-- 428px total = 122 GiB -> 3.508 px/GiB -->
-  <rect x="16" y="60" width="66" height="42" rx="8" class="m-blue"/>
-  <rect x="82" y="60" width="137" height="42" class="c-blue"/>
-  <rect x="219" y="60" width="66" height="42" class="m-green"/>
-  <rect x="285" y="60" width="28" height="42" class="c-green"/>
-  <rect x="313" y="60" width="56" height="42" class="c-amber"/>
-  <rect x="369" y="60" width="75" height="42" rx="8" class="paper"/>
-  <rect x="16" y="60" width="428" height="42" rx="8" fill="none" stroke="#94A3B8" stroke-width="1.1"/>
+  <text x="16" y="52" class="head">A. Memory Footprint at 262,144 Context (18.68 GiB Weights)</text>
+  <rect x="16" y="60" width="90" height="18" rx="4" class="m-blue"/>
+  <rect x="106" y="60" width="190" height="18" rx="4" class="c-blue"/>
+  <text x="302" y="73" class="sub">BF16 KV: 39.1G (~61G tot)</text>
+  <rect x="16" y="83" width="90" height="18" rx="4" class="m-green"/>
+  <rect x="106" y="83" width="96" height="18" rx="4" class="c-green"/>
+  <text x="208" y="96" class="monob t-green">FP8 KV: 19.8G (~39G, 6.4x)</text>
+  <rect x="16" y="106" width="90" height="18" rx="4" class="m-green"/>
+  <rect x="106" y="106" width="39" height="18" rx="4" class="c-green"/>
+  <text x="151" y="119" class="monob t-green">FP8 KV (0.25): 8.1G (~30G, 2.6x)</text>
 
-  <text x="49" y="79" text-anchor="middle" class="monob t-blue">18.7G</text>
-  <text x="49" y="93" text-anchor="middle" class="sub">Base</text>
-  <text x="150" y="79" text-anchor="middle" class="monob t-blue">39.1G BF16 KV</text>
-  <text x="150" y="93" text-anchor="middle" class="sub">0.50 util (12.7x)</text>
-  <text x="252" y="79" text-anchor="middle" class="monob t-green">18.7G</text>
-  <text x="252" y="93" text-anchor="middle" class="sub">Cub v2</text>
-  <text x="299" y="79" text-anchor="middle" class="monob t-green">8.1</text>
-  <text x="299" y="93" text-anchor="middle" class="sub">FP8</text>
-  <text x="341" y="79" text-anchor="middle" class="monob t-amber">OS</text>
-  <text x="341" y="93" text-anchor="middle" class="sub">15G</text>
-  <text x="406" y="79" text-anchor="middle" class="monob">18G Free</text>
-  <text x="406" y="93" text-anchor="middle" class="sub">Headroom</text>
-
-  <line x1="16" y1="118" x2="444" y2="118" class="hair"/>
-  <text x="16" y="138" class="head">B. Deterministic Eval Throughput (T = 0.0, MTP-5)</text>
+  <line x1="16" y1="132" x2="444" y2="132" class="hair"/>
+  <text x="16" y="148" class="head">B. Deterministic Eval Throughput (T = 0.0, MTP-5)</text>
 
   <!-- Scale: x0=118, width=220 for 100 tok/s (2.2 px / tok/s) -->
   <line x1="118" y1="150" x2="118" y2="358" stroke="#94A3B8" stroke-width="1.1"/>
