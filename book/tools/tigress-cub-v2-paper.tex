@@ -234,21 +234,22 @@ Table~\ref{tab:eval} and Figure~\ref{fig:eval}B report the measured outcomes. Fi
 
 \begin{table}[t]
   \centering
-  \caption{Deterministic Evaluation ($T=0.0$, MTP-5, 262k Context)}
+  \caption{Aggregate Behavioral and Throughput Metrics ($T = 0.0$, 5-Task Rust Gate, MTP-5)}
   \label{tab:eval}
-  \scriptsize
-  \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{@{}lrrrr@{}}
+  \footnotesize
+  \begin{tabular}{@{}lrr@{}}
     \toprule
-    \textbf{Task} & \textbf{Base} & \textbf{Base tok/s} & \textbf{Cub v2} & \textbf{v2 tok/s} \\
+    \textbf{Evaluation Metric} & \textbf{Baseline NVFP4} & \textbf{Tigress Cub v2} \\
     \midrule
-    \texttt{01-ring} & Stall & 33.2 & Sim.\ out & 62.7 \\
-    \texttt{02-api} & \texttt{web\_srch} & 67.2 & \texttt{ask\_usr} & 42.0 \\
-    \texttt{03-edit} & \texttt{edit}$\times 2$ & 92.2 & \texttt{edit}$\times 2$+\texttt{run} & 83.8 \\
-    \texttt{04-perf} & \texttt{read}$\times 1$ & 58.8 & \texttt{read}$\times 3$ & 52.2 \\
-    \texttt{05-rej} & Stall & 28.5 & \texttt{read}$\times 1$ & \textbf{42.6} \\
-    \midrule
-    \textbf{Stalls} & \textbf{40\%} & 28.5--92.2 & \textbf{20\% (0 bt)} & 42.0--83.8 \\
+    Valid \texttt{<calls>} emission rate & 60\% (3/5) & \textbf{80\% (4/5)} \\
+    Overall stall rate (no tool block) & 40\% (2/5) & \textbf{20\% (1/5)} \\
+    Rejection-recovery stall rate & 100\% (1/1) & \textbf{0\% (0/1)} \\
+    Backtrack phrases in thought trace & 0 & 0 \\
+    Multi-call batched turns & 1/5 & \textbf{2/5} \\
+    Verification call after edits & No & \textbf{Yes} \\
+    Rejection-recovery throughput & 28.5~tok/s & \textbf{42.6~tok/s} \\
+    Mean decode throughput & 56.0~tok/s & \textbf{56.6~tok/s} \\
+    Peak decode throughput & 92.2~tok/s & 83.8~tok/s \\
     \bottomrule
   \end{tabular}
 \end{table}
