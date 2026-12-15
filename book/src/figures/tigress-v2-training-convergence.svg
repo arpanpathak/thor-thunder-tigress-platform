@@ -1,104 +1,132 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-label="Measured BF16 LoRA training convergence curve for Tigress Cub v2 across 474 optimizer steps on Jetson AGX Thor.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 532" width="880" height="532" role="img" aria-label="Figure 2. Measured BF16 LoRA optimization trajectory across 474 optimizer steps on Jetson AGX Thor.">
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "DejaVu Sans", Arial, sans-serif; fill: #1B1F27; }
+    .paper { fill: #FFFFFF; }
+    .frame { fill: #FFFFFF; stroke: #DCE0E7; stroke-width: 1.1; }
+    .card { fill: #FFFFFF; stroke: #DCE0E7; stroke-width: 1; }
+    .hair { stroke: #DCE0E7; stroke-width: 1.2; fill: none; }
+    .wire { stroke: #64748B; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .title { font-size: 16.5px; font-weight: 700; }
+    .head { font-size: 13.5px; font-weight: 700; }
+    .name { font-size: 13.5px; font-weight: 700; }
+    .body { font-size: 11.8px; }
+    .sub { font-size: 11.2px; fill: #566070; }
+    .small { font-size: 10.2px; fill: #566070; }
+    .mono { font-size: 10.6px; font-family: "SF Mono", "DejaVu Sans Mono", ui-monospace, Menlo, monospace; }
+    .monob { font-size: 10.6px; font-weight: 700; font-family: "SF Mono", "DejaVu Sans Mono", ui-monospace, Menlo, monospace; }
+    .c-blue { fill: #E6EFFD; }
+    .m-blue { fill: #C7DBFA; }
+    .a-blue { fill: #1A5FC4; }
+    .t-blue { fill: #1A5FC4; }
+    .o-blue { stroke: #1A5FC4; fill: none; stroke-width: 1.5; }
+    .c-purple { fill: #EFE8FD; }
+    .m-purple { fill: #DAC9FA; }
+    .a-purple { fill: #6B35C9; }
+    .t-purple { fill: #6B35C9; }
+    .c-green { fill: #E2F4E7; }
+    .m-green { fill: #BEE5C9; }
+    .a-green { fill: #1B7A3A; }
+    .t-green { fill: #1B7A3A; }
+    .c-amber { fill: #FFF1D9; }
+    .m-amber { fill: #FCE0AD; }
+    .a-amber { fill: #A65E00; }
+    .t-amber { fill: #A65E00; }
+    .c-red { fill: #FDE8E8; }
+    .m-red { fill: #F9C6C6; }
+    .a-red { fill: #B91C1C; }
+    .t-red { fill: #B91C1C; }
+    .c-slate { fill: #F1F5F9; }
+    .m-slate { fill: #DCE3EC; }
+    .a-slate { fill: #334155; }
+  </style>
   <defs>
-    <filter id="m3-elev-1" x="-8%" y="-8%" width="118%" height="124%">
-      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#1E293B" flood-opacity="0.08"/>
-      <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#1E293B" flood-opacity="0.06"/>
+    <filter id="lift" x="-10%" y="-15%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#1B2430" flood-opacity="0.14"/>
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#1B2430" flood-opacity="0.10"/>
     </filter>
-    <linearGradient id="m3-canvas-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#F8FAFF"/>
-      <stop offset="55%" stop-color="#F3F6FC"/>
-      <stop offset="100%" stop-color="#EEF3FA"/>
-    </linearGradient>
-    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
     </marker>
-    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A73E8"/>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A5FC4"/>
     </marker>
-    <style>
-      .t-title { font-family: 'Inter', 'DejaVu Sans', system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
-      .t-sub { font-family: 'Inter', 'DejaVu Sans', system-ui, sans-serif; font-size: 11.5px; font-weight: 500; fill: #475569; }
-      .t-h { font-family: 'Inter', 'DejaVu Sans', system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #0F172A; }
-      .t-body { font-family: 'Inter', 'DejaVu Sans', system-ui, sans-serif; font-size: 11px; font-weight: 500; fill: #334155; }
-      .t-mono { font-family: ui-monospace, 'DejaVu Sans Mono', Menlo, monospace; font-size: 10.2px; font-weight: 600; fill: #1E293B; }
-      .t-pill { font-family: 'Inter', 'DejaVu Sans', system-ui, sans-serif; font-size: 10px; font-weight: 700; fill: #FFFFFF; letter-spacing: 0.04em; }
-      .t-axis { font-family: ui-monospace, 'DejaVu Sans Mono', Menlo, monospace; font-size: 9.6px; fill: #64748B; }
-      .card { fill: #FFFFFF; stroke: #E2E8F0; stroke-width: 1.2; filter: url(#m3-elev-1); }
-    </style>
   </defs>
-  <rect width="1120" height="560" rx="18" fill="url(#m3-canvas-bg)"/>
-
-  <text x="36" y="40" class="t-title">Tigress Cub v2 Training Convergence (Measured on Jetson AGX Thor)</text>
-  <text x="36" y="61" class="t-sub">94 logged intervals (474 steps, 2 epochs, 1,893 rows, max_len=6144, r=32, alpha=64, AdamW cosine lr=1e-4)</text>
-
-  <rect x="36" y="82" width="1048" height="456" rx="14" class="card"/>
+  <rect x="0.5" y="0.5" width="879" height="531" rx="16" class="frame"/>
+  <text x="28" y="38" class="title"><tspan class="t-blue">Figure 2.</tspan> BF16 LoRA optimization dynamics (474 steps, assistant-only mask).</text>
+  <text x="28" y="57" class="sub">1,893 balanced rows (3.25M tokens, 8x agentic upsampling), max_length = 6,144, r = 32, alpha = 64, dropout = 0.05.</text>
 
   <!-- Epoch shading -->
-  <rect x="82" y="108" width="480.0" height="275" fill="#EFF6FF" fill-opacity="0.35"/>
-  <rect x="562.0" y="108" width="480.0" height="275" fill="#ECFDF5" fill-opacity="0.35"/>
-  <line x1="562.0" y1="108" x2="562.0" y2="383" stroke="#64748B" stroke-width="1.5" stroke-dasharray="6 4"/>
-  <text x="240" y="126" class="t-mono" fill="#1D4ED8">Epoch 1 Mean Loss: 1.1028</text>
-  <text x="576.0" y="126" class="t-mono" fill="#15803D">Epoch 2 Mean Loss: 0.9104</text>
+  <rect x="76" y="78" width="380.0" height="224" class="c-blue" fill-opacity="0.32"/>
+  <rect x="456.0" y="78" width="380.0" height="224" class="c-green" fill-opacity="0.32"/>
+  <line x1="456.0" y1="78" x2="456.0" y2="302" stroke="#475569" stroke-width="1.3" stroke-dasharray="5 4"/>
+  <text x="220" y="94" class="monob t-blue">Epoch 1 Mean: 1.1028</text>
+  <text x="468.0" y="94" class="monob t-green">Epoch 2 Mean: 0.9104</text>
 
-  <line x1="82" y1="368.1" x2="1042" y2="368.1" stroke="#E2E8F0" stroke-dasharray="4 4"/>
-  <text x="72" y="371.1" text-anchor="end" class="t-axis">0.6</text>
-  <line x1="82" y1="323.5" x2="1042" y2="323.5" stroke="#E2E8F0" stroke-dasharray="4 4"/>
-  <text x="72" y="326.5" text-anchor="end" class="t-axis">0.9</text>
-  <line x1="82" y1="278.9" x2="1042" y2="278.9" stroke="#E2E8F0" stroke-dasharray="4 4"/>
-  <text x="72" y="281.9" text-anchor="end" class="t-axis">1.2</text>
-  <line x1="82" y1="234.4" x2="1042" y2="234.4" stroke="#E2E8F0" stroke-dasharray="4 4"/>
-  <text x="72" y="237.4" text-anchor="end" class="t-axis">1.5</text>
-  <line x1="82" y1="189.8" x2="1042" y2="189.8" stroke="#E2E8F0" stroke-dasharray="4 4"/>
-  <text x="72" y="192.8" text-anchor="end" class="t-axis">1.8</text>
-  <line x1="82" y1="145.2" x2="1042" y2="145.2" stroke="#E2E8F0" stroke-dasharray="4 4"/>
-  <text x="72" y="148.2" text-anchor="end" class="t-axis">2.1</text>
-  <line x1="82" y1="108" x2="82" y2="383" stroke="#94A3B8" stroke-width="1.4"/>
-  <line x1="82" y1="383" x2="1042" y2="383" stroke="#94A3B8" stroke-width="1.4"/>
-  <line x1="82.0" y1="383" x2="82.0" y2="388" stroke="#94A3B8"/>
-  <text x="82.0" y="400" text-anchor="middle" class="t-axis">0</text>
-  <line x1="183.3" y1="383" x2="183.3" y2="388" stroke="#94A3B8"/>
-  <text x="183.3" y="400" text-anchor="middle" class="t-axis">50</text>
-  <line x1="284.5" y1="383" x2="284.5" y2="388" stroke="#94A3B8"/>
-  <text x="284.5" y="400" text-anchor="middle" class="t-axis">100</text>
-  <line x1="385.8" y1="383" x2="385.8" y2="388" stroke="#94A3B8"/>
-  <text x="385.8" y="400" text-anchor="middle" class="t-axis">150</text>
-  <line x1="487.1" y1="383" x2="487.1" y2="388" stroke="#94A3B8"/>
-  <text x="487.1" y="400" text-anchor="middle" class="t-axis">200</text>
-  <line x1="562.0" y1="383" x2="562.0" y2="388" stroke="#94A3B8"/>
-  <text x="562.0" y="400" text-anchor="middle" class="t-axis">237 (E1)</text>
-  <line x1="689.6" y1="383" x2="689.6" y2="388" stroke="#94A3B8"/>
-  <text x="689.6" y="400" text-anchor="middle" class="t-axis">300</text>
-  <line x1="790.9" y1="383" x2="790.9" y2="388" stroke="#94A3B8"/>
-  <text x="790.9" y="400" text-anchor="middle" class="t-axis">350</text>
-  <line x1="892.1" y1="383" x2="892.1" y2="388" stroke="#94A3B8"/>
-  <text x="892.1" y="400" text-anchor="middle" class="t-axis">400</text>
-  <line x1="1042.0" y1="383" x2="1042.0" y2="388" stroke="#94A3B8"/>
-  <text x="1042.0" y="400" text-anchor="middle" class="t-axis">474</text>
+  <line x1="76" y1="289.9" x2="836" y2="289.9" class="hair" stroke-dasharray="3 3"/>
+  <text x="68" y="292.9" text-anchor="end" class="small">0.6</text>
+  <line x1="76" y1="253.6" x2="836" y2="253.6" class="hair" stroke-dasharray="3 3"/>
+  <text x="68" y="256.6" text-anchor="end" class="small">0.9</text>
+  <line x1="76" y1="217.2" x2="836" y2="217.2" class="hair" stroke-dasharray="3 3"/>
+  <text x="68" y="220.2" text-anchor="end" class="small">1.2</text>
+  <line x1="76" y1="180.9" x2="836" y2="180.9" class="hair" stroke-dasharray="3 3"/>
+  <text x="68" y="183.9" text-anchor="end" class="small">1.5</text>
+  <line x1="76" y1="144.6" x2="836" y2="144.6" class="hair" stroke-dasharray="3 3"/>
+  <text x="68" y="147.6" text-anchor="end" class="small">1.8</text>
+  <line x1="76" y1="108.3" x2="836" y2="108.3" class="hair" stroke-dasharray="3 3"/>
+  <text x="68" y="111.3" text-anchor="end" class="small">2.1</text>
+  <line x1="76" y1="78" x2="76" y2="302" stroke="#64748B" stroke-width="1.3"/>
+  <line x1="76" y1="302" x2="836" y2="302" stroke="#64748B" stroke-width="1.3"/>
+  <line x1="76.0" y1="302" x2="76.0" y2="306" stroke="#64748B"/>
+  <text x="76.0" y="318" text-anchor="middle" class="small">0</text>
+  <line x1="156.2" y1="302" x2="156.2" y2="306" stroke="#64748B"/>
+  <text x="156.2" y="318" text-anchor="middle" class="small">50</text>
+  <line x1="236.3" y1="302" x2="236.3" y2="306" stroke="#64748B"/>
+  <text x="236.3" y="318" text-anchor="middle" class="small">100</text>
+  <line x1="316.5" y1="302" x2="316.5" y2="306" stroke="#64748B"/>
+  <text x="316.5" y="318" text-anchor="middle" class="small">150</text>
+  <line x1="396.7" y1="302" x2="396.7" y2="306" stroke="#64748B"/>
+  <text x="396.7" y="318" text-anchor="middle" class="small">200</text>
+  <line x1="456.0" y1="302" x2="456.0" y2="306" stroke="#64748B"/>
+  <text x="456.0" y="318" text-anchor="middle" class="small">237 (E1)</text>
+  <line x1="557.0" y1="302" x2="557.0" y2="306" stroke="#64748B"/>
+  <text x="557.0" y="318" text-anchor="middle" class="small">300</text>
+  <line x1="637.2" y1="302" x2="637.2" y2="306" stroke="#64748B"/>
+  <text x="637.2" y="318" text-anchor="middle" class="small">350</text>
+  <line x1="717.4" y1="302" x2="717.4" y2="306" stroke="#64748B"/>
+  <text x="717.4" y="318" text-anchor="middle" class="small">400</text>
+  <line x1="836.0" y1="302" x2="836.0" y2="306" stroke="#64748B"/>
+  <text x="836.0" y="318" text-anchor="middle" class="small">474</text>
 
-  <polyline fill="none" stroke="#93C5FD" stroke-width="1.8" stroke-linejoin="round" points="92.1,128.8 102.3,155.0 112.4,232.9 122.5,240.3 132.6,258.3 142.8,250.7 152.9,302.1 163.0,275.2 173.1,297.1 183.3,302.4 193.4,308.1 203.5,331.6 213.6,301.7 223.8,305.4 233.9,278.8 244.0,309.0 254.2,303.2 264.3,298.3 274.4,288.0 284.5,276.6 294.7,283.3 304.8,297.5 314.9,303.0 325.0,301.4 335.2,336.2 345.3,262.0 355.4,297.7 365.5,292.9 375.7,319.6 385.8,340.6 395.9,302.7 406.1,299.8 416.2,307.3 426.3,290.8 436.4,317.7 446.6,318.8 456.7,295.7 466.8,336.0 476.9,304.2 487.1,292.8 497.2,291.1 507.3,293.5 517.4,324.0 527.6,339.0 537.7,330.6 547.8,329.0 557.9,338.6 568.1,326.6 578.2,327.8 588.3,326.2 598.5,329.5 608.6,306.1 618.7,307.8 628.8,319.7 639.0,351.4 649.1,283.6 659.2,312.3 669.3,311.4 679.5,329.8 689.6,329.6 699.7,323.3 709.8,318.7 720.0,308.4 730.1,317.6 740.2,322.5 750.4,315.2 760.5,306.3 770.6,336.0 780.7,328.1 790.9,292.5 801.0,317.8 811.1,317.1 821.2,329.0 831.4,335.5 841.5,329.0 851.6,342.4 861.7,317.5 871.9,333.2 882.0,333.1 892.1,315.1 902.3,298.9 912.4,325.7 922.5,344.1 932.6,324.8 942.8,362.0 952.9,283.9 963.0,331.3 973.1,317.2 983.3,329.9 993.4,321.4 1003.5,309.7 1013.6,330.8 1023.8,318.0 1033.9,336.0"/>
-  <polyline fill="none" stroke="#1A73E8" stroke-width="3.0" stroke-linejoin="round" points="92.1,189.2 102.3,203.0 112.4,211.0 122.5,224.0 132.6,244.9 142.8,265.2 152.9,275.2 163.0,284.8 173.1,295.3 183.3,302.6 193.4,303.1 203.5,303.6 213.6,305.3 223.8,305.4 233.9,304.0 244.0,297.8 254.2,294.2 264.3,291.0 274.4,293.7 284.5,292.8 294.7,292.6 304.8,298.0 314.9,294.3 325.0,297.3 335.2,298.7 345.3,301.8 355.4,307.2 365.5,307.4 375.7,302.2 385.8,308.7 395.9,307.7 406.1,311.2 416.2,311.1 426.3,304.7 436.4,309.4 446.6,310.1 456.7,308.0 466.8,308.0 476.9,304.6 487.1,305.3 497.2,311.5 507.3,310.8 517.4,314.3 527.6,320.9 537.7,325.9 547.8,330.8 557.9,331.1 568.1,329.8 578.2,326.3 588.3,323.2 598.5,320.5 608.6,324.1 618.7,317.7 628.8,315.8 639.0,313.2 649.1,316.6 659.2,319.7 669.3,320.2 679.5,315.5 689.6,319.1 699.7,319.8 709.8,321.4 720.0,319.3 730.1,316.0 740.2,317.8 750.4,319.1 760.5,316.9 770.6,316.9 780.7,316.1 790.9,318.1 801.0,322.3 811.1,321.3 821.2,323.3 831.4,326.9 841.5,329.1 851.6,331.4 861.7,329.4 871.9,324.2 882.0,323.7 892.1,323.9 902.3,325.0 912.4,329.1 922.5,322.1 932.6,324.4 942.8,327.0 952.9,327.6 963.0,324.3 973.1,322.2 983.3,317.7 993.4,322.6 1003.5,323.3 1013.6,324.3 1023.8,323.2 1033.9,323.6"/>
+  <polyline fill="none" stroke="#93C5FD" stroke-width="1.6" stroke-linejoin="round" points="84.0,95.0 92.0,116.3 100.1,179.7 108.1,185.8 116.1,200.4 124.1,194.2 132.1,236.1 140.1,214.2 148.2,232.0 156.2,236.4 164.2,241.0 172.2,260.1 180.2,235.8 188.2,238.8 196.3,217.1 204.3,241.8 212.3,237.0 220.3,233.0 228.3,224.6 236.3,215.3 244.4,220.8 252.4,232.4 260.4,236.9 268.4,235.5 276.4,263.9 284.4,203.4 292.5,232.5 300.5,228.6 308.5,250.4 316.5,267.5 324.5,236.6 332.5,234.2 340.6,240.4 348.6,226.9 356.6,248.8 364.6,249.7 372.6,230.9 380.6,263.7 388.7,237.8 396.7,228.5 404.7,227.2 412.7,229.1 420.7,253.9 428.7,266.2 436.8,259.3 444.8,258.0 452.8,265.9 460.8,256.0 468.8,257.0 476.8,255.7 484.9,258.4 492.9,239.4 500.9,240.7 508.9,250.4 516.9,276.2 524.9,221.0 533.0,244.4 541.0,243.6 549.0,258.7 557.0,258.5 565.0,253.3 573.0,249.6 581.1,241.2 589.1,248.7 597.1,252.7 605.1,246.8 613.1,239.5 621.1,263.7 629.2,257.3 637.2,228.3 645.2,248.9 653.2,248.3 661.2,258.0 669.2,263.3 677.3,258.0 685.3,268.9 693.3,248.6 701.3,261.4 709.3,261.4 717.4,246.7 725.4,233.5 733.4,255.3 741.4,270.3 749.4,254.6 757.4,284.9 765.5,221.2 773.5,259.9 781.5,248.4 789.5,258.7 797.5,251.8 805.5,242.3 813.6,259.5 821.6,249.1 829.6,263.7"/>
+  <polyline fill="none" stroke="#1A5FC4" stroke-width="2.6" stroke-linejoin="round" points="84.0,144.2 92.0,155.4 100.1,161.9 108.1,172.5 116.1,189.5 124.1,206.1 132.1,214.2 140.1,222.1 148.2,230.6 156.2,236.5 164.2,236.9 172.2,237.3 180.2,238.7 188.2,238.8 196.3,237.6 204.3,232.6 212.3,229.7 220.3,227.1 228.3,229.3 236.3,228.6 244.4,228.3 252.4,232.8 260.4,229.7 268.4,232.2 276.4,233.3 284.4,235.9 292.5,240.3 300.5,240.4 308.5,236.2 316.5,241.5 324.5,240.7 332.5,243.5 340.6,243.4 348.6,238.2 356.6,242.1 364.6,242.6 372.6,240.9 380.6,240.9 388.7,238.1 396.7,238.7 404.7,243.8 412.7,243.2 420.7,246.0 428.7,251.4 436.8,255.5 444.8,259.5 452.8,259.7 460.8,258.6 468.8,255.8 476.8,253.3 484.9,251.1 492.9,254.0 500.9,248.8 508.9,247.2 516.9,245.1 524.9,247.9 533.0,250.4 541.0,250.8 549.0,247.0 557.0,249.9 565.0,250.5 573.0,251.8 581.1,250.1 589.1,247.4 597.1,248.9 605.1,250.0 613.1,248.1 621.1,248.2 629.2,247.5 637.2,249.1 645.2,252.5 653.2,251.7 661.2,253.4 669.2,256.3 677.3,258.1 685.3,260.0 693.3,258.3 701.3,254.1 709.3,253.7 717.4,253.9 725.4,254.7 733.4,258.1 741.4,252.4 749.4,254.2 757.4,256.4 765.5,256.9 773.5,254.2 781.5,252.5 789.5,248.8 797.5,252.8 805.5,253.4 813.6,254.2 821.6,253.3 829.6,253.6"/>
 
-  <!-- Start callout -->
-  <circle cx="92.1" cy="128.8" r="4.5" fill="#1A73E8"/>
-  <rect x="102.1" y="117.8" width="106" height="20" rx="5" fill="#FFFFFF" stroke="#BFDBFE"/>
-  <text x="110.1" y="131.8" class="t-mono">Start: 2.2100</text>
+  <!-- Start & Final markers -->
+  <circle cx="84.0" cy="95.0" r="4" class="a-blue"/>
+  <rect x="92.0" y="85.0" width="96" height="18" rx="4" class="card"/>
+  <text x="98.0" y="98.0" class="monob">Init: 2.210</text>
 
-  <!-- Final callout -->
-  <circle cx="1033.9" cy="336.0" r="5" fill="#188038"/>
-  <rect x="835.9" y="298.0" width="194" height="22" rx="5" fill="#ECFDF5" stroke="#A7F3D0"/>
-  <text x="843.9" y="313.0" class="t-mono" fill="#15803D">Final: 0.8161 (min 0.6414)</text>
+  <circle cx="829.6" cy="263.7" r="4.5" class="a-green"/>
+  <rect x="645.6" y="229.7" width="180" height="20" rx="5" class="c-green" stroke="#1B7A3A" stroke-width="0.8"/>
+  <text x="653.6" y="243.7" class="monob t-green">Final: 0.816 (min 0.641)</text>
 
   <!-- Legend -->
-  <rect x="772" y="114" width="256" height="48" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
-  <line x1="784" y1="131" x2="808" y2="131" stroke="#93C5FD" stroke-width="2.2"/>
-  <text x="816" y="135" class="t-axis">Raw 5-step window loss (batch=8)</text>
-  <line x1="784" y1="149" x2="808" y2="149" stroke="#1A73E8" stroke-width="3.0"/>
-  <text x="816" y="153" class="t-axis">7-point moving average</text>
+  <rect x="612" y="88" width="214" height="44" rx="8" class="card" filter="url(#lift)"/>
+  <line x1="624" y1="104" x2="646" y2="104" stroke="#93C5FD" stroke-width="2"/>
+  <text x="654" y="108" class="small">5-step window loss (batch = 8)</text>
+  <line x1="624" y1="121" x2="646" y2="121" stroke="#1A5FC4" stroke-width="2.6"/>
+  <text x="654" y="125" class="small">7-point moving average</text>
 
-  <!-- LR Sub-chart with generous separation below x-axis ticks -->
-  <text x="82" y="437" class="t-mono">Cosine Learning Rate Schedule (peak 1.0e-4, warmup 3%)</text>
-  <rect x="82" y="446" width="960" height="70" rx="4" fill="#F8FAFC" stroke="#E2E8F0"/>
-  <polyline fill="none" stroke="#6D28D9" stroke-width="2.4" stroke-linejoin="round" points="92.1,498.2 102.3,476.0 112.4,453.8 122.5,449.3 132.6,449.4 142.8,449.5 152.9,449.6 163.0,449.8 173.1,450.0 183.3,450.2 193.4,450.5 203.5,450.8 213.6,451.2 223.8,451.6 233.9,452.0 244.0,452.5 254.2,453.0 264.3,453.5 274.4,454.1 284.5,454.7 294.7,455.3 304.8,456.0 314.9,456.7 325.0,457.4 335.2,458.2 345.3,459.0 355.4,459.8 365.5,460.6 375.7,461.5 385.8,462.4 395.9,463.3 406.1,464.3 416.2,465.2 426.3,466.2 436.4,467.2 446.6,468.2 456.7,469.3 466.8,470.3 476.9,471.4 487.1,472.5 497.2,473.5 507.3,474.6 517.4,475.8 527.6,476.9 537.7,478.0 547.8,479.1 557.9,480.3 568.1,481.4 578.2,482.6 588.3,483.7 598.5,484.8 608.6,486.0 618.7,487.1 628.8,488.2 639.0,489.4 649.1,490.5 659.2,491.6 669.3,492.7 679.5,493.7 689.6,494.8 699.7,495.9 709.8,496.9 720.0,497.9 730.1,498.9 740.2,499.9 750.4,500.9 760.5,501.8 770.6,502.8 780.7,503.7 790.9,504.5 801.0,505.4 811.1,506.2 821.2,507.0 831.4,507.8 841.5,508.5 851.6,509.2 861.7,509.9 871.9,510.5 882.0,511.1 892.1,511.7 902.3,512.2 912.4,512.8 922.5,513.2 932.6,513.7 942.8,514.1 952.9,514.4 963.0,514.8 973.1,515.0 983.3,515.3 993.4,515.5 1003.5,515.7 1013.6,515.8 1023.8,515.9 1033.9,516.0"/>
-  <text x="72" y="456" text-anchor="end" class="t-axis">1e-4</text>
-  <text x="72" y="516" text-anchor="end" class="t-axis">0</text>
+  <!-- Gradient norm panel -->
+  <text x="76" y="344" class="monob">Global Gradient L2 Norm (clipped at 4.0 for display; steady state 0.33 to 0.91)</text>
+  <rect x="76" y="352" width="760" height="68" rx="4" class="c-slate" stroke="#DCE0E7"/>
+  <polyline fill="none" stroke="#A65E00" stroke-width="1.6" stroke-linejoin="round" points="84.0,368.3 92.0,355.2 100.1,384.1 108.1,410.2 116.1,410.0 124.1,407.6 132.1,413.4 140.1,414.7 148.2,412.9 156.2,410.2 164.2,415.6 172.2,413.5 180.2,414.0 188.2,412.2 196.3,412.2 204.3,411.0 212.3,413.4 220.3,409.9 228.3,406.4 236.3,355.2 244.4,409.4 252.4,412.0 260.4,405.3 268.4,413.5 276.4,393.0 284.4,409.4 292.5,355.2 300.5,412.0 308.5,411.0 316.5,406.4 324.5,401.5 332.5,411.2 340.6,410.9 348.6,409.5 356.6,410.6 364.6,402.8 372.6,410.7 380.6,411.4 388.7,394.2 396.7,409.5 404.7,412.9 412.7,408.4 420.7,407.4 428.7,411.2 436.8,405.1 444.8,403.2 452.8,409.7 460.8,368.4 468.8,408.4 476.8,375.8 484.9,410.5 492.9,407.6 500.9,401.8 508.9,408.1 516.9,410.7 524.9,391.5 533.0,410.0 541.0,387.9 549.0,411.7 557.0,406.7 565.0,411.5 573.0,413.6 581.1,355.6 589.1,410.5 597.1,408.5 605.1,376.1 613.1,409.5 621.1,408.7 629.2,409.4 637.2,411.2 645.2,411.4 653.2,408.3 661.2,396.6 669.2,412.0 677.3,411.4 685.3,408.3 693.3,405.9 701.3,412.5 709.3,407.8 717.4,402.9 725.4,406.3 733.4,411.2 741.4,406.6 749.4,400.4 757.4,411.1 765.5,409.6 773.5,392.5 781.5,408.2 789.5,404.8 797.5,410.6 805.5,403.3 813.6,405.8 821.6,398.0 829.6,408.4"/>
+  <text x="68" y="362" text-anchor="end" class="small">4.0</text>
+  <text x="68" y="420" text-anchor="end" class="small">0.0</text>
+
+  <!-- Cosine LR panel -->
+  <text x="76" y="438" class="monob">Cosine Learning Rate Schedule (peak 1.0e-4, linear warmup 3%)</text>
+  <rect x="76" y="446" width="760" height="56" rx="4" class="c-slate" stroke="#DCE0E7"/>
+  <polyline fill="none" stroke="#6B35C9" stroke-width="2.0" stroke-linejoin="round" points="84.0,487.8 92.0,470.0 100.1,452.2 108.1,448.7 116.1,448.7 124.1,448.8 132.1,448.9 140.1,449.0 148.2,449.2 156.2,449.4 164.2,449.6 172.2,449.9 180.2,450.2 188.2,450.5 196.3,450.8 204.3,451.2 212.3,451.6 220.3,452.0 228.3,452.5 236.3,453.0 244.4,453.5 252.4,454.0 260.4,454.6 268.4,455.1 276.4,455.7 284.4,456.4 292.5,457.0 300.5,457.7 308.5,458.4 316.5,459.1 324.5,459.9 332.5,460.6 340.6,461.4 348.6,462.2 356.6,463.0 364.6,463.8 372.6,464.6 380.6,465.4 388.7,466.3 396.7,467.2 404.7,468.0 412.7,468.9 420.7,469.8 428.7,470.7 436.8,471.6 444.8,472.5 452.8,473.4 460.8,474.3 468.8,475.2 476.8,476.2 484.9,477.1 492.9,478.0 500.9,478.9 508.9,479.8 516.9,480.7 524.9,481.6 533.0,482.5 541.0,483.3 549.0,484.2 557.0,485.1 565.0,485.9 573.0,486.7 581.1,487.5 589.1,488.3 597.1,489.1 605.1,489.9 613.1,490.7 621.1,491.4 629.2,492.1 637.2,492.8 645.2,493.5 653.2,494.2 661.2,494.8 669.2,495.4 677.3,496.0 685.3,496.6 693.3,497.1 701.3,497.6 709.3,498.1 717.4,498.6 725.4,499.0 733.4,499.4 741.4,499.8 749.4,500.1 757.4,500.5 765.5,500.7 773.5,501.0 781.5,501.2 789.5,501.4 797.5,501.6 805.5,501.8 813.6,501.9 821.6,501.9 829.6,502.0"/>
+  <text x="68" y="456" text-anchor="end" class="small">1e-4</text>
+  <text x="68" y="502" text-anchor="end" class="small">0</text>
 </svg>
