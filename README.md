@@ -52,6 +52,17 @@
 </table>
 </div>
 
+<p align="center"><b>Research &amp; Open Releases</b></p>
+<div align="center">
+<table>
+  <tr>
+    <td align="center"><a href="book/tigress-cub-v2-engineering-report.pdf"><img src="book/src/art/cover.png" alt="Tigress Cub v2 Research Paper (PDF)" height="52"></a><br><sub><b>Research Paper (PDF)</b><br>Two-Column LaTeX &middot; LL(1) DPDA &amp; NVFP4</sub></td>
+    <td align="center"><a href="https://huggingface.co/arpanpathak/tigress_cub"><img src="book/src/art/cub.svg" alt="Tigress Cub v2 on Hugging Face" height="52"></a><br><sub><b>Tigress Cub v2 Model</b><br>Hugging Face &middot; Gemma 4 26B-A4B NVFP4</sub></td>
+    <td align="center"><a href="https://huggingface.co/datasets/arpanpathak/scientific-computing-and-autonomous-systems-programming"><img src="jetson-thor/clients/logos/gemma.svg" alt="Training Dataset on Hugging Face" height="48"></a><br><sub><b>Training Dataset</b><br>Apache 2.0 &middot; 1,893 rows &middot; 243 SVGs</sub></td>
+  </tr>
+</table>
+</div>
+
 Fullstack private LLM cloud platform for edge hardware: multi-engine model serving, an API gateway, coding agents and evaluation.
 
 - Engines: TensorRT Edge-LLM, vLLM, llama.cpp, Ollama. Any OpenAI-compatible
@@ -66,12 +77,9 @@ Fullstack private LLM cloud platform for edge hardware: multi-engine model servi
   26B-A4B and Qwen3.6 35B-A3B are served now. Speeds in
   [Engines and models](#engines-and-models).
 - Chat UI: web search with citations, image and PDF attachments up to 200 MB.
-- Training data: [Scientific Computing and Autonomous Systems Programming](https://huggingface.co/datasets/arpanpathak/scientific-computing-and-autonomous-systems-programming)
-  (Apache 2.0 on Hugging Face; 511 LL(1)-validated examples, ~1.16M tokens,
-  216 inline SVG diagrams; [interactive browser viewer](https://huggingface.co/spaces/arpanpathak/scientific-computing-and-autonomous-systems-programming-viewer)).
-- Fine-tuning: Gemma 4 26B-A4B BF16 LoRA completed on Jetson AGX Thor (156
-  steps, 2 epochs, 1h54m at ~40 W, `train_loss = 0.93`, final `loss = 0.84`);
-  merge to BF16 and NVFP4 export next, see [Status](#status).
+- Research paper: [Sovereign Sparse Mixture-of-Experts Agents on Low-Power Edge GPUs (PDF)](book/tigress-cub-v2-engineering-report.pdf) ([LaTeX source](book/tools/tigress-cub-v2-paper.tex)) covering concise reasoning, formal LL(1) DPDA tool grammars, assistant-masked BF16 LoRA adaptation, selective NVFP4 quantization, and FP8 KV-cache residency.
+- Published model: [arpanpathak/tigress_cub](https://huggingface.co/arpanpathak/tigress_cub) (Gemma 4 26B-A4B BF16 LoRA v2 merged and quantized to selective NVFP4, 17.6 GiB on disk, 18.68 GiB weights in vLLM, full 262,144 context with FP8 KV cache and MTP-5; 474 steps, 2 epochs, 5h 46m at ~38 W, final `loss = 0.8161`).
+- Training data: [Scientific Computing and Autonomous Systems Programming](https://huggingface.co/datasets/arpanpathak/scientific-computing-and-autonomous-systems-programming) (Apache 2.0 on Hugging Face; v2 balanced export: 1,893 rows, ~3.25M tokens, 66 multi-turn agentic trajectories upsampled 8x, 243 Material Design SVGs; [interactive browser viewer](https://huggingface.co/spaces/arpanpathak/scientific-computing-and-autonomous-systems-programming-viewer)).
 
 Docs: https://arpanpathak.github.io/thor-thunder-tigress-platform/
 (`mdbook serve book` to build locally).
