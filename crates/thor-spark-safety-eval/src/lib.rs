@@ -11,6 +11,7 @@
 //! still not build. [`generate`] collects a run from a model server, and
 //! [`cli`] holds the `spark` commands.
 
+pub mod agentic;
 pub mod answer;
 pub mod cli;
 pub mod code;

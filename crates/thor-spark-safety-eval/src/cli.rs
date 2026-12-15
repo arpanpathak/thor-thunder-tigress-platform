@@ -25,6 +25,7 @@ use std::{
 use serde_json::Value;
 
 use crate::{
+    agentic::{self, AgenticOptions},
     answer::{self, AnswerScore},
     error::{EvalError, Outcome},
     report::Summary,
@@ -50,6 +51,8 @@ pub enum Command {
     Score(ScoreOptions),
     /// Collect a run from a model server.
     Generate(GenerateOptions),
+    /// Run the 5-task `<calls>` agentic behavioral gate against a model server.
+    Agentic(AgenticOptions),
 }
 
 /// The options of `spark score`.
@@ -101,6 +104,7 @@ impl Command {
             "text" => Ok(Command::Text(paths(rest)?)),
             "score" => Ok(Command::Score(ScoreOptions::parse(rest)?)),
             "generate" => Ok(Command::Generate(generate_options(rest)?)),
+            "agentic" => Ok(Command::Agentic(agentic_options(rest)?)),
             _ => Err(EvalError::Usage(usage())),
         }
     }
@@ -120,6 +124,10 @@ impl Command {
                 lines: generate::generate(options)?,
                 exit: Exit::Clean,
             }),
+            Command::Agentic(options) => Ok(Report {
+                lines: agentic::run_eval(options)?,
+                exit: Exit::Clean,
+            }),
         }
     }
 }
@@ -130,7 +138,8 @@ pub fn usage() -> String {
     "usage: spark rs PATH... | spark text PATH... | \
      spark score RUN.jsonl [--field F] [--code-field F] [--label L] [--out OUT.jsonl] | \
      spark generate --url URL --model M --rules RULES.md --out RUN.jsonl \
-     [--key-file F] [--backend NAME] [--think]"
+     [--key-file F] [--backend NAME] [--think] | \
+     spark agentic --url URL --model M --out RUN.jsonl [--key-file F]"
         .to_string()
 }
 
@@ -257,6 +266,40 @@ fn generate_values(arguments: &[String]) -> Outcome<(BTreeMap<&str, String>, boo
     }
 
     Ok((values, think))
+}
+
+fn agentic_options(arguments: &[String]) -> Outcome<AgenticOptions> {
+    let mut values = BTreeMap::new();
+    let mut rest = arguments.iter();
+
+    while let Some(argument) = rest.next() {
+        match argument.as_str() {
+            "--url" | "--model" | "--out" | "--key-file" => {
+                let value = rest
+                    .next()
+                    .ok_or_else(|| EvalError::Usage(format!("{argument} needs a value")))?;
+                values.insert(argument.as_str(), value.clone());
+            }
+            other => {
+                let message = format!("unknown argument {other}\n{}", usage());
+
+                return Err(EvalError::Usage(message));
+            }
+        }
+    }
+
+    let mut required = |name: &str| {
+        values
+            .remove(name)
+            .ok_or_else(|| EvalError::Usage(format!("agentic needs {name}\n{}", usage())))
+    };
+
+    Ok(AgenticOptions {
+        url: required("--url")?,
+        model: required("--model")?,
+        output: PathBuf::from(required("--out")?),
+        key_file: values.remove("--key-file").map(PathBuf::from),
+    })
 }
 
 fn stem(path: &Path) -> String {
