@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-label="Measured BF16 LoRA training convergence curve for Tigress Cub v2 across 474 optimizer steps on Jetson AGX Thor.">
+  <defs>
+    <filter id="m3-elev-1" x="-8%" y="-8%" width="118%" height="124%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#1E293B" flood-opacity="0.08"/>
+      <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#1E293B" flood-opacity="0.06"/>
+    </filter>
+    <linearGradient id="m3-canvas-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFF"/>
+      <stop offset="55%" stop-color="#F3F6FC"/>
+      <stop offset="100%" stop-color="#EEF3FA"/>
+    </linearGradient>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A73E8"/>
+    </marker>
+    <style>
+      .t-title { font-family: 'Inter', 'DejaVu Sans', system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .t-sub { font-family: 'Inter', 'DejaVu Sans', system-ui, sans-serif; font-size: 11.5px; font-weight: 500; fill: #475569; }
+      .t-h { font-family: 'Inter', 'DejaVu Sans', system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #0F172A; }
+      .t-body { font-family: 'Inter', 'DejaVu Sans', system-ui, sans-serif; font-size: 11px; font-weight: 500; fill: #334155; }
+      .t-mono { font-family: ui-monospace, 'DejaVu Sans Mono', Menlo, monospace; font-size: 10.2px; font-weight: 600; fill: #1E293B; }
+      .t-pill { font-family: 'Inter', 'DejaVu Sans', system-ui, sans-serif; font-size: 10px; font-weight: 700; fill: #FFFFFF; letter-spacing: 0.04em; }
+      .t-axis { font-family: ui-monospace, 'DejaVu Sans Mono', Menlo, monospace; font-size: 9.6px; fill: #64748B; }
+      .card { fill: #FFFFFF; stroke: #E2E8F0; stroke-width: 1.2; filter: url(#m3-elev-1); }
+    </style>
+  </defs>
+  <rect width="1120" height="560" rx="18" fill="url(#m3-canvas-bg)"/>
+
+  <text x="36" y="40" class="t-title">Tigress Cub v2 Training Convergence (Measured on Jetson AGX Thor)</text>
+  <text x="36" y="61" class="t-sub">94 logged intervals (474 steps, 2 epochs, 1,893 rows, max_len=6144, r=32, alpha=64, AdamW cosine lr=1e-4)</text>
+
+  <rect x="36" y="82" width="1048" height="456" rx="14" class="card"/>
+
+  <!-- Epoch shading -->
+  <rect x="82" y="108" width="480.0" height="275" fill="#EFF6FF" fill-opacity="0.35"/>
+  <rect x="562.0" y="108" width="480.0" height="275" fill="#ECFDF5" fill-opacity="0.35"/>
+  <line x1="562.0" y1="108" x2="562.0" y2="383" stroke="#64748B" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="240" y="126" class="t-mono" fill="#1D4ED8">Epoch 1 Mean Loss: 1.1028</text>
+  <text x="576.0" y="126" class="t-mono" fill="#15803D">Epoch 2 Mean Loss: 0.9104</text>
+
+  <line x1="82" y1="368.1" x2="1042" y2="368.1" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+  <text x="72" y="371.1" text-anchor="end" class="t-axis">0.6</text>
+  <line x1="82" y1="323.5" x2="1042" y2="323.5" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+  <text x="72" y="326.5" text-anchor="end" class="t-axis">0.9</text>
+  <line x1="82" y1="278.9" x2="1042" y2="278.9" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+  <text x="72" y="281.9" text-anchor="end" class="t-axis">1.2</text>
+  <line x1="82" y1="234.4" x2="1042" y2="234.4" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+  <text x="72" y="237.4" text-anchor="end" class="t-axis">1.5</text>
+  <line x1="82" y1="189.8" x2="1042" y2="189.8" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+  <text x="72" y="192.8" text-anchor="end" class="t-axis">1.8</text>
+  <line x1="82" y1="145.2" x2="1042" y2="145.2" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+  <text x="72" y="148.2" text-anchor="end" class="t-axis">2.1</text>
+  <line x1="82" y1="108" x2="82" y2="383" stroke="#94A3B8" stroke-width="1.4"/>
+  <line x1="82" y1="383" x2="1042" y2="383" stroke="#94A3B8" stroke-width="1.4"/>
+  <line x1="82.0" y1="383" x2="82.0" y2="388" stroke="#94A3B8"/>
+  <text x="82.0" y="400" text-anchor="middle" class="t-axis">0</text>
+  <line x1="183.3" y1="383" x2="183.3" y2="388" stroke="#94A3B8"/>
+  <text x="183.3" y="400" text-anchor="middle" class="t-axis">50</text>
+  <line x1="284.5" y1="383" x2="284.5" y2="388" stroke="#94A3B8"/>
+  <text x="284.5" y="400" text-anchor="middle" class="t-axis">100</text>
+  <line x1="385.8" y1="383" x2="385.8" y2="388" stroke="#94A3B8"/>
+  <text x="385.8" y="400" text-anchor="middle" class="t-axis">150</text>
+  <line x1="487.1" y1="383" x2="487.1" y2="388" stroke="#94A3B8"/>
+  <text x="487.1" y="400" text-anchor="middle" class="t-axis">200</text>
+  <line x1="562.0" y1="383" x2="562.0" y2="388" stroke="#94A3B8"/>
+  <text x="562.0" y="400" text-anchor="middle" class="t-axis">237 (E1)</text>
+  <line x1="689.6" y1="383" x2="689.6" y2="388" stroke="#94A3B8"/>
+  <text x="689.6" y="400" text-anchor="middle" class="t-axis">300</text>
+  <line x1="790.9" y1="383" x2="790.9" y2="388" stroke="#94A3B8"/>
+  <text x="790.9" y="400" text-anchor="middle" class="t-axis">350</text>
+  <line x1="892.1" y1="383" x2="892.1" y2="388" stroke="#94A3B8"/>
+  <text x="892.1" y="400" text-anchor="middle" class="t-axis">400</text>
+  <line x1="1042.0" y1="383" x2="1042.0" y2="388" stroke="#94A3B8"/>
+  <text x="1042.0" y="400" text-anchor="middle" class="t-axis">474</text>
+
+  <polyline fill="none" stroke="#93C5FD" stroke-width="1.8" stroke-linejoin="round" points="92.1,128.8 102.3,155.0 112.4,232.9 122.5,240.3 132.6,258.3 142.8,250.7 152.9,302.1 163.0,275.2 173.1,297.1 183.3,302.4 193.4,308.1 203.5,331.6 213.6,301.7 223.8,305.4 233.9,278.8 244.0,309.0 254.2,303.2 264.3,298.3 274.4,288.0 284.5,276.6 294.7,283.3 304.8,297.5 314.9,303.0 325.0,301.4 335.2,336.2 345.3,262.0 355.4,297.7 365.5,292.9 375.7,319.6 385.8,340.6 395.9,302.7 406.1,299.8 416.2,307.3 426.3,290.8 436.4,317.7 446.6,318.8 456.7,295.7 466.8,336.0 476.9,304.2 487.1,292.8 497.2,291.1 507.3,293.5 517.4,324.0 527.6,339.0 537.7,330.6 547.8,329.0 557.9,338.6 568.1,326.6 578.2,327.8 588.3,326.2 598.5,329.5 608.6,306.1 618.7,307.8 628.8,319.7 639.0,351.4 649.1,283.6 659.2,312.3 669.3,311.4 679.5,329.8 689.6,329.6 699.7,323.3 709.8,318.7 720.0,308.4 730.1,317.6 740.2,322.5 750.4,315.2 760.5,306.3 770.6,336.0 780.7,328.1 790.9,292.5 801.0,317.8 811.1,317.1 821.2,329.0 831.4,335.5 841.5,329.0 851.6,342.4 861.7,317.5 871.9,333.2 882.0,333.1 892.1,315.1 902.3,298.9 912.4,325.7 922.5,344.1 932.6,324.8 942.8,362.0 952.9,283.9 963.0,331.3 973.1,317.2 983.3,329.9 993.4,321.4 1003.5,309.7 1013.6,330.8 1023.8,318.0 1033.9,336.0"/>
+  <polyline fill="none" stroke="#1A73E8" stroke-width="3.0" stroke-linejoin="round" points="92.1,189.2 102.3,203.0 112.4,211.0 122.5,224.0 132.6,244.9 142.8,265.2 152.9,275.2 163.0,284.8 173.1,295.3 183.3,302.6 193.4,303.1 203.5,303.6 213.6,305.3 223.8,305.4 233.9,304.0 244.0,297.8 254.2,294.2 264.3,291.0 274.4,293.7 284.5,292.8 294.7,292.6 304.8,298.0 314.9,294.3 325.0,297.3 335.2,298.7 345.3,301.8 355.4,307.2 365.5,307.4 375.7,302.2 385.8,308.7 395.9,307.7 406.1,311.2 416.2,311.1 426.3,304.7 436.4,309.4 446.6,310.1 456.7,308.0 466.8,308.0 476.9,304.6 487.1,305.3 497.2,311.5 507.3,310.8 517.4,314.3 527.6,320.9 537.7,325.9 547.8,330.8 557.9,331.1 568.1,329.8 578.2,326.3 588.3,323.2 598.5,320.5 608.6,324.1 618.7,317.7 628.8,315.8 639.0,313.2 649.1,316.6 659.2,319.7 669.3,320.2 679.5,315.5 689.6,319.1 699.7,319.8 709.8,321.4 720.0,319.3 730.1,316.0 740.2,317.8 750.4,319.1 760.5,316.9 770.6,316.9 780.7,316.1 790.9,318.1 801.0,322.3 811.1,321.3 821.2,323.3 831.4,326.9 841.5,329.1 851.6,331.4 861.7,329.4 871.9,324.2 882.0,323.7 892.1,323.9 902.3,325.0 912.4,329.1 922.5,322.1 932.6,324.4 942.8,327.0 952.9,327.6 963.0,324.3 973.1,322.2 983.3,317.7 993.4,322.6 1003.5,323.3 1013.6,324.3 1023.8,323.2 1033.9,323.6"/>
+
+  <!-- Start callout -->
+  <circle cx="92.1" cy="128.8" r="4.5" fill="#1A73E8"/>
+  <rect x="102.1" y="117.8" width="106" height="20" rx="5" fill="#FFFFFF" stroke="#BFDBFE"/>
+  <text x="110.1" y="131.8" class="t-mono">Start: 2.2100</text>
+
+  <!-- Final callout -->
+  <circle cx="1033.9" cy="336.0" r="5" fill="#188038"/>
+  <rect x="835.9" y="298.0" width="194" height="22" rx="5" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="843.9" y="313.0" class="t-mono" fill="#15803D">Final: 0.8161 (min 0.6414)</text>
+
+  <!-- Legend -->
+  <rect x="772" y="114" width="256" height="48" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <line x1="784" y1="131" x2="808" y2="131" stroke="#93C5FD" stroke-width="2.2"/>
+  <text x="816" y="135" class="t-axis">Raw 5-step window loss (batch=8)</text>
+  <line x1="784" y1="149" x2="808" y2="149" stroke="#1A73E8" stroke-width="3.0"/>
+  <text x="816" y="153" class="t-axis">7-point moving average</text>
+
+  <!-- LR Sub-chart with generous separation below x-axis ticks -->
+  <text x="82" y="437" class="t-mono">Cosine Learning Rate Schedule (peak 1.0e-4, warmup 3%)</text>
+  <rect x="82" y="446" width="960" height="70" rx="4" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <polyline fill="none" stroke="#6D28D9" stroke-width="2.4" stroke-linejoin="round" points="92.1,498.2 102.3,476.0 112.4,453.8 122.5,449.3 132.6,449.4 142.8,449.5 152.9,449.6 163.0,449.8 173.1,450.0 183.3,450.2 193.4,450.5 203.5,450.8 213.6,451.2 223.8,451.6 233.9,452.0 244.0,452.5 254.2,453.0 264.3,453.5 274.4,454.1 284.5,454.7 294.7,455.3 304.8,456.0 314.9,456.7 325.0,457.4 335.2,458.2 345.3,459.0 355.4,459.8 365.5,460.6 375.7,461.5 385.8,462.4 395.9,463.3 406.1,464.3 416.2,465.2 426.3,466.2 436.4,467.2 446.6,468.2 456.7,469.3 466.8,470.3 476.9,471.4 487.1,472.5 497.2,473.5 507.3,474.6 517.4,475.8 527.6,476.9 537.7,478.0 547.8,479.1 557.9,480.3 568.1,481.4 578.2,482.6 588.3,483.7 598.5,484.8 608.6,486.0 618.7,487.1 628.8,488.2 639.0,489.4 649.1,490.5 659.2,491.6 669.3,492.7 679.5,493.7 689.6,494.8 699.7,495.9 709.8,496.9 720.0,497.9 730.1,498.9 740.2,499.9 750.4,500.9 760.5,501.8 770.6,502.8 780.7,503.7 790.9,504.5 801.0,505.4 811.1,506.2 821.2,507.0 831.4,507.8 841.5,508.5 851.6,509.2 861.7,509.9 871.9,510.5 882.0,511.1 892.1,511.7 902.3,512.2 912.4,512.8 922.5,513.2 932.6,513.7 942.8,514.1 952.9,514.4 963.0,514.8 973.1,515.0 983.3,515.3 993.4,515.5 1003.5,515.7 1013.6,515.8 1023.8,515.9 1033.9,516.0"/>
+  <text x="72" y="456" text-anchor="end" class="t-axis">1e-4</text>
+  <text x="72" y="516" text-anchor="end" class="t-axis">0</text>
+</svg>

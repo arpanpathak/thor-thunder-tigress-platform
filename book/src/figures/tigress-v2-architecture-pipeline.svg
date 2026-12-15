@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 540" width="1120" height="540" role="img" aria-label="End-to-end Tigress Cub v2 architecture on NVIDIA Jetson AGX Thor.">
+  <defs>
+    <filter id="m3-elev-1" x="-8%" y="-8%" width="118%" height="124%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#1E293B" flood-opacity="0.08"/>
+      <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#1E293B" flood-opacity="0.06"/>
+    </filter>
+    <linearGradient id="m3-canvas-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFF"/>
+      <stop offset="55%" stop-color="#F3F6FC"/>
+      <stop offset="100%" stop-color="#EEF3FA"/>
+    </linearGradient>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A73E8"/>
+    </marker>
+    <style>
+      .t-title { font-family: 'Inter', 'DejaVu Sans', system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .t-sub { font-family: 'Inter', 'DejaVu Sans', system-ui, sans-serif; font-size: 11.5px; font-weight: 500; fill: #475569; }
+      .t-h { font-family: 'Inter', 'DejaVu Sans', system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #0F172A; }
+      .t-body { font-family: 'Inter', 'DejaVu Sans', system-ui, sans-serif; font-size: 11px; font-weight: 500; fill: #334155; }
+      .t-mono { font-family: ui-monospace, 'DejaVu Sans Mono', Menlo, monospace; font-size: 10.2px; font-weight: 600; fill: #1E293B; }
+      .t-pill { font-family: 'Inter', 'DejaVu Sans', system-ui, sans-serif; font-size: 10px; font-weight: 700; fill: #FFFFFF; letter-spacing: 0.04em; }
+      .t-axis { font-family: ui-monospace, 'DejaVu Sans Mono', Menlo, monospace; font-size: 9.6px; fill: #64748B; }
+      .card { fill: #FFFFFF; stroke: #E2E8F0; stroke-width: 1.2; filter: url(#m3-elev-1); }
+    </style>
+  </defs>
+  <rect width="1120" height="540" rx="18" fill="url(#m3-canvas-bg)"/>
+
+  <text x="36" y="40" class="t-title">Tigress Cub v2: Sovereign Training, Selective NVFP4, and LL(1) Serving</text>
+  <text x="36" y="61" class="t-sub">Single-node NVIDIA Jetson AGX Thor (128 GiB LPDDR5X Unified Memory, 273 GB/s, sm_110 Blackwell GPU)</text>
+
+  <!-- Stage 1: Corpus -->
+  <rect x="36" y="88" width="236" height="238" rx="14" class="card"/>
+  <rect x="52" y="104" width="124" height="22" rx="11" fill="#1A73E8"/>
+  <text x="114" y="119" text-anchor="middle" class="t-pill">STAGE 1: CORPUS</text>
+  <text x="52" y="148" class="t-h">Audited v2 Mixture</text>
+  <text x="52" y="168" class="t-body">1,893 balanced rows (~3.25M tok)</text>
+  <rect x="52" y="182" width="204" height="38" rx="8" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="60" y="198" class="t-mono">Agentic (66 x 8 = 528)</text>
+  <text x="60" y="213" class="t-axis">28.6% tok | LL(1) &lt;calls&gt;</text>
+  <rect x="52" y="228" width="204" height="38" rx="8" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="60" y="244" class="t-mono">Books + Primary (1,365)</text>
+  <text x="60" y="259" class="t-axis">71.4% tok | 243 Material SVGs</text>
+  <rect x="52" y="274" width="204" height="34" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="60" y="295" class="t-mono">Mask: -100 on user/results</text>
+
+  <line x1="272" y1="207" x2="302" y2="207" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow-slate)"/>
+
+  <!-- Stage 2: BF16 LoRA -->
+  <rect x="308" y="88" width="242" height="238" rx="14" class="card"/>
+  <rect x="324" y="104" width="138" height="22" rx="11" fill="#6D28D9"/>
+  <text x="393" y="119" text-anchor="middle" class="t-pill">STAGE 2: BF16 LORA</text>
+  <text x="324" y="148" class="t-h">Gemma 4 26B-A4B MoE</text>
+  <text x="324" y="168" class="t-body">37.17M trainable (0.1438%)</text>
+  <rect x="324" y="182" width="210" height="54" rx="8" fill="#F5F3FF" stroke="#DDD6FE"/>
+  <text x="332" y="199" class="t-mono">r=32 alpha=64 drop=0.05</text>
+  <text x="332" y="214" class="t-mono">max_len=6144 lr=1e-4 cos</text>
+  <text x="332" y="229" class="t-axis">Router &amp; vision tower frozen</text>
+  <rect x="324" y="244" width="210" height="64" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="332" y="262" class="t-mono">474 steps (2 epochs)</text>
+  <text x="332" y="278" class="t-mono">5h 46m 43s @ ~38 W GPU</text>
+  <text x="332" y="295" class="t-axis">Loss: 2.21 -&gt; 0.816 (min 0.64)</text>
+
+  <line x1="550" y1="207" x2="580" y2="207" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow-slate)"/>
+
+  <!-- Stage 3: Selective NVFP4 -->
+  <rect x="586" y="88" width="242" height="238" rx="14" class="card"/>
+  <rect x="602" y="104" width="144" height="22" rx="11" fill="#B45309"/>
+  <text x="674" y="119" text-anchor="middle" class="t-pill">STAGE 3: MODELOPT</text>
+  <text x="602" y="148" class="t-h">Selective NVFP4 Export</text>
+  <text x="602" y="168" class="t-body">128-sample stratified calib</text>
+  <rect x="602" y="182" width="210" height="54" rx="8" fill="#FFFBEB" stroke="#FDE68A"/>
+  <text x="610" y="199" class="t-mono">128 MoE Experts: NVFP4</text>
+  <text x="610" y="214" class="t-axis">FP4 weights + group-16 scales</text>
+  <text x="610" y="229" class="t-axis">9,249 quantizers calibrated</text>
+  <rect x="602" y="244" width="210" height="64" rx="8" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="610" y="262" class="t-mono">Preserved BF16 Control:</text>
+  <text x="610" y="278" class="t-axis">self_attn, dense mlp, router,</text>
+  <text x="610" y="295" class="t-axis">vision, lm_head (17.6 GiB)</text>
+
+  <line x1="828" y1="207" x2="858" y2="207" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow-slate)"/>
+
+  <!-- Stage 4: Serving -->
+  <rect x="864" y="88" width="220" height="238" rx="14" class="card"/>
+  <rect x="880" y="104" width="128" height="22" rx="11" fill="#188038"/>
+  <text x="944" y="119" text-anchor="middle" class="t-pill">STAGE 4: VLLM</text>
+  <text x="880" y="148" class="t-h">Full 262k Context</text>
+  <text x="880" y="168" class="t-body">TRITON_ATTN + FP8 KV</text>
+  <rect x="880" y="182" width="188" height="54" rx="8" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="888" y="199" class="t-mono">Port 8082: tigress_cub</text>
+  <text x="888" y="214" class="t-axis">Weights: 18.68 GiB</text>
+  <text x="888" y="229" class="t-axis">MTP-5: 42 to 84 tok/s</text>
+  <rect x="880" y="244" width="188" height="64" rx="8" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="888" y="262" class="t-mono">Port 8000: Base Gemma4</text>
+  <text x="888" y="278" class="t-axis">Co-resident on 128 GiB</text>
+  <text x="888" y="295" class="t-axis">Thor Chat (8080) Router</text>
+
+  <!-- Bottom Banner: LL(1) Context-Free Grammar & Concise CoT -->
+  <rect x="36" y="348" width="1048" height="162" rx="14" class="card"/>
+  <rect x="52" y="364" width="234" height="22" rx="11" fill="#1A73E8"/>
+  <text x="169" y="379" text-anchor="middle" class="t-pill">DETERMINISTIC HARNESS CONTRACT</text>
+  <text x="302" y="380" class="t-h">Concise Chain-of-Thought + LL(1) Context-Free Grammar (&lt;calls&gt;)</text>
+
+  <rect x="52" y="402" width="318" height="90" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="64" y="422" class="t-h">1. Token-Efficient CoT</text>
+  <text x="64" y="442" class="t-body">Bounded &lt;|channel&gt;thought (1-4 sentences)</text>
+  <text x="64" y="460" class="t-body">0 backtrack tokens across all 5 eval tasks</text>
+  <text x="64" y="478" class="t-axis">Eliminates RLHF hedging (wait, hmm)</text>
+
+  <line x1="370" y1="447" x2="396" y2="447" stroke="#1A73E8" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+
+  <rect x="402" y="402" width="322" height="90" rx="10" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="414" y="422" class="t-h">2. LL(1) &lt;calls&gt; Grammar</text>
+  <text x="414" y="442" class="t-mono">name(arg="val", body="""...""");</text>
+  <text x="414" y="460" class="t-body">Closed 11-tool alphabet; O(n) parser</text>
+  <text x="414" y="478" class="t-axis">No JSON escaping or heredoc corruption</text>
+
+  <line x1="724" y1="447" x2="750" y2="447" stroke="#1A73E8" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+
+  <rect x="756" y="402" width="312" height="90" rx="10" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="768" y="422" class="t-h">3. Rust Verification Gate (spark)</text>
+  <text x="768" y="442" class="t-body">Zero-dependency Rust harness (spark)</text>
+  <text x="768" y="460" class="t-body">Checks syntax, stalls, predicates, tok/s</text>
+  <text x="768" y="478" class="t-axis">50% fewer stalls; 0% rejection stall</text>
+</svg>
