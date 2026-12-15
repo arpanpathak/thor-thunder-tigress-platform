@@ -15,6 +15,7 @@
 \usepackage{titlesec}
 \usepackage{caption}
 \usepackage{cite}
+\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 
 \definecolor{ink}{HTML}{1B1F27}
@@ -66,16 +67,16 @@ This work investigates whether a small, carefully curated supervised fine-tuning
 
 \textbf{Agentic Tool Calling and Constrained Grammars.} Early tool-augmented models interleaved natural-language reasoning with environment actions via free-form prompting~\cite{yao2023react} or self-supervised API insertion~\cite{schick2023toolformer}. Subsequent work on grammar-constrained decoding~\cite{willard2023outlines} showed that formal regular and context-free grammars dramatically reduce structural syntax failures. Our approach complements constrained decoding at the training distribution level: by designing an $\mathrm{LL}(1)$ programming-language call grammar~\cite{aho2006compilers} with verbatim string literals and training directly on assistant-masked multi-turn trajectories, the model emits syntactically clean, batched tool calls natively without heavy runtime logit masking.
 
-\begin{figure*}[t]
+\begin{figure}[t]
   \centering
-  \includegraphics[width=\textwidth]{../src/figures/tigress-v2-architecture-pipeline.pdf}
-  \caption{Four-layer sovereign execution architecture on NVIDIA Jetson AGX Thor. The autonomous harness enforces an $\mathrm{LL}(1)$ context-free grammar over HTTP to co-resident vLLM instances operating at a 262,144-token context window. Selective ModelOpt NVFP4 quantization compresses the 128 routed MoE experts per layer while preserving attention, dense MLP, router, vision, and output-head parameters in BF16.}
+  \includegraphics[width=\columnwidth]{../src/figures/tigress-v2-architecture-pipeline.pdf}
+  \caption{Runtime and memory stack for local sparse MoE serving: the $\mathrm{LL}(1)$ deterministic pushdown parser, co-resident vLLM instances at 262,144 context, selective NVFP4/BF16 parameter partitioning, and shared physical memory.}
   \label{fig:arch}
-\end{figure*}
+\end{figure}
 
 \section{System Architecture and LL(1) Contract}
 
-\subsection{Why Concise Chain-of-Thought Matters on Edge Hardware}
+\subsection{Reasoning Economy Under Memory-Bandwidth Constraints}
 
 Autoregressive decoding at batch size one is governed by the ratio of sustained memory bandwidth $B_{\mathrm{mem}}$ to the bytes transferred per token (active model weights plus KV cache). Because every generated token must stream active parameters across the unified memory bus, internal reasoning tokens incur the exact same hardware cost as visible output tokens. Policy shifts in reasoning style require far fewer training examples than parametric knowledge acquisition: whereas teaching a 26B model new facts demands millions of diverse tokens, overwriting an RLHF hedging prior inside \texttt{<|channel>thought} responds rapidly to clean multi-turn demonstrations. Our training trajectories therefore enforce a disciplined reasoning contract of one to four concise sentences per turn: identify the immediate diagnostic uncertainty, select the minimal set of tool calls to resolve it, and terminate the thought channel.
 
@@ -166,12 +167,12 @@ To preserve MoE routing stability and multimodal alignment, all router gates and
 
 Table~\ref{tab:train} and Figure~\ref{fig:conv} summarize the end-to-end training telemetry. The full two-epoch run completed in 5~h 46~m 43~s at roughly 38~W average GPU power ($\approx$0.22~kWh total GPU energy) with zero out-of-memory faults. Loss fell monotonically on a smoothed basis from 2.210 at initialization to a final step loss of 0.8161 (minimum 5-step window 0.6414). Short-horizon oscillations between 0.81 and 1.31 during Epoch~1 arose naturally from sampling variance across 40-example windows mixing repeated 8$\times$ agentic sequences with unseen primary engineering manuals, while global gradient L2 norms remained well-behaved in the 0.33--0.91 band.
 
-\begin{figure*}[t]
+\begin{figure}[t]
   \centering
-  \includegraphics[width=\textwidth]{../src/figures/tigress-v2-training-convergence.pdf}
-  \caption{Measured BF16 LoRA optimization trajectory on NVIDIA Jetson AGX Thor across 94 logged intervals (474 optimizer steps, 2 epochs). Top: raw 5-step window cross-entropy loss and 7-point moving average across Epoch~1 (mean $1.1028$) and Epoch~2 (mean $0.9104$, final $0.8161$). Middle: global gradient L2 norm confirming stable MoE adaptation without routing collapse. Bottom: cosine learning rate decay from $1.0\times 10^{-4}$.}
+  \includegraphics[width=\columnwidth]{../src/figures/tigress-v2-training-convergence.pdf}
+  \caption{BF16 LoRA optimization across 94 logged intervals (474 steps, 2 epochs): 5-step window cross-entropy loss with 7-point moving average, global gradient L2 norm, and cosine learning rate decay.}
   \label{fig:conv}
-\end{figure*}
+\end{figure}
 
 \section{Selective NVFP4 Quantization and Unified Memory}
 
@@ -202,12 +203,12 @@ Under BF16 KV caching ($b_{\mathrm{kv}} = 2$) at 50\% utilization, the unadapted
 
 On unified LPDDR5X memory without discrete VRAM isolation, initialization ordering matters when co-locating multiple large engines. Starting the 50\%-utilization baseline first allows its KV-cache pool and CUDA graphs to claim contiguous physical pages cleanly; launching Tigress Cub v2 at 25\% utilization second then settles into a stable co-resident state of 103~GiB used and 18~GiB free headroom (Figure~\ref{fig:eval}A), serving both 26B models simultaneously at full 262,144-token context windows.
 
-\begin{figure*}[t]
+\begin{figure}[t]
   \centering
-  \includegraphics[width=\textwidth]{../src/figures/tigress-v2-memory-and-eval.pdf}
-  \caption{Unified memory address-space partitioning and deterministic Rust evaluation. (A) Physical 122~GiB LPDDR5X allocation across co-resident baseline NVFP4 (BF16 KV) and Tigress Cub v2 (FP8 KV), illustrating identical 18.68~GiB weight residency and 18~GiB free headroom. (B) Controlled $T=0.0$ throughput and behavioral outcomes across the five-task Rust behavioral gate with MTP-5 speculative decoding.}
+  \includegraphics[width=\columnwidth]{../src/figures/tigress-v2-memory-and-eval.pdf}
+  \caption{Unified memory allocation and evaluation throughput. (A) Physical 122~GiB partitioning across co-resident baseline (BF16 KV) and Tigress Cub v2 (FP8 KV). (B) Controlled $T=0.0$ throughput across the five-task Rust gate with MTP-5.}
   \label{fig:eval}
-\end{figure*}
+\end{figure}
 
 \section{Experimental Evaluation}
 
@@ -219,29 +220,28 @@ Both the unadapted \texttt{nvidia/Gemma-4-26B-A4B-NVFP4} baseline and Tigress Cu
 
 \subsection{Empirical Results}
 
-Table~\ref{tab:eval} and Figure~\ref{fig:eval}B report the measured outcomes. Three behavioral shifts stand out clearly. First, Tigress Cub v2 emitted \textbf{zero} backtracking phrases (\texttt{wait}, \texttt{actually}, \texttt{let me double}, \texttt{hmm}) across all five tasks, confirming that concise chain-of-thought adaptation survived selective NVFP4 quantization intact. Second, overall stall rate dropped by half, from 40\% (2/5) on the baseline to 20\% (1/5) on v2. Most notably, on Task~05 (adversarial rejection recovery), the unadapted baseline stalled in conversational prose with zero tool calls at 28.50~tok/s, whereas Tigress Cub v2 skipped apologies and immediately issued a valid \texttt{<calls>} inspection turn (\texttt{read\_file("report.md")}) at 42.55~tok/s (+49.3\% decode throughput). Third, v2 exhibited stronger multi-tool batching and verification discipline: on Task~03 it combined both surgical \texttt{edit\_file} patches with a proactive verification \texttt{run\_command} in a single turn (83.78~tok/s), and on Task~04 it batched three parallel \texttt{read\_file} inspections (52.24~tok/s) rather than reading a single file.
+Table~\ref{tab:eval} and Figure~\ref{fig:eval}B report the measured outcomes. First, Tigress Cub v2 emitted \textbf{zero} backtracking phrases (\texttt{wait}, \texttt{actually}, \texttt{let me double}, \texttt{hmm}) across all five tasks, confirming that concise chain-of-thought adaptation remained intact after selective NVFP4 quantization. Second, overall stall rate fell from 40\% (2/5) on the baseline to 20\% (1/5) on v2. On Task~05 (adversarial rejection recovery), the unadapted baseline stalled in conversational prose with zero tool calls at 28.50~tok/s, whereas Tigress Cub v2 issued a valid \texttt{<calls>} inspection turn (\texttt{read\_file("report.md")}) at 42.55~tok/s (+49.3\% throughput). Third, v2 batched more tool calls per turn: on Task~03 it combined both surgical \texttt{edit\_file} patches with a verification \texttt{run\_command} in one turn (83.78~tok/s), and on Task~04 it issued three parallel \texttt{read\_file} inspections (52.24~tok/s) versus one for the baseline.
 
-\begin{table*}[t]
+\begin{table}[t]
   \centering
-  \caption{Controlled Deterministic Evaluation ($T=0.0$, MTP-5, 262,144 Context) on NVIDIA Jetson AGX Thor}
+  \caption{Deterministic Evaluation ($T=0.0$, MTP-5, 262k Context)}
   \label{tab:eval}
-  \footnotesize
-  \begin{tabular}{@{}llrrllrrl@{}}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}lrrrr@{}}
     \toprule
-    & \multicolumn{4}{c}{\textbf{Baseline \texttt{Gemma-4-26B-A4B-NVFP4}}} & \multicolumn{4}{c}{\textbf{\texttt{tigress\_cub} v2 NVFP4}} \\
-    \cmidrule(lr){2-5} \cmidrule(lr){6-9}
-    \textbf{Task ID} & \textbf{Action / Tools} & \textbf{Stall} & \textbf{Tok} & \textbf{tok/s} & \textbf{Action / Tools} & \textbf{Stall} & \textbf{Tok} & \textbf{tok/s} \\
+    \textbf{Task} & \textbf{Base} & \textbf{Base tok/s} & \textbf{Cub v2} & \textbf{v2 tok/s} \\
     \midrule
-    \texttt{01-ring-buffer} & Prose only (\texttt{[]}) & Yes & 14 & 33.17 & Sim.\ stdout (\texttt{[]}) & Yes & 590 & 62.71 \\
-    \texttt{02-api-humility} & \texttt{web\_search} & No & 102 & 67.21 & \texttt{ask\_user} & No & 105 & 41.96 \\
-    \texttt{03-multi-file} & \texttt{edit\_file} ($\times 2$) & No & 157 & 92.18 & \texttt{edit\_file} ($\times 2$), \texttt{run\_cmd} & No & 177 & 83.78 \\
-    \texttt{04-perf-ask} & \texttt{read\_file} ($\times 1$) & No & 21 & 58.79 & \texttt{read\_file} ($\times 3$) & No & 80 & 52.24 \\
-    \texttt{05-svg-reject} & Prose only (\texttt{[]}) & Yes & 13 & 28.50 & \texttt{read\_file} ($\times 1$) & \textbf{No} & 19 & \textbf{42.55} \\
+    \texttt{01-ring} & Stall & 33.2 & Sim.\ out & 62.7 \\
+    \texttt{02-api} & \texttt{web\_srch} & 67.2 & \texttt{ask\_usr} & 42.0 \\
+    \texttt{03-edit} & \texttt{edit}$\times 2$ & 92.2 & \texttt{edit}$\times 2$+\texttt{run} & 83.8 \\
+    \texttt{04-perf} & \texttt{read}$\times 1$ & 58.8 & \texttt{read}$\times 3$ & 52.2 \\
+    \texttt{05-rej} & Stall & 28.5 & \texttt{read}$\times 1$ & \textbf{42.6} \\
     \midrule
-    \textbf{Aggregate} & \textbf{2/5 stalled (40\%)} & \textbf{40\%} & 307 & 28.5--92.2 & \textbf{1/5 stalled (20\%); 0 backtracks} & \textbf{20\%} & 971 & 42.0--83.8 \\
+    \textbf{Stalls} & \textbf{40\%} & 28.5--92.2 & \textbf{20\% (0 bt)} & 42.0--83.8 \\
     \bottomrule
   \end{tabular}
-\end{table*}
+\end{table}
 
 \section{Error Analysis and Future Work}
 

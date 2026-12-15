@@ -1,24 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 548" width="880" height="548" role="img" aria-label="Figure 1. Four-layer sovereign inference and LL(1) agent execution stack on NVIDIA Jetson AGX Thor.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 444" width="460" height="444" role="img" aria-label="Four-layer execution stack from LL(1) harness to unified memory.">
   <style>
     text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "DejaVu Sans", Arial, sans-serif; fill: #1B1F27; }
     .paper { fill: #FFFFFF; }
-    .frame { fill: #FFFFFF; stroke: #DCE0E7; stroke-width: 1.1; }
+    .frame { fill: #FFFFFF; stroke: #DCE0E7; stroke-width: 1.2; }
     .card { fill: #FFFFFF; stroke: #DCE0E7; stroke-width: 1; }
-    .hair { stroke: #DCE0E7; stroke-width: 1.2; fill: none; }
-    .wire { stroke: #64748B; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-    .title { font-size: 16.5px; font-weight: 700; }
-    .head { font-size: 13.5px; font-weight: 700; }
-    .name { font-size: 13.5px; font-weight: 700; }
-    .body { font-size: 11.8px; }
-    .sub { font-size: 11.2px; fill: #566070; }
-    .small { font-size: 10.2px; fill: #566070; }
-    .mono { font-size: 10.6px; font-family: "SF Mono", "DejaVu Sans Mono", ui-monospace, Menlo, monospace; }
-    .monob { font-size: 10.6px; font-weight: 700; font-family: "SF Mono", "DejaVu Sans Mono", ui-monospace, Menlo, monospace; }
+    .hair { stroke: #DCE0E7; stroke-width: 1.0; fill: none; }
+    .wire { stroke: #475569; stroke-width: 1.5; fill: none; stroke-linecap: round; }
+    .title { font-size: 13.5px; font-weight: 700; }
+    .head { font-size: 12px; font-weight: 700; }
+    .body { font-size: 10.8px; }
+    .sub { font-size: 10.2px; fill: #566070; }
+    .mono { font-size: 9.8px; font-family: "SF Mono", "DejaVu Sans Mono", ui-monospace, Menlo, monospace; }
+    .monob { font-size: 9.8px; font-weight: 700; font-family: "SF Mono", "DejaVu Sans Mono", ui-monospace, Menlo, monospace; }
     .c-blue { fill: #E6EFFD; }
     .m-blue { fill: #C7DBFA; }
     .a-blue { fill: #1A5FC4; }
     .t-blue { fill: #1A5FC4; }
-    .o-blue { stroke: #1A5FC4; fill: none; stroke-width: 1.5; }
     .c-purple { fill: #EFE8FD; }
     .m-purple { fill: #DAC9FA; }
     .a-purple { fill: #6B35C9; }
@@ -32,97 +29,76 @@
     .a-amber { fill: #A65E00; }
     .t-amber { fill: #A65E00; }
     .c-red { fill: #FDE8E8; }
-    .m-red { fill: #F9C6C6; }
     .a-red { fill: #B91C1C; }
     .t-red { fill: #B91C1C; }
     .c-slate { fill: #F1F5F9; }
-    .m-slate { fill: #DCE3EC; }
-    .a-slate { fill: #334155; }
   </style>
   <defs>
-    <filter id="lift" x="-10%" y="-15%" width="120%" height="140%">
-      <feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#1B2430" flood-opacity="0.14"/>
-      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#1B2430" flood-opacity="0.10"/>
+    <filter id="lift" x="-8%" y="-12%" width="116%" height="130%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.0" flood-color="#1B2430" flood-opacity="0.14"/>
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#1B2430" flood-opacity="0.09"/>
     </filter>
-    <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
     </marker>
-    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A5FC4"/>
     </marker>
   </defs>
-  <rect x="0.5" y="0.5" width="879" height="547" rx="16" class="frame"/>
-  <text x="28" y="38" class="title"><tspan class="t-blue">Figure 1.</tspan> Four layers, one sovereign machine: LL(1) harness to Blackwell unified memory.</text>
+  <rect x="0.5" y="0.5" width="459" height="443" rx="14" class="frame"/>
+  <text x="16" y="28" class="title"><tspan class="t-blue">Fig. 1.</tspan> Runtime and memory stack for local MoE serving.</text>
 
-  <!-- Layer 1: Application / Agent Harness -->
-  <g transform="translate(0 60)">
-    <rect x="28" y="0" width="824" height="84" rx="14" class="c-blue" filter="url(#lift)"/>
-    <rect x="42" y="22" width="40" height="40" rx="12" class="m-blue"/>
-    <g transform="translate(50 30) scale(1.0)" class="a-blue">
-      <path d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h10v2H4v-2zm13 0l3 3-3 3v-6z"/>
-    </g>
-    <text x="96" y="28" class="name">Layer 4: Autonomous Harness and Deterministic LL(1) Parser</text>
-    <text x="96" y="47" class="mono">openBatarangs | thor-tigress-agent (:8080) | spark agentic (Rust gate)</text>
-    <text x="96" y="66" class="sub">Closed 11-tool alphabet; O(n) single-pass parser; verbatim triple-quoted blocks</text>
-    <text x="836" y="34" class="sub" text-anchor="end">enforces zero trailing text</text>
-    <text x="836" y="52" class="sub" text-anchor="end">and eliminates JSON escaping</text>
+  <!-- Layer 4 -->
+  <g transform="translate(0 44)">
+    <rect x="16" y="0" width="428" height="72" rx="12" class="c-blue" filter="url(#lift)"/>
+    <rect x="26" y="16" width="36" height="36" rx="10" class="m-blue"/>
+    <g transform="translate(32 22)" class="a-blue"><path d="M3 5h18v2H3V5zm0 6h18v2H3v-2zm0 6h11v2H3v-2zm13 0l3 2.5-3 2.5v-5z"/></g>
+    <text x="72" y="24" class="head">Layer 4: Autonomous Harness &amp; LL(1) DPDA</text>
+    <text x="72" y="41" class="mono">11-tool alphabet | O(n) parser | O(1) stack</text>
+    <text x="72" y="57" class="sub">Verbatim triple-quoted strings; strict EOF gate</text>
   </g>
+  <line x1="88" y1="116" x2="88" y2="142" class="wire" marker-end="url(#arr-blue)" marker-start="url(#arr-blue)"/>
+  <text x="98" y="133" class="mono t-blue">HTTP /v1/chat/completions (T = 0.0)</text>
 
-  <!-- Boundary 4 -> 3 -->
-  <line x1="210" y1="144" x2="210" y2="176" class="wire" marker-end="url(#arr-blue)" marker-start="url(#arr-blue)"/>
-  <text x="222" y="164" class="mono t-blue">HTTP /v1/chat/completions  (temperature = 0.0, concise &lt;|channel&gt;thought + &lt;calls&gt;)</text>
-
-  <!-- Layer 2: Co-Resident Serving Plane -->
-  <g transform="translate(0 180)">
-    <rect x="28" y="0" width="824" height="92" rx="14" class="c-purple" filter="url(#lift)"/>
-    <rect x="42" y="26" width="40" height="40" rx="12" class="m-purple"/>
-    <g transform="translate(50 34) scale(1.0)" class="a-purple">
-      <path d="M3 5h18v4H3V5zm0 5h18v4H3v-4zm0 5h18v4H3v-4z"/>
-    </g>
-    <text x="96" y="27" class="name">Layer 3: Co-Resident vLLM Execution Plane (262,144 Context Window)</text>
-    <rect x="96" y="37" width="356" height="42" rx="9" class="card"/>
-    <text x="108" y="54" class="monob t-green">Port 8082: tigress_cub v2 (0.25 util, FP8 KV)</text>
-    <text x="108" y="70" class="small">18.68 GiB weights + 8.07 GiB KV | 2.62x @ 262k | MTP-5</text>
-    <rect x="466" y="37" width="370" height="42" rx="9" class="card"/>
-    <text x="478" y="54" class="monob t-blue">Port 8000: Gemma-4-26B-A4B-NVFP4 (0.50, BF16 KV)</text>
-    <text x="478" y="70" class="small">18.68 GiB weights + 39.10 GiB KV | 12.71x @ 262k | MTP-5</text>
+  <!-- Layer 3 -->
+  <g transform="translate(0 144)">
+    <rect x="16" y="0" width="428" height="78" rx="12" class="c-purple" filter="url(#lift)"/>
+    <rect x="26" y="20" width="36" height="36" rx="10" class="m-purple"/>
+    <g transform="translate(32 26)" class="a-purple"><path d="M3 5h18v4H3V5zm0 5h18v4H3v-4zm0 5h18v4H3v-4z"/></g>
+    <text x="72" y="23" class="head">Layer 3: Co-Resident vLLM Plane (262k Context)</text>
+    <rect x="72" y="31" width="176" height="38" rx="7" class="card"/>
+    <text x="80" y="46" class="monob t-green">tigress_cub v2 (0.25)</text>
+    <text x="80" y="61" class="sub">FP8 KV (8.07G) | MTP-5</text>
+    <rect x="256" y="31" width="178" height="38" rx="7" class="card"/>
+    <text x="264" y="46" class="monob t-blue">Baseline NVFP4 (0.50)</text>
+    <text x="264" y="61" class="sub">BF16 KV (39.1G) | MTP-5</text>
   </g>
+  <line x1="88" y1="222" x2="88" y2="248" class="wire" marker-end="url(#arr-dark)"/>
+  <text x="98" y="239" class="mono">TRITON_ATTN + CUTLASS NVFP4 MoE kernels</text>
 
-  <!-- Boundary 3 -> 2 -->
-  <line x1="210" y1="272" x2="210" y2="304" class="wire" marker-end="url(#arr-dark)"/>
-  <text x="222" y="292" class="mono">TRITON_ATTN + CUTLASS NVFP4 MoE kernels + CUDA Graph capture (piecewise + full)</text>
-
-  <!-- Layer 3: Selective Precision Parameter Partition -->
-  <g transform="translate(0 308)">
-    <rect x="28" y="0" width="824" height="92" rx="14" class="c-amber" filter="url(#lift)"/>
-    <rect x="42" y="26" width="40" height="40" rx="12" class="m-amber"/>
-    <g transform="translate(50 34) scale(1.0)" class="a-amber">
-      <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-    </g>
-    <text x="96" y="27" class="name">Layer 2: Selective Precision Parameter Architecture (BF16 LoRA Merged -&gt; ModelOpt 0.49.0)</text>
-    <rect x="96" y="37" width="356" height="42" rx="9" class="card"/>
-    <text x="108" y="54" class="monob t-amber">Routed MoE Experts (128/layer): NVFP4</text>
-    <text x="108" y="70" class="small">FP4 weights + group-16 scales | 9,249 quantizers calibrated</text>
-    <rect x="466" y="37" width="370" height="42" rx="9" class="card"/>
-    <text x="478" y="54" class="monob t-purple">Control Plane Preserved in BF16</text>
-    <text x="478" y="70" class="small">self_attn, dense mlp, router, vision_tower, lm_head (17.6 GiB)</text>
+  <!-- Layer 2 -->
+  <g transform="translate(0 250)">
+    <rect x="16" y="0" width="428" height="78" rx="12" class="c-amber" filter="url(#lift)"/>
+    <rect x="26" y="20" width="36" height="36" rx="10" class="m-amber"/>
+    <g transform="translate(32 26)" class="a-amber"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></g>
+    <text x="72" y="23" class="head">Layer 2: Selective Precision Parameter Partition</text>
+    <rect x="72" y="31" width="176" height="38" rx="7" class="card"/>
+    <text x="80" y="46" class="monob t-amber">128 MoE Experts: NVFP4</text>
+    <text x="80" y="61" class="sub">Group-16 scales (9,249 q)</text>
+    <rect x="256" y="31" width="178" height="38" rx="7" class="card"/>
+    <text x="264" y="46" class="monob t-purple">Control Plane: BF16</text>
+    <text x="264" y="61" class="sub">attn, mlp, router, lm_head</text>
   </g>
+  <line x1="88" y1="328" x2="88" y2="354" class="wire" marker-end="url(#arr-dark)"/>
+  <text x="98" y="345" class="mono">Zero-copy shared physical address space</text>
 
-  <!-- Boundary 2 -> 1 -->
-  <line x1="210" y1="400" x2="210" y2="432" class="wire" marker-end="url(#arr-dark)"/>
-  <text x="222" y="420" class="mono">Zero-copy unified address space (no PCIe host-to-device staging; 273 GB/s LPDDR5X bus)</text>
-
-  <!-- Layer 4: Physical Substrate -->
-  <g transform="translate(0 436)">
-    <rect x="28" y="0" width="824" height="84" rx="14" class="c-green" filter="url(#lift)"/>
-    <rect x="42" y="22" width="40" height="40" rx="12" class="m-green"/>
-    <g transform="translate(50 30) scale(1.0)" class="a-green">
-      <path d="M7 7h10v10H7V7zm-2 2H3v2h2V9zm0 4H3v2h2v-2zm16-4h-2v2h2V9zm0 4h-2v2h2v-2zM9 3v2h2V3H9zm4 0v2h2V3h-2zM9 19v2h2v-2H9zm4 0v2h2v-2h-2z"/>
-    </g>
-    <text x="96" y="28" class="name">Layer 1: NVIDIA Jetson AGX Thor Physical Substrate</text>
-    <text x="96" y="47" class="mono">Blackwell sm_110 (2,560 CUDA cores, 96 Tensor cores) | 14-core Arm Neoverse-V3AE</text>
-    <text x="96" y="66" class="sub">128 GiB LPDDR5X unified memory (122 GiB OS-visible) | Training: 5h 46m @ ~38 W GPU</text>
-    <text x="836" y="34" class="sub" text-anchor="end">co-resident steady state:</text>
-    <text x="836" y="52" class="monob t-green" text-anchor="end">103 / 122 GiB (18 GiB free)</text>
+  <!-- Layer 1 -->
+  <g transform="translate(0 356)">
+    <rect x="16" y="0" width="428" height="72" rx="12" class="c-green" filter="url(#lift)"/>
+    <rect x="26" y="18" width="36" height="36" rx="10" class="m-green"/>
+    <g transform="translate(32 24)" class="a-green"><path d="M7 7h10v10H7V7zm-2 2H3v2h2V9zm0 4H3v2h2v-2zm16-4h-2v2h2V9zm0 4h-2v2h2v-2zM9 3v2h2V3H9zm4 0v2h2V3h-2zM9 19v2h2v-2H9zm4 0v2h2v-2h-2z"/></g>
+    <text x="72" y="24" class="head">Layer 1: Unified-Memory Edge Substrate</text>
+    <text x="72" y="41" class="mono">128 GiB LPDDR5X (122 GiB OS) | 273 GB/s</text>
+    <text x="72" y="57" class="sub">Steady state: 103 / 122 GiB used (18 GiB free)</text>
   </g>
 </svg>
