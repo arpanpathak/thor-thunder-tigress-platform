@@ -211,3 +211,36 @@ fn generate_names_what_is_missing() {
 
     assert!(outcome.is_err_and(|error| error.to_string().starts_with("generate needs --model")));
 }
+
+#[test]
+fn reads_agentic_options_and_optional_key_file() -> Outcome {
+    let words = [
+        "agentic",
+        "--url",
+        "http://thor:8082",
+        "--model",
+        "tigress_cub",
+        "--out",
+        "runs/agentic.jsonl",
+        "--key-file",
+        "token.txt",
+    ];
+
+    let Command::Agentic(options) = Command::from_args(&args(&words))? else {
+        return Err(EvalError::Usage("not agentic".to_string()));
+    };
+
+    assert_eq!(options.url, "http://thor:8082");
+    assert_eq!(options.model, "tigress_cub");
+    assert_eq!(options.output, PathBuf::from("runs/agentic.jsonl"));
+    assert_eq!(options.key_file, Some(PathBuf::from("token.txt")));
+
+    Ok(())
+}
+
+#[test]
+fn agentic_names_what_is_missing() {
+    let outcome = Command::from_args(&args(&["agentic", "--url", "http://thor:8082"]));
+
+    assert!(outcome.is_err_and(|error| error.to_string().starts_with("agentic needs --model")));
+}
