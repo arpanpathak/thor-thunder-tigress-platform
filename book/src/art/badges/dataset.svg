@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="173" height="28" viewBox="0 0 173 28" role="img" aria-label="dataset: Apache-2.0">
+  <title>dataset: Apache-2.0</title>
+  <clipPath id="r"><rect width="173" height="28" rx="8"/></clipPath>
+  <g clip-path="url(#r)">
+    <rect width="88" height="28" fill="#1e293b"/>
+    <rect x="88" width="85" height="28" fill="#0d9488"/>
+  </g>
+  <g transform="translate(10 6.0)" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5C3 3.1 5.2 2 8 2s5 1.1 5 2.5S10.8 7 8 7 3 5.9 3 4.5Z M3 4.5v7C3 12.9 5.2 14 8 14s5-1.1 5-2.5v-7 M3 8c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5"/></g>
+  <g fill="#ffffff" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" font-weight="600" letter-spacing=".2">
+    <text x="32" y="18.2" fill="#e2e8f0">dataset</text>
+    <text x="98" y="18.2">Apache-2.0</text>
+  </g>
+</svg>
