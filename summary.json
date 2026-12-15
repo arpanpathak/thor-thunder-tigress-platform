@@ -1,11 +1,11 @@
 {
-  "commit": "9dc2804",
-  "measured_at": "2026-12-14T07:06:01Z",
+  "commit": "2f7208c",
+  "measured_at": "2026-12-15T07:25:44Z",
   "all_passed": true,
-  "coverage": 97.59,
-  "tests": 689,
+  "coverage": 96.83,
+  "tests": 695,
   "rules": {
-    "files": 171,
+    "files": 172,
     "problems": 0
   },
   "crates": [
@@ -39,11 +39,11 @@
     {
       "crate": "thor-spark-safety-eval",
       "passed": true,
-      "tests": 65,
+      "tests": 71,
       "failed": 0,
-      "lines": 1706,
-      "covered": 1595,
-      "coverage": 93.49355216881594
+      "lines": 2040,
+      "covered": 1795,
+      "coverage": 87.99019607843137
     },
     {
       "crate": "thor-tigress-agent",
