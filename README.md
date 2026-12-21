@@ -82,7 +82,7 @@ Docs: https://arpanpathak.github.io/thor-thunder-tigress-platform/
 | Folder | What it holds |
 |---|---|
 | `crates/` | The Rust tools: the training-set builder, the checker, the review page, the question generator, and the chat server with its keyring |
-| `jetson-thor/` | What runs on the Jetson Thor: the chat page, and `thor-tigress-serve`, which manages the models. `jetson-thor/clients/` holds the commands that start coding tools on the Thor's models |
+| `jetson-thor/` | The chat page, `thor-tigress-serve` for the models, the coding tool commands in `jetson-thor/clients/`, and the model serving documentation in `jetson-thor/model-serving/README.md` |
 | `book/` | The book, as an mdBook |
 | `train/` | Hand-written teaching conversations, and the script that fetches the open books and docs |
 | `projects/`, `tools/` | Related repositories, as git submodules |
@@ -321,6 +321,12 @@ Setting up the Thor, SSH and syncing are covered in
 [`thor-tigress-serve`](jetson-thor/model-serving/thor-tigress-serve): `list`,
 `list-latest` (the newest models on Hugging Face), `download`, `load` and
 `unload`, each taking a key from the list or a model's name.
+
+The model serving documentation is in
+[`jetson-thor/model-serving/README.md`](jetson-thor/model-serving/README.md).
+It gives the flags for each model, the reason for each flag, and the
+health checks. It covers vLLM on the Thor, vLLM on datacenter GPUs,
+llama.cpp GGUF models and Edge-LLM TensorRT engines.
 
 ## Licence
 
