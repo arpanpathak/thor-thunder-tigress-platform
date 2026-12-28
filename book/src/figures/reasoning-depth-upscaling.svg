@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 372" width="960" height="372" role="img" aria-label="Function-Preserving Depth Up-Scaling from 30 to 39 Layers">
+
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "DejaVu Sans", Arial, sans-serif; fill: #1B1F27; }
+    .frame { fill: #FFFFFF; stroke: #DCE0E7; stroke-width: 1.2; }
+    .panel { fill: #F8FAFC; stroke: #CBD5E1; stroke-width: 1.1; }
+    .card { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.1; }
+    .title { font-size: 13.5px; font-weight: 700; }
+    .sec-head { font-size: 10.8px; font-weight: 700; letter-spacing: 0.35px; fill: #475569; }
+    .head { font-size: 11.2px; font-weight: 700; }
+    .body { font-size: 10.2px; fill: #334155; }
+    .sub { font-size: 9.4px; fill: #566070; }
+    .mono { font-size: 9.4px; font-family: "SF Mono", "DejaVu Sans Mono", ui-monospace, Menlo, monospace; fill: #1E293B; }
+    .monob { font-size: 9.4px; font-weight: 700; font-family: "SF Mono", "DejaVu Sans Mono", ui-monospace, Menlo, monospace; }
+    .c-blue { fill: #E6EFFD; stroke: #93B8F4; stroke-width: 1.1; }
+    .h-blue { fill: #CFE0FC; stroke: none; }
+    .t-blue { fill: #1A5FC4; }
+    .c-purple { fill: #EFE8FD; stroke: #C4A9F7; stroke-width: 1.1; }
+    .h-purple { fill: #DDD0FA; stroke: none; }
+    .t-purple { fill: #6B35C9; }
+    .c-green { fill: #E2F4E7; stroke: #9AD5AA; stroke-width: 1.1; }
+    .h-green { fill: #C5E9CF; stroke: none; }
+    .t-green { fill: #1B7A3A; }
+    .c-amber { fill: #FFF1D9; stroke: #F2C472; stroke-width: 1.1; }
+    .h-amber { fill: #FCE0AD; stroke: none; }
+    .t-amber { fill: #9A5600; }
+    .c-red { fill: #FCE8E6; stroke: #F4A59D; stroke-width: 1.1; }
+    .h-red { fill: #F8CFC8; stroke: none; }
+    .t-red { fill: #B3261E; }
+    .c-slate { fill: #EEF2F7; stroke: #CBD5E1; stroke-width: 1.0; }
+    .wire { stroke: #475569; stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .wire-blue { stroke: #1A5FC4; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .wire-purple { stroke: #6B35C9; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .wire-green { stroke: #1B7A3A; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .wire-amber { stroke: #9A5600; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .axis { stroke: #94A3B8; stroke-width: 1.1; fill: none; }
+    .grid { stroke: #E2E8F0; stroke-width: 0.9; stroke-dasharray: 3,3; fill: none; }
+  </style>
+  <defs>
+    <filter id="lift" x="-6%" y="-10%" width="112%" height="124%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#0F172A" flood-opacity="0.11"/>
+      <feDropShadow dx="0" dy="2.2" stdDeviation="2.6" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A5FC4"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6B35C9"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1B7A3A"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#9A5600"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="959" height="371" rx="14" class="frame"/>
+
+  <text x="20" y="29" class="title"><tspan class="t-blue">Fig. 3.</tspan> Function-Preserving Depth Up-Scaling (30L -&gt; 39L) via Gemma 4 RMSNorm Residual Gates</text>
+  <text x="20" y="46" class="sub">Cloning 9 reasoning layers and zero-initializing post-sublayer RMSNorm weights preserves exact step-0 logits while enabling immediate gradients</text>
+
+  <!-- Left: Layer Insertion Map -->
+  <rect x="18" y="60" width="414" height="296" rx="12" class="panel"/>
+  <text x="32" y="80" class="sec-head">A. LAYER CLONING MAP (30 BASE -&gt; 39 UPSCALED)</text>
+
+  <rect x="32" y="94" width="386" height="38" rx="8" class="c-slate"/>
+  <text x="44" y="110" class="head">Block 0 (L0..L5) — Untouched Early Layers</text>
+  <text x="44" y="124" class="mono">6 layers copied 1:1 from base L0..L5 (full attn at L5)</text>
+
+  <rect x="32" y="140" width="386" height="42" rx="8" class="c-blue" filter="url(#lift)"/>
+  <text x="44" y="156" class="head t-blue">Block 1 (L6..L13) — +2 Sliding Layers</text>
+  <text x="44" y="172" class="mono">New L9 &lt;- L8, New L12 &lt;- L10 (zeroed post-norms)</text>
+
+  <rect x="32" y="190" width="386" height="42" rx="8" class="c-blue" filter="url(#lift)"/>
+  <text x="44" y="206" class="head t-blue">Block 2 (L14..L21) — +2 Sliding Layers</text>
+  <text x="44" y="222" class="mono">New L17 &lt;- L14, New L20 &lt;- L16 (zeroed post-norms)</text>
+
+  <rect x="32" y="240" width="386" height="46" rx="8" class="c-purple" filter="url(#lift)"/>
+  <text x="44" y="256" class="head t-purple">Block 3 (L22..L30) — +1 Full + 2 Sliding Layers</text>
+  <text x="44" y="272" class="mono">New L25[Full] &lt;- L17, L27 &lt;- L21, L29 &lt;- L22</text>
+
+  <rect x="32" y="294" width="386" height="46" rx="8" class="c-blue" filter="url(#lift)"/>
+  <text x="44" y="310" class="head t-blue">Block 4 (L31..L38) — +2 Sliding Layers</text>
+  <text x="44" y="326" class="mono">New L34 &lt;- L26, New L37 &lt;- L28 | Full attn at L38</text>
+
+  <!-- Right: Identity Gate Inside Expanded Layer -->
+  <rect x="448" y="60" width="494" height="296" rx="12" class="panel"/>
+  <text x="462" y="80" class="sec-head">B. IDENTITY INITIALIZATION INSIDE EACH NEW LAYER</text>
+
+  <!-- Residual highway -->
+  <rect x="466" y="102" width="110" height="44" rx="8" class="card" filter="url(#lift)"/>
+  <text x="521" y="121" text-anchor="middle" class="head">Input h_in</text>
+  <text x="521" y="136" text-anchor="middle" class="mono">[B, S, 2816]</text>
+
+  <path d="M 576 124 L 800 124" class="wire-green" marker-end="url(#arr-green)"/>
+  <text x="688" y="114" text-anchor="middle" class="monob t-green">Skip connection (unchanged)</text>
+
+  <!-- Output node -->
+  <rect x="802" y="102" width="124" height="44" rx="8" class="c-green" filter="url(#lift)"/>
+  <text x="864" y="121" text-anchor="middle" class="head t-green">h_out = h_in</text>
+  <text x="864" y="136" text-anchor="middle" class="mono">at step t = 0</text>
+
+  <!-- Sublayer branch -->
+  <path d="M 521 146 L 521 182 L 548 182" class="wire"/>
+  <rect x="550" y="160" width="144" height="46" rx="8" class="c-blue" filter="url(#lift)"/>
+  <text x="622" y="178" text-anchor="middle" class="head t-blue">Cloned Sublayer</text>
+  <text x="622" y="194" text-anchor="middle" class="mono">Attn or Shared+MoE</text>
+
+  <path d="M 694 183 L 722 183" class="wire" marker-end="url(#arr-dark)"/>
+
+  <rect x="724" y="156" width="198" height="54" rx="8" class="c-amber" filter="url(#lift)"/>
+  <text x="823" y="174" text-anchor="middle" class="head t-amber">Post-Sublayer RMSNorm</text>
+  <text x="823" y="190" text-anchor="middle" class="mono">y = RMS(u) * w, w = 0</text>
+  <text x="823" y="203" text-anchor="middle" class="sub">Gemma4RMSNorm uses * w (not 1+w)</text>
+
+  <path d="M 864 156 L 864 146" class="wire-amber" marker-end="url(#arr-amber)"/>
+
+  <!-- Gradient proof card -->
+  <rect x="466" y="232" width="458" height="108" rx="10" class="card"/>
+  <text x="480" y="252" class="head">Why zeroing RMSNorm weight avoids a dead saddle point:</text>
+  <text x="480" y="272" class="mono">Forward at t=0:   h_out = h_in + RMS(u) * 0 = h_in</text>
+  <text x="480" y="290" class="mono">Backward at t=0:  dL / dw = (dL / dh_out) * RMS(u) != 0</text>
+  <text x="480" y="310" class="body">Because RMS(u) is non-zero from the cloned sublayer, w receives a</text>
+  <text x="480" y="325" class="body">clean non-zero gradient on step 1 and opens the new layer smoothly.</text>
+
+</svg>

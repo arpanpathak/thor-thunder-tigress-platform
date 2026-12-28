@@ -5,6 +5,7 @@
 # Engineering Reports
 
 - [Tigress Cub v2: Engineering & Evaluation Report](ch35-tigress-cub-v2-engineering-report.md)
+- [Fine-Tuning a Reasoning MoE Model from First Principles](ch36-reasoning-model-training-guide.md)
 
 # Presentation
 

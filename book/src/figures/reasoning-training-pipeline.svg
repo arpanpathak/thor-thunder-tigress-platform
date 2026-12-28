@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 338" width="960" height="338" role="img" aria-label="End-to-End 5-Stage Reasoning Model Fine-Tuning Pipeline on Jetson AGX Thor">
+
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "DejaVu Sans", Arial, sans-serif; fill: #1B1F27; }
+    .frame { fill: #FFFFFF; stroke: #DCE0E7; stroke-width: 1.2; }
+    .panel { fill: #F8FAFC; stroke: #CBD5E1; stroke-width: 1.1; }
+    .card { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.1; }
+    .title { font-size: 13.5px; font-weight: 700; }
+    .sec-head { font-size: 10.8px; font-weight: 700; letter-spacing: 0.35px; fill: #475569; }
+    .head { font-size: 11.2px; font-weight: 700; }
+    .body { font-size: 10.2px; fill: #334155; }
+    .sub { font-size: 9.4px; fill: #566070; }
+    .mono { font-size: 9.4px; font-family: "SF Mono", "DejaVu Sans Mono", ui-monospace, Menlo, monospace; fill: #1E293B; }
+    .monob { font-size: 9.4px; font-weight: 700; font-family: "SF Mono", "DejaVu Sans Mono", ui-monospace, Menlo, monospace; }
+    .c-blue { fill: #E6EFFD; stroke: #93B8F4; stroke-width: 1.1; }
+    .h-blue { fill: #CFE0FC; stroke: none; }
+    .t-blue { fill: #1A5FC4; }
+    .c-purple { fill: #EFE8FD; stroke: #C4A9F7; stroke-width: 1.1; }
+    .h-purple { fill: #DDD0FA; stroke: none; }
+    .t-purple { fill: #6B35C9; }
+    .c-green { fill: #E2F4E7; stroke: #9AD5AA; stroke-width: 1.1; }
+    .h-green { fill: #C5E9CF; stroke: none; }
+    .t-green { fill: #1B7A3A; }
+    .c-amber { fill: #FFF1D9; stroke: #F2C472; stroke-width: 1.1; }
+    .h-amber { fill: #FCE0AD; stroke: none; }
+    .t-amber { fill: #9A5600; }
+    .c-red { fill: #FCE8E6; stroke: #F4A59D; stroke-width: 1.1; }
+    .h-red { fill: #F8CFC8; stroke: none; }
+    .t-red { fill: #B3261E; }
+    .c-slate { fill: #EEF2F7; stroke: #CBD5E1; stroke-width: 1.0; }
+    .wire { stroke: #475569; stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .wire-blue { stroke: #1A5FC4; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .wire-purple { stroke: #6B35C9; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .wire-green { stroke: #1B7A3A; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .wire-amber { stroke: #9A5600; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .axis { stroke: #94A3B8; stroke-width: 1.1; fill: none; }
+    .grid { stroke: #E2E8F0; stroke-width: 0.9; stroke-dasharray: 3,3; fill: none; }
+  </style>
+  <defs>
+    <filter id="lift" x="-6%" y="-10%" width="112%" height="124%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#0F172A" flood-opacity="0.11"/>
+      <feDropShadow dx="0" dy="2.2" stdDeviation="2.6" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A5FC4"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6B35C9"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1B7A3A"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#9A5600"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="959" height="337" rx="14" class="frame"/>
+
+  <text x="20" y="29" class="title"><tspan class="t-blue">Fig. 1.</tspan> End-to-End Reasoning Model Fine-Tuning Pipeline on Unified-Memory Edge Hardware</text>
+  <text x="20" y="46" class="sub">Five deterministic stages from base 26B-A4B checkpoint to published 33B-A5B NVFP4 artifact on Jetson AGX Thor (128 GiB)</text>
+
+  <!-- Stage 1 -->
+  <rect x="20" y="68" width="166" height="194" rx="10" class="c-slate" filter="url(#lift)"/>
+  <rect x="20" y="68" width="166" height="26" rx="10" fill="#DDE3EC"/>
+  <text x="30" y="85" class="head">1. Base Checkpoint</text>
+  <text x="30" y="112" class="monob">Gemma 4 26B-A4B</text>
+  <text x="30" y="130" class="body">30 decoder layers</text>
+  <text x="30" y="146" class="body">128 routed experts</text>
+  <text x="30" y="162" class="body">k = 8 active / token</text>
+  <text x="30" y="178" class="body">1 shared dense MLP</text>
+  <rect x="30" y="196" width="146" height="52" rx="7" class="card"/>
+  <text x="38" y="213" class="sub">Input precision:</text>
+  <text x="38" y="229" class="mono">BF16 (~52 GB)</text>
+  <text x="38" y="243" class="sub">Vision tower frozen</text>
+
+  <path d="M 186 165 L 208 165" class="wire-blue" marker-end="url(#arr-blue)"/>
+
+  <!-- Stage 2 -->
+  <rect x="210" y="68" width="166" height="194" rx="10" class="c-blue" filter="url(#lift)"/>
+  <rect x="210" y="68" width="166" height="26" rx="10" class="h-blue"/>
+  <text x="220" y="85" class="head t-blue">2. Depth Up-Scaling</text>
+  <text x="220" y="112" class="monob t-blue">30L -&gt; 39L (33.2B)</text>
+  <text x="220" y="130" class="body">+9 cloned layers</text>
+  <text x="220" y="146" class="body">top_k_experts = 10</text>
+  <text x="220" y="162" class="body">Zero post-norm gates</text>
+  <text x="220" y="178" class="body">Exact identity step 0</text>
+  <rect x="220" y="196" width="146" height="52" rx="7" class="card"/>
+  <text x="228" y="213" class="sub">Output artifact:</text>
+  <text x="228" y="229" class="mono">init-bf16 (66 GB)</text>
+  <text x="228" y="243" class="sub">Streamed shard load</text>
+
+  <path d="M 376 165 L 398 165" class="wire-purple" marker-end="url(#arr-purple)"/>
+
+  <!-- Stage 3 -->
+  <rect x="400" y="68" width="166" height="194" rx="10" class="c-purple" filter="url(#lift)"/>
+  <rect x="400" y="68" width="166" height="26" rx="10" class="h-purple"/>
+  <text x="410" y="85" class="head t-purple">3. Stage-1 SFT</text>
+  <text x="410" y="112" class="monob t-purple">LoRA + Adaptive-k</text>
+  <text x="410" y="130" class="body">81% agentic + books</text>
+  <text x="410" y="146" class="body">19% chat/humor mix</text>
+  <text x="410" y="162" class="body">Diff LR: 3e-5 / 5e-6</text>
+  <text x="410" y="178" class="body">Assistant-only loss</text>
+  <rect x="410" y="196" width="146" height="52" rx="7" class="card"/>
+  <text x="418" y="213" class="sub">Best val selection:</text>
+  <text x="418" y="229" class="mono">step 175 (1.3264)</text>
+  <text x="418" y="243" class="sub">Merged -&gt; BF16</text>
+
+  <path d="M 566 165 L 588 165" class="wire-amber" marker-end="url(#arr-amber)"/>
+
+  <!-- Stage 4 -->
+  <rect x="590" y="68" width="166" height="194" rx="10" class="c-amber" filter="url(#lift)"/>
+  <rect x="590" y="68" width="166" height="26" rx="10" class="h-amber"/>
+  <text x="600" y="85" class="head t-amber">4. Stage-2 GRPO</text>
+  <text x="600" y="112" class="monob t-amber">Execution RLVR</text>
+  <text x="600" y="130" class="body">G = 4 rollouts / task</text>
+  <text x="600" y="146" class="body">rustc / clippy checks</text>
+  <text x="600" y="162" class="body">KL anchor beta=0.04</text>
+  <text x="600" y="178" class="body">6 held-out test tasks</text>
+  <rect x="600" y="196" width="146" height="52" rx="7" class="card"/>
+  <text x="608" y="213" class="sub">Reference policy:</text>
+  <text x="608" y="229" class="mono">disable_adapter()</text>
+  <text x="608" y="243" class="sub">Zero duplicate RAM</text>
+
+  <path d="M 756 165 L 778 165" class="wire-green" marker-end="url(#arr-green)"/>
+
+  <!-- Stage 5 -->
+  <rect x="780" y="68" width="160" height="194" rx="10" class="c-green" filter="url(#lift)"/>
+  <rect x="780" y="68" width="160" height="26" rx="10" class="h-green"/>
+  <text x="790" y="85" class="head t-green">5. Merge &amp; Publish</text>
+  <text x="790" y="112" class="monob t-green">NVFP4 + HF Hub</text>
+  <text x="790" y="130" class="body">merge_and_unload()</text>
+  <text x="790" y="146" class="body">Selective NVFP4</text>
+  <text x="790" y="162" class="body">v4 mix calibration</text>
+  <text x="790" y="178" class="body">vLLM smoke test</text>
+  <rect x="790" y="196" width="140" height="52" rx="7" class="card"/>
+  <text x="798" y="213" class="sub">Published artifact:</text>
+  <text x="798" y="229" class="mono">~22 GiB NVFP4</text>
+  <text x="798" y="243" class="sub">HF repo + model card</text>
+
+  <!-- Bottom memory envelope bar -->
+  <rect x="20" y="278" width="920" height="44" rx="9" class="panel"/>
+  <text x="34" y="297" class="head">Unified-Memory Operating Envelope (Jetson AGX Thor, 122 GiB usable RAM, 0 B swap)</text>
+  <text x="34" y="313" class="mono">Stop vLLM (~90 GiB) -&gt; Stream BF16 shards (66.3 GiB) -&gt; paged_adamw_8bit + grad checkpointing (~114 GiB peak) -&gt; Export NVFP4</text>
+
+</svg>

@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 390" width="960" height="390" role="img" aria-label="Verifiable GRPO Loop, Adapter Merge, Selective NVFP4 Quantization, and Hugging Face Publishing">
+
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "DejaVu Sans", Arial, sans-serif; fill: #1B1F27; }
+    .frame { fill: #FFFFFF; stroke: #DCE0E7; stroke-width: 1.2; }
+    .panel { fill: #F8FAFC; stroke: #CBD5E1; stroke-width: 1.1; }
+    .card { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.1; }
+    .title { font-size: 13.5px; font-weight: 700; }
+    .sec-head { font-size: 10.8px; font-weight: 700; letter-spacing: 0.35px; fill: #475569; }
+    .head { font-size: 11.2px; font-weight: 700; }
+    .body { font-size: 10.2px; fill: #334155; }
+    .sub { font-size: 9.4px; fill: #566070; }
+    .mono { font-size: 9.4px; font-family: "SF Mono", "DejaVu Sans Mono", ui-monospace, Menlo, monospace; fill: #1E293B; }
+    .monob { font-size: 9.4px; font-weight: 700; font-family: "SF Mono", "DejaVu Sans Mono", ui-monospace, Menlo, monospace; }
+    .c-blue { fill: #E6EFFD; stroke: #93B8F4; stroke-width: 1.1; }
+    .h-blue { fill: #CFE0FC; stroke: none; }
+    .t-blue { fill: #1A5FC4; }
+    .c-purple { fill: #EFE8FD; stroke: #C4A9F7; stroke-width: 1.1; }
+    .h-purple { fill: #DDD0FA; stroke: none; }
+    .t-purple { fill: #6B35C9; }
+    .c-green { fill: #E2F4E7; stroke: #9AD5AA; stroke-width: 1.1; }
+    .h-green { fill: #C5E9CF; stroke: none; }
+    .t-green { fill: #1B7A3A; }
+    .c-amber { fill: #FFF1D9; stroke: #F2C472; stroke-width: 1.1; }
+    .h-amber { fill: #FCE0AD; stroke: none; }
+    .t-amber { fill: #9A5600; }
+    .c-red { fill: #FCE8E6; stroke: #F4A59D; stroke-width: 1.1; }
+    .h-red { fill: #F8CFC8; stroke: none; }
+    .t-red { fill: #B3261E; }
+    .c-slate { fill: #EEF2F7; stroke: #CBD5E1; stroke-width: 1.0; }
+    .wire { stroke: #475569; stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .wire-blue { stroke: #1A5FC4; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .wire-purple { stroke: #6B35C9; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .wire-green { stroke: #1B7A3A; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .wire-amber { stroke: #9A5600; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .axis { stroke: #94A3B8; stroke-width: 1.1; fill: none; }
+    .grid { stroke: #E2E8F0; stroke-width: 0.9; stroke-dasharray: 3,3; fill: none; }
+  </style>
+  <defs>
+    <filter id="lift" x="-6%" y="-10%" width="112%" height="124%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#0F172A" flood-opacity="0.11"/>
+      <feDropShadow dx="0" dy="2.2" stdDeviation="2.6" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A5FC4"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6B35C9"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1B7A3A"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#9A5600"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="959" height="389" rx="14" class="frame"/>
+
+  <text x="20" y="29" class="title"><tspan class="t-blue">Fig. 5.</tspan> Deterministic Verifiable GRPO Loop, Adapter Merge, Selective NVFP4, and HF Publishing</text>
+  <text x="20" y="46" class="sub">Left: execution-verified RL without a learned reward model. Right: algebraic merge and selective quantization for vLLM deployment.</text>
+
+  <!-- Panel A: GRPO -->
+  <rect x="18" y="60" width="454" height="314" rx="12" class="panel"/>
+  <text x="32" y="80" class="sec-head">A. VERIFIABLE GRPO (GROUP SIZE G = 4, KL BETA = 0.04)</text>
+
+  <rect x="34" y="96" width="176" height="54" rx="8" class="c-blue" filter="url(#lift)"/>
+  <text x="122" y="114" text-anchor="middle" class="head t-blue">1. Sample Group</text>
+  <text x="122" y="130" text-anchor="middle" class="mono">o_1..o_4 ~ pi_old(.|q)</text>
+  <text x="122" y="143" text-anchor="middle" class="sub">T = 0.7, max 640 tok</text>
+
+  <path d="M 210 123 L 240 123" class="wire-blue" marker-end="url(#arr-blue)"/>
+
+  <rect x="242" y="96" width="214" height="54" rx="8" class="c-amber" filter="url(#lift)"/>
+  <text x="349" y="114" text-anchor="middle" class="head t-amber">2. Deterministic Verifier</text>
+  <text x="349" y="130" text-anchor="middle" class="mono">cargo test + clippy + LL(1)</text>
+  <text x="349" y="143" text-anchor="middle" class="sub">Returns exact r_i in [0, 1]</text>
+
+  <path d="M 349 150 L 349 178" class="wire-amber" marker-end="url(#arr-amber)"/>
+
+  <rect x="242" y="180" width="214" height="58" rx="8" class="c-purple" filter="url(#lift)"/>
+  <text x="349" y="198" text-anchor="middle" class="head t-purple">3. Group Advantage</text>
+  <text x="349" y="215" text-anchor="middle" class="monob">A_i = (r_i - mean) / (std + e)</text>
+  <text x="349" y="229" text-anchor="middle" class="sub">Skip update if std == 0</text>
+
+  <path d="M 242 209 L 212 209" class="wire-purple" marker-end="url(#arr-purple)"/>
+
+  <rect x="34" y="180" width="176" height="58" rx="8" class="c-green" filter="url(#lift)"/>
+  <text x="122" y="198" text-anchor="middle" class="head t-green">4. Clipped + KL Step</text>
+  <text x="122" y="215" text-anchor="middle" class="mono">eps=0.2, beta=0.04</text>
+  <text x="122" y="229" text-anchor="middle" class="sub">Ref via disable_adapter()</text>
+
+  <path d="M 122 180 L 122 150" class="wire-green" marker-end="url(#arr-green)"/>
+
+  <rect x="34" y="256" width="422" height="102" rx="9" class="card"/>
+  <text x="46" y="275" class="head">Why KL anchoring preserves conversational soul:</text>
+  <text x="46" y="294" class="body">Without a KL penalty against pi_ref (the Stage-1 SFT model), RL</text>
+  <text x="46" y="309" class="body">reward hacking collapses style into rigid tool-only templates.</text>
+  <text x="46" y="326" class="body">Setting beta = 0.04 and checking pass@1 on 6 held-out tasks</text>
+  <text x="46" y="341" class="body">keeps coding gains while retaining the v4 chat/humor replay.</text>
+
+  <!-- Panel B: Merge, Quantize, Publish -->
+  <rect x="488" y="60" width="454" height="314" rx="12" class="panel"/>
+  <text x="502" y="80" class="sec-head">B. MERGE, SELECTIVE NVFP4, AND HUGGING FACE PUBLISH</text>
+
+  <rect x="504" y="96" width="422" height="54" rx="8" class="c-blue" filter="url(#lift)"/>
+  <text x="516" y="114" class="head t-blue">Step 1: Algebraic Merge (BF16)</text>
+  <text x="516" y="130" class="mono">W_merged = W_base + (alpha/r) B A   via merge_and_unload()</text>
+  <text x="516" y="143" class="sub">Also fold tigress_moe.pt weights before unloading PEFT wrapper</text>
+
+  <path d="M 715 150 L 715 170" class="wire-blue" marker-end="url(#arr-blue)"/>
+
+  <rect x="504" y="172" width="422" height="84" rx="8" class="c-purple" filter="url(#lift)"/>
+  <text x="516" y="190" class="head t-purple">Step 2: Selective NVFP4 Quantization (ModelOpt)</text>
+  <text x="516" y="207" class="mono">Keep BF16:  self_attn, shared mlp, router, vision_tower, lm_head</text>
+  <text x="516" y="223" class="mono">Quantize:   128 routed MoE experts -&gt; NVFP4 (~66 GB -&gt; ~22 GB)</text>
+  <text x="516" y="239" class="sub">Calibrate on 128 mixed v4 samples (agentic + chat/humor replay)</text>
+
+  <path d="M 715 256 L 715 276" class="wire-green" marker-end="url(#arr-green)"/>
+
+  <rect x="504" y="278" width="422" height="80" rx="8" class="c-green" filter="url(#lift)"/>
+  <text x="516" y="296" class="head t-green">Step 3: Verify &amp; Publish to Hugging Face Hub</text>
+  <text x="516" y="313" class="mono">1. Verify config.json, processor_config.json, tokenizer, vLLM boot</text>
+  <text x="516" y="329" class="mono">2. Write README.md model card (dataset, evals, license, recipe)</text>
+  <text x="516" y="345" class="mono">3. hf upload &lt;user&gt;/&lt;repo&gt; ./merged-nvfp4 --commit-message ...</text>
+
+</svg>
