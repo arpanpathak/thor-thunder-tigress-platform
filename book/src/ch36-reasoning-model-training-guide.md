@@ -1,281 +1,371 @@
-# Fine-Tuning a Reasoning MoE Model from First Principles
+<img class="cub" src="art/cub.svg" alt="The Thor Tigress Cub">
 
-This chapter specifies the end-to-end engineering procedure for scaling, fine-tuning, aligning, quantizing, and publishing a sparse Mixture-of-Experts (MoE) reasoning model on a single 128 GiB NVIDIA Jetson AGX Thor. Every concept is defined formally before it is used. Every configuration parameter and learning curve comes directly from the **Tigress-33B-A5B-MoE v4** training run in this repository.
+# Fine-Tuning a Reasoning MoE Model
 
-You can use this chapter either as a study reference for modern post-training methods or as an operational runbook to reproduce a full training and release cycle.
+Fine-tuning a reasoning Mixture-of-Experts (MoE) model on a single 128 GiB
+Jetson AGX Thor requires fitting five stages inside one shared memory pool:
+depth up-scaling, dataset construction with replay, supervised fine-tuning
+(SFT), execution-verified Group Relative Policy Optimization (GRPO), and
+post-training quantization with Hugging Face Hub publication.
 
-![End-to-End 5-Stage Reasoning Model Pipeline](figures/reasoning-training-pipeline.svg)
+This chapter defines each mathematical object formally, links each step to its
+source file in `train/lora/` and `train/agentic/`, and reports the measured
+curves from the Tigress-33B-A5B-MoE v4 run.
 
----
+<div class="covers">
 
-## 1. Fundamental Definitions and System Envelope
+This chapter covers
 
-Before running a single gradient step, you must define the mathematical objects you are optimizing and the hardware constraints that bound them.
+- formal definitions for tokenization, autoregression, reasoning channels, and sparse MoE
+- unified-memory budgeting on Jetson AGX Thor (122 GiB usable RAM, 0 B swap)
+- dataset replay mixing, assistant-only loss masking, and leak-free validation splits
+- function-preserving depth up-scaling (30 layers to 39 layers) via Gemma 4 RMSNorm
+- Stage-1 SFT with LoRA, differential learning rates, and adaptive-k routing
+- Stage-2 verifiable GRPO with deterministic compiler rewards and in-place KL anchoring
+- algebraic adapter merging, selective NVFP4 quantization, and Hugging Face Hub release
 
-### 1.1 Autoregressive Language Model
+</div>
 
-**Definition 1.1 (Tokenization and Vocabulary).** Let $\mathcal{V}$ be a finite discrete vocabulary of size $|\mathcal{V}|$ (for Gemma 4, $|\mathcal{V}| = 262{,}144$). A tokenizer maps a UTF-8 character string into an ordered integer sequence $x = (x_1, x_2, \dots, x_T)$ where each $x_t \in \{0, \dots, |\mathcal{V}| - 1\}$.
+<figure>
+<img src="figures/reasoning-training-pipeline.svg" alt="Five-stage post-training pipeline from Gemma 4 26B-A4B BF16 base through 30-to-39-layer depth up-scaling, Stage-1 masked SFT, Stage-2 verifiable GRPO, adapter merge and selective NVFP4 export, to verification and Hugging Face Hub upload, alongside the 122 GiB Jetson AGX Thor unified-memory budget.">
+<figcaption><b>Figure 36.1</b> Five-stage post-training pipeline and unified-memory budget on Jetson AGX Thor.</figcaption>
+</figure>
 
-**Definition 1.2 (Autoregressive Next-Token Distribution).** A causal language model with parameters $\theta$ defines a conditional probability distribution over token sequences by factoring the joint probability from left to right:
+## Formal definitions and memory envelope
+
+### Tokenization and autoregressive modeling
+
+Let $\mathcal{V}$ be a finite vocabulary of size $|\mathcal{V}|$ ($262{,}144$ for
+Gemma 4). A tokenizer maps a UTF-8 string to an integer sequence
+$x = (x_1, x_2, \dots, x_T)$ where $x_t \in \{0, \dots, |\mathcal{V}| - 1\}$.
+
+A causal language model with parameters $\theta$ factors the sequence
+probability from left to right:
 
 $$P_\theta(x_1, \dots, x_T) = \prod_{t=1}^{T} P_\theta(x_t \mid x_{<t})$$
 
-At each position $t$, the decoder computes a hidden state vector $h_t \in \mathbb{R}^{d}$ (here $d = 2816$), projects it to vocabulary logits $z_t = W_{\text{head}} h_t \in \mathbb{R}^{|\mathcal{V}|}$, and applies the softmax function:
+At position $t$, the forward pass produces a hidden vector $h_t \in \mathbb{R}^{d}$
+($d = 2816$), projects it to vocabulary logits $z_t = W_{\text{head}} h_t$,
+and normalizes with softmax:
 
 $$P_\theta(x_t = v \mid x_{<t}) = \frac{\exp(z_{t,v})}{\sum_{u \in \mathcal{V}} \exp(z_{t,u})}$$
 
-**Definition 1.3 (Reasoning Model).** A reasoning model is an autoregressive model trained to emit an explicit intermediate scratchpad span (in Gemma 4 wire format, `<|channel>thought ... <channel|>`) before emitting a tool call or final answer. During inference, you allocate extra decode tokens to this scratchpad so the model computes multi-step plans before committing to an output token.
+A reasoning model uses the same autoregressive factorization, with an explicit
+intermediate span (`<|channel>thought ... <channel|>` in Gemma 4 wire format)
+generated before the tool call or final answer. Allocating decode tokens to
+that span provides intermediate working state before the output tokens are
+sampled.
 
-### 1.2 Sparse Mixture-of-Experts (MoE)
+### Sparse Mixture-of-Experts
 
-**Definition 1.4 (Sparse MoE Layer).** In a dense transformer, every token passes through the same feed-forward network (FFN). In a sparse MoE layer with $E$ routed experts $\{f_1, \dots, f_E\}$, a linear router computes gate logits $g(h_t) = W_r h_t \in \mathbb{R}^E$ and selects only the top-$k$ indices $\mathcal{T}_k(h_t) \subset \{1, \dots, E\}$:
+In a dense transformer layer, every token passes through one feed-forward
+network. In a sparse MoE layer with $E$ routed experts $\{f_1, \dots, f_E\}$,
+a linear router computes gate logits $g(h_t) = W_r h_t \in \mathbb{R}^E$ and
+selects the top-$k$ expert indices $\mathcal{T}_k(h_t) \subset \{1, \dots, E\}$:
 
 $$y_{\text{MoE}}(h_t) = \sum_{e \in \mathcal{T}_k(h_t)} p_e(h_t) \, f_e(h_t), \qquad p_e(h_t) = \frac{\exp(g_e(h_t))}{\sum_{j \in \mathcal{T}_k(h_t)} \exp(g_j(h_t))}$$
 
-Gemma 4 26B-A4B combines this sparse branch ($E = 128$ routed experts) with one always-active dense shared MLP branch per layer.
+Gemma 4 26B-A4B pairs $E = 128$ routed experts with one always-active dense
+shared MLP per layer. Total parameters determine memory residency; active
+parameters per token determine arithmetic cost and memory bandwidth per step.
 
-* **Total parameters** determine memory residency (how many bytes of RAM the checkpoint occupies).
-* **Active parameters** (the parameters executed for a single token) determine arithmetic latency (FLOPs and memory bandwidth per generated token).
+### Unified memory on Jetson AGX Thor
 
-### 1.3 Hardware Envelope on Jetson AGX Thor
+Jetson AGX Thor shares a single 122 GiB usable memory pool across Linux, the
+page cache, CPU tensors, and CUDA allocations, with 0 B swap.
 
-Unlike discrete PCIe GPUs with separate host DRAM and device VRAM, Jetson AGX Thor uses a single **122 GiB usable unified memory pool** shared by Linux, the page cache, CPU tensors, and CUDA kernels, with `0 B` swap configured.
+| Quantity | Base 26B-A4B | Upscaled 33B-A5B (v4) | Operational constraint |
+|---|---|---|---|
+| Decoder layers | 30 | 39 (+9 cloned) | +14 GiB BF16 weights |
+| Hidden width $d$ | 2,816 | 2,816 | Unchanged KV width per layer |
+| Routed experts $E$ / top-$k$ | 128 / 8 | 128 / adaptive $k \in [4, 10]$ | 5.0B peak active; 3.21B at $k=4$ |
+| BF16 checkpoint size | ~52 GiB | 66.3 GiB | Stop vLLM (~90 GiB) before training |
+| Peak training RAM | ~88 GiB | ~114 GiB | Requires shard streaming and checkpointing |
+| Exported NVFP4 size | ~17.6 GiB | ~22 GiB | Leaves >95 GiB for KV cache at inference |
 
-| System Quantity | Base 26B-A4B | Upscaled 33B-A5B (v4) | Operational Consequence |
-| :--- | ---: | ---: | :--- |
-| Decoder layers | 30 | 39 (+9 expanded) | +14 GB BF16 weights |
-| Hidden width $d$ | 2,816 | 2,816 | Identical KV cache width per layer |
-| Routed experts $E$ / top-$k$ | 128 / 8 | 128 / adaptive $k \in [4, 10]$ | Peak 5.0B active; fast-path 3.21B active |
-| BF16 checkpoint size | ~52 GiB | ~66.3 GiB | Must stop vLLM (~90 GiB) before training |
-| Peak training RAM (BF16 + 8-bit AdamW) | ~88 GiB | ~114 GiB | Requires shard streaming + gradient checkpointing |
-| Exported NVFP4 size | ~17.6 GiB | ~22 GiB | Leaves >95 GiB for KV cache and concurrent services |
+## Dataset composition, loss masking, and validation splits
 
----
+### Replay mixing to prevent persona collapse
 
-## 2. Dataset Engineering and Preventing Persona Collapse
+In earlier training exports (`train_balanced.jsonl` and
+`train_balanced_v3.jsonl`), all 2,703 rows used one system prompt
+(`"You are a Staff Engineer. Think concisely, then emit one <calls> block per turn..."`)
+and ended in `<calls>...</calls>` tool blocks. Zero rows contained casual
+conversation, humor, or plain-chat replies. Updating all decoder projections on
+that distribution alone caused the fine-tuned checkpoint to reply to banter and
+memes in a rigid engineering format.
 
-Training data determines both capability and conversational behavior. When you fine-tune on a narrow domain without replay data, you induce **catastrophic forgetting** of general conversation, humor, and multimodal alignment.
+To retain both tool calling and general conversation,
+`train/agentic/build_chat_humor_replay.py` builds `train_balanced_v4.jsonl` by
+combining the v3 corpus with 106 hand-written chat, tech-humor, sarcasm, meme,
+and banter conversations (upsampled 6x to 636 rows, 19.0% of the total mix),
+with zero `<calls>` wrappers and varied or empty system prompts.
 
-### 2.1 Diagnosing Narrow-Domain Collapse
+| Slice | Unique rows | Upsample | Total rows | Share | System prompt | `<calls>` wrapper |
+|---|---|---|---|---|---|---|
+| Agentic trajectories | ~160 | 8x | 1,280+ | ~38.3% | Staff Engineer spec | Required |
+| Systems books and primary docs | ~1,420 | 1x | 1,423 | ~42.6% | Staff Engineer spec | Required (`finish`) |
+| Chat, tech humor, memes, banter | 106 | 6x | 636 | 19.0% | 50% empty, 25% UI, 25% short | None |
+| Total (`train_balanced_v4.jsonl`) | ~1,686 | N/A | 3,339 | 100% | Mixed | Mixed |
 
-In earlier runs (`train_balanced.jsonl` and `train_balanced_v3.jsonl`), 100% of training rows (2,703 of 2,703) shared one rigid system prompt (`"You are a Staff Engineer. Think concisely, then emit one <calls> block per turn..."`) and ended in `<calls>...</calls>` tool blocks. Because the optimizer updated all decoder projections with zero general-chat examples, the resulting model compressed every plain-chat prompt into terse, literal engineering output and misread ironic or humorous inputs.
+### Assistant-only loss masking
 
-To prevent this collapse while preserving tool-calling rigor, you construct a **mixed replay corpus** (`train_balanced_v4.jsonl`) using `train/agentic/build_chat_humor_replay.py`:
-
-| Corpus Slice | Unique Rows | Upsample Factor | Training Rows | Share | System Prompt Format | `<calls>` Wrapper |
-| :--- | ---: | ---: | ---: | ---: | :--- | :--- |
-| Hand-crafted agentic trajectories | ~160 | 8x | 1,280+ | ~38.3% | Staff Engineer tool spec | Required |
-| Primary engineering & systems books | ~1,420 | 1x | 1,423 | ~42.6% | Staff Engineer tool spec | Required (`finish`) |
-| General chat, tech humor, memes, banter | 106 | 6x | 636 | **19.0%** | 50% empty, 25% chat UI, 25% concise | **None** |
-| **Total (`train_balanced_v4.jsonl`)** | **~1,686** | N/A | **3,339** | **100%** | Mixed | Mixed |
-
-### 2.2 Assistant-Only Loss Masking
-
-**Definition 2.1 (Masked Cross-Entropy Objective).** Given a tokenized conversation $x = (x_1, \dots, x_T)$ and a binary mask $m_t \in \{0, 1\}$, you compute the supervised fine-tuning (SFT) negative log-likelihood loss strictly over model-authored tokens:
+Given a tokenized conversation $x = (x_1, \dots, x_T)$ and a binary mask
+$m_t \in \{0, 1\}$, the supervised fine-tuning loss averages negative
+log-likelihood strictly over model-authored tokens:
 
 $$\mathcal{L}_{\text{SFT}}(\theta) = -\frac{1}{\sum_{t=1}^{T} m_t} \sum_{t=1}^{T} m_t \log P_\theta(x_t \mid x_{<t})$$
 
-In PyTorch, you implement $m_t = 0$ by setting `label[t] = -100` (`IGNORED` in `train/lora/src/thor_lora/data.py`). You set `m_t = 1` strictly inside `<|turn>model\n...<turn|>` spans and set `m_t = 0` on system prompts, user messages, and `<|tool_response>...</tool_response|>` blocks. Masking ensures that gradient updates spend zero capacity memorizing user questions or shell output.
+In `train/lora/src/thor_lora/data.py`, `trained_characters()` sets $m_t = 1$
+inside `<|turn>model\n...<turn|>` spans and $m_t = 0$ on system prompts, user
+turns, and `<|tool_response>...</tool_response|>` blocks. Masked positions
+receive `label = -100` (PyTorch `ignore_index`) so gradient updates do not fit
+user prompts or external tool output.
 
-### 2.3 Leak-Free Validation Splitting
+### Leak-free ID-grouped validation
 
-When you upsample high-value trajectories (for example, 6x or 8x), a naive random row split places copies of the same trajectory in both the training set and the validation set. Validation loss then measures memorization rather than generalization.
+Because agentic and replay rows are upsampled (6x to 8x), a random row split
+places duplicate trajectories in both train and validation.
+`split_train_val_by_id()` in `train/lora/src/thor_lora/data.py` groups rows by
+canonical `id`, holds out 5% of unique IDs, and keeps exactly one copy of each
+held-out ID in validation. For `train_balanced_v4.jsonl`, this produces 3,181
+training rows and 74 unique validation rows (67 engineering/agentic and 7
+chat/humor replay) with zero ID overlap.
 
-In `split_train_val_by_id()` (`train/lora/src/thor_lora/data.py`), you group all rows by their canonical `id` field before sampling 5% of unique IDs into the validation set, keeping exactly **one copy** of each held-out ID in validation. For `train_balanced_v4.jsonl`, this yields:
+<figure>
+<img src="figures/reasoning-lora-and-masking.svg" alt="Left: LoRA weight factorization showing frozen W0 in parallel with trainable rank-32 matrices A and B. Right: Gemma 4 wire-format token sequence showing masked system, user, and tool-response spans (label = -100) versus active model thought and reply spans.">
+<figcaption><b>Figure 36.2</b> LoRA weight factorization (left) and assistant-only token loss masking (right).</figcaption>
+</figure>
 
-* **Training set**: 3,181 rows
-* **Validation set**: 74 unique rows (67 engineering/agentic + 7 chat/humor replay), with **zero ID overlap**
+## Function-preserving depth up-scaling (30L to 39L)
 
-![LoRA Decomposition and Assistant-Only Loss Masking](figures/reasoning-lora-and-masking.svg)
+Inserting randomly initialized layers into a pretrained decoder disrupts
+intermediate hidden states at step 0. `train/lora/src/thor_lora/upscale.py`
+instead constructs a 39-layer checkpoint that produces bit-identical step-0
+logits to the 30-layer base model.
 
----
+### Gemma 4 RMSNorm residual gate
 
-## 3. Function-Preserving Depth Up-Scaling (30L to 39L)
-
-Depth up-scaling increases a transformer's sequential reasoning depth without pretraining from scratch. If you insert randomly initialized layers into a pretrained network, the intermediate activations become corrupted immediately and training diverges. Instead, you construct an **exact identity-map initialization**.
-
-### 3.1 Gemma 4 RMSNorm Residual Gate
-
-**Definition 3.1 (Root Mean Square Layer Normalization).** For a vector $u \in \mathbb{R}^d$ and learnable scale parameter $w \in \mathbb{R}^d$, Gemma 4 defines `Gemma4RMSNorm` as:
+For a vector $u \in \mathbb{R}^d$ and scale parameter $w \in \mathbb{R}^d$,
+`Gemma4RMSNorm` (verified in `transformers.models.gemma4.modeling_gemma4`) is:
 
 $$\mathrm{RMSNorm}(u; w) = \frac{u}{\sqrt{\frac{1}{d}\sum_{i=1}^{d} u_i^2 + \epsilon}} \odot w$$
 
-Note a critical implementation detail verified directly against `transformers.models.gemma4.modeling_gemma4.Gemma4RMSNorm`: unlike earlier Gemma 1/2/3 variants that used $(1 + w)$, Gemma 4 multiplies directly by $w$. Therefore, setting $w = \mathbf{0}$ produces an exact zero output.
+Unlike earlier Gemma 1/2/3 layers that multiplied by $(1 + w)$, Gemma 4
+multiplies directly by $w$. Setting $w = \mathbf{0}$ zeroes the sublayer
+residual exactly.
 
-### 3.2 Exact Step-0 Identity with Non-Zero Step-1 Gradients
+### Cloning map and step-1 gradient
 
-In `train/lora/src/thor_lora/upscale.py`, you expand the 30-layer base checkpoint to 39 layers by cloning 9 layers across blocks 1 through 4 (8 sliding-attention layers and 1 full-attention layer at index 25) and keeping block 0 (layers 0–5) untouched. For every newly inserted layer $\ell \in \{9, 12, 17, 20, 25, 27, 29, 34, 37\}$, you copy all attention, shared MLP, router, and expert weights from the preceding same-type layer, set `layer_scalar = 1.0`, and zero-initialize only:
+`upscale_checkpoint()` preserves Block 0 (layers 0 to 5) unchanged and clones
+9 layers across Blocks 1 through 4 (8 sliding-attention layers and 1
+full-attention layer at index 25): indices `9, 12, 17, 20, 25, 27, 29, 34, 37`.
+Each new layer copies attention, shared MLP, router, and expert weights from
+its preceding same-type layer, sets `layer_scalar = 1.0`, and zeroes only
+`post_attention_layernorm.weight` and `post_feedforward_layernorm.weight`.
 
-* `post_attention_layernorm.weight` $= \mathbf{0}$
-* `post_feedforward_layernorm.weight` $= \mathbf{0}$
-
-Let $h_{\text{in}}$ be the residual stream entering a new sublayer and $u = F(h_{\text{in}})$ be the output of the cloned attention or MoE block. The sublayer update is:
+For residual input $h_{\text{in}}$ and cloned sublayer output $u = F(h_{\text{in}})$:
 
 $$h_{\text{out}} = h_{\text{in}} + \mathrm{RMS}(u) \odot w$$
 
-At optimizer step $t = 0$, $w = \mathbf{0}$ implies $h_{\text{out}} = h_{\text{in}}$, so the 39-layer network produces bit-identical logits to the 30-layer network. During the very first backward pass:
+At step $t = 0$, $w = \mathbf{0}$ yields $h_{\text{out}} = h_{\text{in}}$.
+During the first backward pass:
 
 $$\frac{\partial \mathcal{L}}{\partial w} = \frac{\partial \mathcal{L}}{\partial h_{\text{out}}} \odot \mathrm{RMS}(u) \neq \mathbf{0}$$
 
-Because $u = F(h_{\text{in}})$ comes from a trained cloned sublayer rather than a zeroed matrix, $\mathrm{RMS}(u)$ is non-zero and $w$ receives a clean, non-zero gradient immediately at step 1 without stalling in a zero-gradient saddle point.
+Because $u = F(h_{\text{in}})$ comes from a cloned trained sublayer,
+$\mathrm{RMS}(u)$ is non-zero and $w$ receives a non-zero gradient on step 1.
 
-![Function-Preserving Depth Up-Scaling from 30 to 39 Layers](figures/reasoning-depth-upscaling.svg)
+<figure>
+<img src="figures/reasoning-depth-upscaling.svg" alt="Left: block-by-block mapping from 30 base layers to 39 upscaled layers with 9 cloned layers. Right: residual skip path and zero-initialized post-sublayer RMSNorm gate showing step-0 identity and non-zero step-1 gradient.">
+<figcaption><b>Figure 36.3</b> Layer cloning map (left) and Gemma 4 RMSNorm identity gate (right).</figcaption>
+</figure>
 
-### 3.3 Shard-by-Shard Streaming on Unified Memory
+### Shard-by-shard loading on unified memory
 
-A 33.2B BF16 checkpoint occupies 66.3 GiB on disk. Standard `from_pretrained()` memory-maps all shards simultaneously, which can hold 66 GiB of Linux page cache alongside 66 GiB of CUDA allocations and trigger the kernel OOM killer on a 122 GiB unified-memory board.
+A 33.2B BF16 checkpoint occupies 66.3 GiB on disk. Standard `from_pretrained()`
+memory-maps all shards at once, which can hold 66 GiB of Linux page cache
+alongside 66 GiB of CUDA allocations and trigger the kernel OOM killer on a
+122 GiB unified-memory board. `_load_sharded_bf16_low_mem()` in
+`train/lora/src/thor_lora/model.py` initializes the model on `meta`, streams
+one `.safetensors` shard at a time to `cuda:0`, and calls
+`os.posix_fadvise(fd, 0, 0, POSIX_FADV_DONTNEED)` every 64 tensors to evict
+page cache, capping peak load memory at weights plus one shard.
 
-In `_load_sharded_bf16_low_mem()` (`train/lora/src/thor_lora/model.py`), you instantiate the model on the PyTorch `meta` device, stream one `.safetensors` shard at a time directly to `cuda:0`, and invoke `os.posix_fadvise(fd, 0, 0, POSIX_FADV_DONTNEED)` after every 64 tensors to evict the file from Linux page cache. Peak memory during load stays bounded at `weights + 1 shard`.
+## Stage-1 SFT: LoRA, differential learning rates, and adaptive-k MoE
 
----
+### Low-Rank Adaptation (LoRA)
 
-## 4. Stage-1 SFT: LoRA, Differential Learning Rates, and Adaptive-k MoE
-
-### 4.1 Low-Rank Adaptation (LoRA)
-
-**Definition 4.1 (LoRA Weight Parameterization).** Given a frozen pretrained weight matrix $W_0 \in \mathbb{R}^{d_{\text{out}} \times d_{\text{in}}}$, you constrain its update $\Delta W$ to have rank at most $r \ll \min(d_{\text{out}}, d_{\text{in}})$ by factoring $\Delta W = B A$, where $A \in \mathbb{R}^{r \times d_{\text{in}}}$ and $B \in \mathbb{R}^{d_{\text{out}} \times r}$:
+For a frozen weight matrix $W_0 \in \mathbb{R}^{d_{\text{out}} \times d_{\text{in}}}$,
+LoRA parameterizes the update as $\Delta W = B A$ with
+$A \in \mathbb{R}^{r \times d_{\text{in}}}$ (Kaiming uniform init) and
+$B \in \mathbb{R}^{d_{\text{out}} \times r}$ (zero init):
 
 $$h = W_0 x + \frac{\alpha}{r} B A x$$
 
-You initialize $A$ with Kaiming uniform noise and $B = \mathbf{0}$ so that $\Delta W = \mathbf{0}$ at step 0. The constant $\alpha / r$ scales the effective update magnitude. In v4 (`train/lora/configs/tigress-v3-33b-a5b-v4-sft-thor.toml`), you set $r = 32$ and $\alpha = 32$ ($\alpha / r = 1.0$) across all decoder attention and MLP projections (`q_proj`, `k_proj`, `v_proj`, `o_proj`, `gate_proj`, `up_proj`, `down_proj`) while keeping `vision_tower` frozen.
+In `train/lora/configs/tigress-v3-33b-a5b-v4-sft-thor.toml`, rank $r = 32$ and
+$\alpha = 32$ ($\alpha / r = 1.0$) are attached to all decoder projections
+(`q_proj`, `k_proj`, `v_proj`, `o_proj`, `gate_proj`, `up_proj`, `down_proj`)
+while `vision_tower` remains frozen.
 
-### 4.2 Differential Learning Rates for Hybrid Adaptation
+### Differential learning rates
 
-When you unfreeze the 9 newly expanded layers (attention, shared MLP, norms, and routers, totaling ~601M full-rank parameters) alongside the LoRA adapters, applying a single adapter learning rate (`5e-5` or `1e-4`) to both groups destabilizes the full-rank routers and causes severe gradient spikes (observed up to `grad_norm = 384.8` in early un-split runs).
+When the 9 expanded layers and MoE routers (~601M full-rank parameters) are
+unfrozen alongside LoRA adapters, a single high learning rate (`5e-5` or `1e-4`)
+causes router gradient spikes (measured up to `grad_norm = 384.8` in an earlier
+single-LR run). `build_param_groups()` in `train/lora/src/thor_lora/train.py`
+assigns separate learning rates per parameter class:
 
-To achieve smooth convergence, you split trainable parameters into two optimizer groups in `build_param_groups()` (`train/lora/src/thor_lora/train.py`):
+| Group | Parameters | Learning rate | Weight decay |
+|---|---|---|---|
+| Adapters and MoE gates | `lora_A`, `lora_B`, `phase_scale`, `router_a/b`, `compute_gate` | `3e-5` | `0.01` (0 on biases and norms) |
+| Full-rank architectural | Expanded layers (`self_attn`, `mlp`, `router`, norms) and all routers | `5e-6` | `0.01` (0 on biases and norms) |
 
-| Parameter Group | Parameters Included | Learning Rate | Weight Decay | Rationale |
-| :--- | :--- | ---: | ---: | :--- |
-| Adapters & MoE gates | `lora_A`, `lora_B`, `phase_scale`, `router_a/b`, `compute_gate` | `3e-5` | `0.01` (0 on biases/norms) | Low-rank updates tolerate higher step sizes |
-| Full-rank architectural | Expanded layers (`self_attn`, `mlp`, `router`, norms) + all routers | `5e-6` | `0.01` (0 on biases/norms) | Prevents router oscillation and gradient spikes |
+Training uses `paged_adamw_8bit` (8-bit quantized optimizer moments), micro-batch
+size 1 with gradient accumulation 16 (effective batch size 16, 398 steps across
+2.0 epochs), 5% linear warmup, cosine decay to 0, and global gradient clipping
+at `max_grad_norm = 1.0`.
 
-You pair this with:
+### Grammar-phase shared LoRA and adaptive-k regularization
 
-* **Optimizer**: `paged_adamw_8bit` (stores first and second moments in 8-bit quantized states, cutting optimizer RAM by ~75%).
-* **Effective batch size**: micro-batch `1` $\times$ gradient accumulation `16` $= 16$ sequences per optimizer step (398 total steps over 2 epochs).
-* **Schedule**: linear warmup over the first 5% of steps, followed by cosine decay to `0`, with global gradient norm clipping at `max_grad_norm = 1.0`.
+`train/lora/src/thor_lora/tigress_moe.py` adds two lightweight mechanisms:
 
-### 4.3 Phase-Conditioned Shared MLP and Adaptive-k Auxiliary Losses
-
-In `train/lora/src/thor_lora/tigress_moe.py`, you attach two lightweight mechanisms:
-
-1. **O(1) Grammar-Phase Shared LoRA**: Every token is deterministically tagged with a phase $\phi_t \in \{\text{THOUGHT}, \text{CALLS}, \text{FINISH}\}$ from the wire format. Plain chat replies (no `<calls>` tag) map cleanly to `FINISH`, separating conversational phrasing from tool-syntax tokens.
-2. **Epistemic Adaptive-k Gate**: A linear gate selects $k_t \in [4, 10]$ active experts per token. You add two small regularization terms to the cross-entropy loss:
+1. **O(1) grammar-phase shared LoRA**: Each token is tagged deterministically
+   as `THOUGHT`, `CALLS`, or `FINISH` from the wire format. Plain chat rows
+   without `<calls>` map to `FINISH`.
+2. **Adaptive-k compute gate**: A linear gate selects $k_t \in [4, 10]$ active
+   experts per token under the regularized objective:
 
 $$\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{SFT}} + \lambda_{\text{bal}} \mathcal{L}_{\text{balance}} + \lambda_{\text{sp}} \mathcal{L}_{\text{sparsity}}$$
 
-with $\lambda_{\text{bal}} = 0.01$ (keeps expert routing uniform and prevents dead experts) and $\lambda_{\text{sp}} = 0.005$ (encourages using fewer experts on easy tokens while keeping $k = 10$ available for hard reasoning).
+with $\lambda_{\text{bal}} = 0.01$ and $\lambda_{\text{sp}} = 0.005$.
 
-### 4.4 Measured Learning Curves and Early-Best Checkpoint Selection
+### Measured Stage-1 curves and checkpoint selection
 
-Figure 4 plots the actual measured telemetry recorded during the 11h 58m Stage-1 SFT run on Jetson AGX Thor.
+Figure 36.4 plots the measured telemetry from the 11h 58m Stage-1 SFT run on
+Jetson AGX Thor (`runs/tigress-v3-33b-a5b-v4-sft/sft_v4.log`).
 
-![Measured Stage-1 SFT Learning Curves](figures/reasoning-sft-loss-and-moe-curves.svg)
+<figure>
+<img src="figures/reasoning-sft-loss-and-moe-curves.svg" alt="Left: measured training loss moving average, raw training loss, and held-out validation loss across 2 epochs with minimum validation loss 1.3264 marked at step 175. Right: mean active experts k moving smoothly from 8.00 to 7.59 with final router entropy 4.51 nats.">
+<figcaption><b>Figure 36.4</b> Measured Stage-1 SFT training loss, held-out validation loss, and adaptive-k trajectory across 398 steps.</figcaption>
+</figure>
 
-| Checkpoint | Step | Epoch | Held-Out `eval_loss` | Decision |
-| :--- | ---: | ---: | ---: | :--- |
-| Eval 1 | 25 | 0.13 | 1.4693 | New best |
-| Eval 3 | 75 | 0.38 | 1.3675 | New best |
-| Eval 5 | 125 | 0.63 | 1.3388 | New best |
-| **Eval 7 (Selected)** | **175** | **0.88** | **1.3264** | **Saved to `best-adapter/`** |
+| Evaluation | Step | Epoch | Held-out `eval_loss` | Saved checkpoint |
+|---|---|---|---|---|
+| Eval 1 | 25 | 0.13 | 1.4693 | `best-adapter/` updated |
+| Eval 3 | 75 | 0.38 | 1.3675 | `best-adapter/` updated |
+| Eval 5 | 125 | 0.63 | 1.3388 | `best-adapter/` updated |
+| Eval 7 | 175 | 0.88 | **1.3264** | **Final `best-adapter/` (selected)** |
 | Eval 8 | 200 | 1.01 | 1.3280 | Overfitting begins |
-| Eval 16 (Final) | 398 | 2.00 | 1.3433 | Discarded in favor of step 175 |
+| Eval 16 | 398 | 2.00 | 1.3433 | Discarded |
 
-**Engineering takeaway**: Training loss continued falling across Epoch 2 (`0.91 → 0.75`), while held-out validation loss reached its global minimum at **step 175 (epoch 0.88)** and rose monotonically from `1.3264` to `1.3433`. Because the trainer evaluates on a deduplicated, leak-free split every 25 steps and writes the lowest-validation checkpoint to `best-adapter/`, Stage-1 export automatically merges step 175 rather than the overfitted final epoch.
+Training loss continued falling through Epoch 2 (`0.91` to `0.75`), while
+held-out validation loss reached its minimum at step 175 (`1.3264`) and rose
+to `1.3433` by step 398. Stage-1 export merges `best-adapter/` (step 175)
+into `merged-bf16` rather than the final epoch.
 
----
+## Stage-2 verifiable GRPO
 
-## 5. Stage-2 Verifiable GRPO (Execution-Verified RL)
+Stage-1 SFT optimizes token likelihood on reference trajectories and does not
+verify whether generated code compiles or passes tests. Stage-2 GRPO
+(`train/lora/src/thor_lora/grpo.py`) optimizes directly against deterministic
+compiler, linter, and grammar verifiers.
 
-Supervised fine-tuning teaches format and style, but next-token likelihood does not directly optimize whether generated code actually compiles and passes unit tests. Stage 2 applies **Group Relative Policy Optimization (GRPO)** against deterministic execution verifiers.
+### Group-relative advantage and clipped objective
 
-### 5.1 Formal Definition of Verifiable GRPO
-
-**Definition 5.1 (Group-Relative Advantage).** For each programming task $q$, you sample a group of $G$ candidate completions $\{o_1, \dots, o_G\}$ from the current policy $\pi_{\theta_{\text{old}}}(\cdot \mid q)$ at temperature $T = 0.7$. A deterministic verifier executes the candidate against `rustc`, `cargo test`, `clippy`, and the LL(1) tool grammar parser, producing a scalar reward $r_i \in [0, 1]$. You normalize rewards within the group without training a separate critic network:
+For each task $q$, the rollout loop samples $G = 4$ completions
+$\{o_1, \dots, o_G\}$ from $\pi_{\theta_{\text{old}}}(\cdot \mid q)$ at
+temperature $T = 0.7$. Each completion is checked by `rustc`, `cargo test`,
+`clippy`, and the LL(1) tool grammar parser to obtain an exact scalar reward
+$r_i \in [0, 1]$. Advantages are normalized within the group without a critic
+network:
 
 $$\hat{A}_i = \frac{r_i - \mu_r}{\sigma_r + \epsilon}, \qquad \mu_r = \frac{1}{G}\sum_{j=1}^{G} r_j, \qquad \sigma_r = \sqrt{\frac{1}{G}\sum_{j=1}^{G}(r_j - \mu_r)^2}$$
 
-When all $G$ completions receive the identical reward ($\sigma_r = 0$), $\hat{A}_i = 0$ for all $i$ and you skip the gradient step (`[skip:zero-var]`).
-
-**Definition 5.2 (Clipped Surrogate Objective with KL Anchor).** Let $\rho_{i,t}(\theta) = \frac{\pi_\theta(o_{i,t} \mid q, o_{i,<t})}{\pi_{\theta_{\text{old}}}(o_{i,t} \mid q, o_{i,<t})}$ be the token importance ratio. You maximize:
+When $\sigma_r = 0$, every rollout has identical reward and the gradient step
+is skipped (`[skip:zero-var]`). Otherwise, letting
+$\rho_{i,t}(\theta) = \frac{\pi_\theta(o_{i,t} \mid q, o_{i,<t})}{\pi_{\theta_{\text{old}}}(o_{i,t} \mid q, o_{i,<t})}$,
+the objective is:
 
 $$\mathcal{J}_{\text{GRPO}}(\theta) = \frac{1}{G} \sum_{i=1}^{G} \frac{1}{|o_i|} \sum_{t=1}^{|o_i|} \left[ \min\big(\rho_{i,t}(\theta)\hat{A}_i,\; \mathrm{clip}(\rho_{i,t}(\theta), 1-\varepsilon, 1+\varepsilon)\hat{A}_i\big) - \beta \, D_{\text{KL}}\big(\pi_\theta \,\|\, \pi_{\text{ref}}\big) \right]$$
 
-with clip ratio $\varepsilon = 0.2$ and KL coefficient $\beta = 0.04$.
+with $\varepsilon = 0.2$ and $\beta = 0.04$.
 
-### 5.2 Zero-Duplicate-Memory Reference Policy
+### In-place reference KL and disjoint evaluation
 
-A naive GRPO implementation loads a second frozen copy of the 66.3 GiB reference model $\pi_{\text{ref}}$, which immediately exceeds 122 GiB unified memory. In `train/lora/src/thor_lora/grpo.py`, you attach a fresh rank-16 LoRA adapter (`lora_rank = 16`, `lora_alpha = 32`, `lr = 1e-5`) to the Stage-1 `merged-bf16` base model. To compute $\log \pi_{\text{ref}}$, you call `model.disable_adapter()` in place and run a forward pass under `torch.no_grad()`. This computes the exact KL divergence against Stage-1 SFT with **zero duplicate base weights**.
+Loading a second frozen 66.3 GiB reference model would exceed 122 GiB unified
+memory. `grpo.py` attaches a fresh rank-16 LoRA adapter (`lora_rank = 16`,
+`lora_alpha = 32`, `lr = 1e-5`) to Stage-1 `merged-bf16` and computes
+$\log \pi_{\text{ref}}$ in place via `model.disable_adapter()` under
+`torch.no_grad()`, using zero duplicate base weights.
 
-### 5.3 Disjoint Train/Test Evaluation
+The 24 verifiable tasks are split into 18 training tasks
+(`tigress-v3-grpo-train.jsonl`) and 6 held-out test tasks
+(`tigress-v3-grpo-test.jsonl`). Greedy `pass@1` is measured on the 6 held-out
+tasks at epochs 0, 1, and 2, saving only the highest-scoring held-out adapter.
+With $\beta = 0.04$, measured KL remains in `0.001` to `0.002` nats so the
+policy stays anchored to the Stage-1 chat and humor distribution.
 
-You split the 24 execution-verified tasks into 18 training tasks (`tigress-v3-grpo-train.jsonl`) and 6 strictly held-out test tasks (`tigress-v3-grpo-test.jsonl`). The trainer evaluates greedy `pass@1` on the 6 held-out tasks at epoch 0 (baseline), epoch 1, and epoch 2, and saves only the highest-scoring held-out adapter. The KL anchor (`beta = 0.04`) keeps KL divergence tightly bounded (~`0.001–0.002` nats), preventing RL reward hacking from erasing the conversational personality learned in Stage 1.
+<figure>
+<img src="figures/reasoning-grpo-and-merge-flow.svg" alt="Left: four-step verifiable GRPO cycle with G=4 sampling, rustc and clippy verification, group-relative advantage, and clipped KL-anchored update via disable_adapter. Right: three-step release pipeline covering algebraic BF16 merge, selective NVFP4 expert quantization, and Hugging Face Hub publishing.">
+<figcaption><b>Figure 36.5</b> Stage-2 verifiable GRPO loop (left) and algebraic merge, selective NVFP4 quantization, and Hub publishing (right).</figcaption>
+</figure>
 
-![Verifiable GRPO Loop, Merge, Selective NVFP4, and HF Publishing](figures/reasoning-grpo-and-merge-flow.svg)
+## Merging adapters and selective NVFP4 quantization
 
----
+### Algebraic BF16 merge
 
-## 6. Merging Adapters and Selective NVFP4 Quantization
-
-LoRA adapters add runtime latency if left unmerged, and BF16 weights (66.3 GiB) consume too much memory for long-context concurrent serving. Before deployment, you perform an **algebraic merge** followed by **selective NVFP4 post-training quantization**.
-
-### 6.1 Algebraic Merge (`BF16`)
-
-For every LoRA-adapted projection, merging folds the adapter directly into the base weight matrix with zero mathematical approximation error:
+For every LoRA-adapted linear layer, merging computes the exact equivalent
+weight matrix:
 
 $$W_{\text{merged}} = W_0 + \frac{\alpha}{r} B A$$
 
-In `merged_model()` (`train/lora/src/thor_lora/export.py`), you execute three steps in strict order:
-
-1. Load the base BF16 model via shard streaming.
-2. Load `best-adapter/` (PEFT LoRA weights) and, if present, load `tigress_moe.pt` (expanded full-rank weights + phase-conditioned shared adapters) and fold the phase adapters (`merge_static_track()`).
-3. Call `adapter.merge_and_unload()`, save the merged BF16 safetensors shards, and verify that `processor_config.json`, `chat_template.jinja`, and `tokenizer.json` are copied alongside `config.json`.
-
-Command:
+`merged_model()` in `train/lora/src/thor_lora/export.py` streams the base BF16
+shards to `cuda:0`, loads `best-adapter/` and `tigress_moe.pt`, collapses
+phase-conditioned shared adapters via `merge_static_track()`, calls
+`adapter.merge_and_unload()`, and writes the merged BF16 safetensors shards
+alongside `config.json`, `processor_config.json`, `chat_template.jinja`, and
+`tokenizer.json`.
 
 ```bash
 python -u -m thor_lora.cli export configs/tigress-v3-33b-a5b-v4-sft-thor.toml
 ```
 
-### 6.2 Selective NVFP4 Quantization
+### Selective NVFP4 quantization
 
-**Definition 6.1 (Block-Scaled NVFP4 Quantization).** NVFP4 represents weights in 4-bit floating-point (`E2M1`: 1 sign bit, 2 exponent bits, 1 mantissa bit) paired with fine-grained FP8 (`E4M3`) per-block scale factors (16 elements per block) and a per-tensor FP32 global scale. Compared to BF16 (16 bits/weight), NVFP4 reduces weight footprint by ~3.5x while preserving dynamic range far better than uniform INT4.
+NVFP4 stores weights in 4-bit floating point (`E2M1`: 1 sign bit, 2 exponent
+bits, 1 mantissa bit) with FP8 (`E4M3`) scale factors per 16-element block and
+one FP32 per-tensor scale. `export.py` keeps precision-sensitive modules in
+BF16 and quantizes only the 128 routed experts:
 
-Not all layers tolerate 4-bit quantization equally. Following the selective policy in `train/lora/src/thor_lora/export.py`, you **exclude** sensitive components and quantize only the 128 routed MoE expert matrices:
+| Module pattern | Precision | Reason |
+|---|---|---|
+| `*vision_tower*`, `*embed_vision*` | BF16 | Preserves image feature and OCR alignment |
+| `*.self_attn*` | BF16 | Preserves attention scores across 262k context |
+| `*.mlp*` (shared dense MLP) | BF16 | Active on every token; small memory share |
+| `*.router*` | BF16 | Small matrix; quantization noise flips expert routing |
+| `*lm_head*` | BF16 | Output logits are sensitive to 4-bit rounding |
+| `*.experts.*` (128 routed experts) | NVFP4 | >85% of total parameters; compresses ~66 GiB to ~22 GiB |
 
-| Module Pattern | Export Precision | Reason |
-| :--- | :--- | :--- |
-| `*vision_tower*`, `*embed_vision*` | **BF16** | Preserves fine-grained OCR and image feature alignment |
-| `*.self_attn*` | **BF16** | Protects long-context attention scores (up to 262k tokens) |
-| `*.mlp*` (shared dense MLP) | **BF16** | Runs on every token; small footprint, high accuracy leverage |
-| `*.router*` | **BF16** | Small matrix; quantization noise flips top-$k$ expert selection |
-| `*lm_head*` | **BF16** | Output vocabulary projection is sensitive to logit distortion |
-| `*.experts.*` (128 routed experts) | **NVFP4** | Holds >85% of total parameters; compresses ~66 GiB → ~22 GiB |
+Calibration runs 128 forward passes over `train_balanced_v4.jsonl` so the NVFP4
+scales cover both `<calls>` trajectories and general chat prose.
 
-**Calibration rule**: In `calibration_batches()`, you run 128 forward passes through `train_balanced_v4.jsonl` (not a code-only dataset) so that NVFP4 activation and weight scales cover both structured `<calls>` trajectories and natural chat/humor prose.
+## Verification and Hugging Face Hub publishing
 
----
+### Pre-publish file checklist
 
-## 7. Verification and Publishing to Hugging Face Hub
+Confirm that `runs/tigress-v3-33b-a5b-v4-grpo/merged-nvfp4/` contains every
+required file before uploading:
 
-Never push an unverified checkpoint. Before uploading, you verify file completeness, load the quantized artifact in `vllm serve`, and test both agentic `<calls>` tasks and casual chat/humor prompts.
+| File | Role | Failure if omitted |
+|---|---|---|
+| `config.json` | 39-layer dimensions, `layer_types`, `quantization_config` | vLLM fails to detect NVFP4 or layer count |
+| `model-*.safetensors` + `model.safetensors.index.json` | Quantized weights and shard index | Incomplete load |
+| `tokenizer.json`, `tokenizer_config.json`, `chat_template.jinja` | Gemma 4 `<|turn>` and `<|channel>thought` tokens | Broken chat formatting |
+| `processor_config.json` | Vision processor metadata | vLLM multimodal warmup failure on images |
+| `README.md` | Model Card with YAML metadata, recipe, and license | Missing Hub indexing and pipeline tag |
 
-### 7.1 Pre-Publish Artifact Checklist
-
-Verify that the exported directory (`runs/tigress-v3-33b-a5b-v4-grpo/merged-nvfp4/`) contains every required file:
-
-| File | Purpose | Common Failure if Missing |
-| :--- | :--- | :--- |
-| `config.json` | 39-layer architecture, `layer_types`, `quantization_config` | vLLM fails to detect NVFP4 or layer count |
-| `model-*.safetensors` + `model.safetensors.index.json` | Quantized weights and shard map | Incomplete weight load |
-| `tokenizer.json`, `tokenizer_config.json`, `chat_template.jinja` | Exact Gemma 4 `<|turn>` and `<|channel>thought` wire tokens | Broken chat formatting or missing thinking panel |
-| `processor_config.json` | Multimodal vision processor metadata | vLLM multimodal warmup crash on image upload |
-| `README.md` | Model Card (YAML frontmatter + recipe + eval metrics + license) | Missing Hub metadata and pipeline tag |
-
-### 7.2 Local vLLM Smoke Test
-
-Start the exported NVFP4 checkpoint locally on Thor and verify both `/v1/chat/completions` (casual humor + image input) and coding tool calls:
+### Local vLLM smoke test
 
 ```bash
 vllm serve ~/Projects/thor-thunder-tigress-platform/runs/tigress-v3-33b-a5b-v4-grpo/merged-nvfp4 \
@@ -288,15 +378,15 @@ vllm serve ~/Projects/thor-thunder-tigress-platform/runs/tigress-v3-33b-a5b-v4-g
   --tool-call-parser gemma4
 ```
 
-### 7.3 Publishing to Hugging Face Hub
+### Publishing to Hugging Face Hub
 
-1. **Authenticate** once using a write-scoped Hugging Face token (never commit tokens to git):
+Authenticate with a write-scoped token (never committed to git):
 
 ```bash
 hf auth login
 ```
 
-2. **Write a minimal, reproducible Model Card** (`merged-nvfp4/README.md`) with YAML frontmatter so Hugging Face indexes the model under `image-text-to-text` and links the base model and dataset:
+Add `merged-nvfp4/README.md` with YAML frontmatter:
 
 ```markdown
 ---
@@ -315,12 +405,14 @@ tags:
 
 # Tigress-33B-A5B-MoE v4 (NVFP4)
 
-39-layer depth-upscaled Gemma 4 MoE (33.2B total, 5.0B peak active), trained with
-assistant-masked Stage-1 SFT (81% systems/agentic + 19% general chat & tech humor replay),
-Stage-2 execution-verified GRPO (KL beta=0.04), and selective NVFP4 export.
+39-layer depth-upscaled Gemma 4 MoE (33.2B total, 5.0B peak active), trained
+with assistant-masked Stage-1 SFT (81% systems/agentic + 19% chat and tech
+humor replay), Stage-2 execution-verified GRPO (KL beta=0.04), and selective
+NVFP4 export.
 ```
 
-3. **Create the repository and upload** with resumable Xet/LFS chunking:
+Create the repository, upload the verified directory, and tag an immutable
+release revision:
 
 ```bash
 hf repo create arpanpathak/tigress-33b-a5b-v4-nvfp4 --repo-type model --exist-ok
@@ -328,24 +420,18 @@ hf repo create arpanpathak/tigress-33b-a5b-v4-nvfp4 --repo-type model --exist-ok
 hf upload arpanpathak/tigress-33b-a5b-v4-nvfp4 \
   ~/Projects/thor-thunder-tigress-platform/runs/tigress-v3-33b-a5b-v4-grpo/merged-nvfp4 \
   . \
-  --commit-message "Release Tigress-33B-A5B-MoE v4 (SFT step-175 best-val + Stage-2 GRPO + selective NVFP4)"
-```
+  --commit-message "Release Tigress-33B-A5B-MoE v4 (SFT step-175 best-val + GRPO + selective NVFP4)"
 
-4. **Tag the release** so downstream serving scripts can pin an immutable revision hash rather than tracking a moving `main` branch:
-
-```bash
 hf repo tag create arpanpathak/tigress-33b-a5b-v4-nvfp4 v4.0-nvfp4 --repo-type model
 ```
 
----
+## Command reference
 
-## 8. Quick Reference: End-to-End Commands
-
-| Stage | Command | Output Directory |
-| :--- | :--- | :--- |
+| Stage | Command | Output |
+|---|---|---|
 | Build v4 mixed corpus | `python3 train/agentic/build_chat_humor_replay.py` | `train/agentic/dist/train_balanced_v4.jsonl` |
-| Depth up-scale 30L → 39L | `python -m thor_lora.upscale --src ... --dst ~/models/hf/tigress-v3-33b-a5b-init-bf16` | `~/models/hf/tigress-v3-33b-a5b-init-bf16` |
-| Stage-1 SFT + BF16 merge | `bash train/lora/scripts/launch_33b_v4_sft_thor.sh` | `runs/tigress-v3-33b-a5b-v4-sft/merged-bf16` |
+| Depth up-scale 30L to 39L | `python -m thor_lora.upscale --src ... --dst ~/models/hf/tigress-v3-33b-a5b-init-bf16` | `~/models/hf/tigress-v3-33b-a5b-init-bf16` |
+| Stage-1 SFT and BF16 merge | `bash train/lora/scripts/launch_33b_v4_sft_thor.sh` | `runs/tigress-v3-33b-a5b-v4-sft/merged-bf16` |
 | Live telemetry dashboard | `python3 train/agentic/train_dashboard.py 8789` | `http://127.0.0.1:8789` |
-| Stage-2 GRPO + NVFP4 export | `bash train/lora/scripts/launch_33b_v4_grpo_thor.sh` | `runs/tigress-v3-33b-a5b-v4-grpo/merged-nvfp4` |
+| Stage-2 GRPO and NVFP4 export | `bash train/lora/scripts/launch_33b_v4_grpo_thor.sh` | `runs/tigress-v3-33b-a5b-v4-grpo/merged-nvfp4` |
 | Publish to Hugging Face | `hf upload arpanpathak/tigress-33b-a5b-v4-nvfp4 <dir> .` | `huggingface.co/arpanpathak/tigress-33b-a5b-v4-nvfp4` |
