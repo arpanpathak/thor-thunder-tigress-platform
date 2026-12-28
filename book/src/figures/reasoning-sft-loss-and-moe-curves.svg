@@ -1,124 +1,135 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 384" width="960" height="384" role="img" aria-label="Measured Stage-1 SFT training loss, held-out validation loss, and adaptive-k curves">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 478" width="1000" height="478" role="img" aria-label="Measured Stage-1 SFT learning curves and telemetry">
   <style>
-    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "DejaVu Sans", Arial, sans-serif; fill: #1B1F27; }
-    .frame { fill: #FFFFFF; stroke: #DCE0E7; stroke-width: 1.2; }
-    .panel { fill: #F8FAFC; stroke: #DCE0E7; stroke-width: 1.1; }
-    .card { fill: #FFFFFF; stroke: #DCE0E7; stroke-width: 1.0; }
-    .title { font-size: 14px; font-weight: 700; }
-    .sec { font-size: 10.6px; font-weight: 700; letter-spacing: 0.4px; fill: #475569; }
-    .head { font-size: 12px; font-weight: 700; }
-    .body { font-size: 10.8px; fill: #334155; }
-    .sub { font-size: 10px; fill: #566070; }
-    .mono { font-size: 9.8px; font-family: "SF Mono", "DejaVu Sans Mono", ui-monospace, Menlo, monospace; fill: #1E293B; }
-    .monob { font-size: 9.8px; font-weight: 700; font-family: "SF Mono", "DejaVu Sans Mono", ui-monospace, Menlo, monospace; }
-    .c-blue { fill: #E6EFFD; }
-    .m-blue { fill: #C7DBFA; }
-    .t-blue { fill: #1A5FC4; }
-    .c-purple { fill: #EFE8FD; }
-    .m-purple { fill: #DAC9FA; }
-    .t-purple { fill: #6B35C9; }
-    .c-green { fill: #E2F4E7; }
-    .m-green { fill: #BEE5C9; }
-    .t-green { fill: #1B7A3A; }
-    .c-amber { fill: #FFF1D9; }
-    .m-amber { fill: #FCE0AD; }
-    .t-amber { fill: #A65E00; }
-    .c-red { fill: #FDE8E8; }
-    .m-red { fill: #F8C9C9; }
-    .t-red { fill: #B91C1C; }
-    .c-slate { fill: #F1F5F9; }
-    .m-slate { fill: #DCE3EC; }
-    .wire { stroke: #475569; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-    .wire-blue { stroke: #1A5FC4; stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-    .wire-purple { stroke: #6B35C9; stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-    .wire-green { stroke: #1B7A3A; stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-    .wire-amber { stroke: #A65E00; stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-    .axis { stroke: #94A3B8; stroke-width: 1.2; fill: none; }
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "DejaVu Sans", Arial, sans-serif; fill: #0F172A; }
+    .kicker { font-size: 10.5px; font-weight: 700; letter-spacing: 0.9px; fill: #1A73E8; }
+    .h1 { font-size: 18px; font-weight: 800; fill: #0F172A; }
+    .lede { font-size: 11.5px; fill: #475569; }
+    .sec { font-size: 10.5px; font-weight: 700; letter-spacing: 0.6px; fill: #475569; }
+    .pill-title { font-size: 12px; font-weight: 700; }
+    .head { font-size: 12px; font-weight: 700; fill: #0F172A; }
+    .body { font-size: 10.6px; fill: #334155; }
+    .sub { font-size: 9.8px; fill: #64748B; }
+    .mono { font-size: 10px; font-family: "JetBrains Mono", "SF Mono", "DejaVu Sans Mono", ui-monospace, Menlo, monospace; fill: #1E293B; }
+    .monob { font-size: 10px; font-weight: 700; font-family: "JetBrains Mono", "SF Mono", "DejaVu Sans Mono", ui-monospace, Menlo, monospace; }
+    .wire { fill: none; stroke-width: 2.0; stroke-linecap: round; stroke-linejoin: round; }
+    .axis { stroke: #94A3B8; stroke-width: 1.1; fill: none; }
     .grid { stroke: #E2E8F0; stroke-width: 0.9; stroke-dasharray: 3,3; fill: none; }
   </style>
   <defs>
-    <filter id="lift" x="-8%" y="-12%" width="116%" height="130%">
-      <feDropShadow dx="0" dy="1" stdDeviation="1.1" flood-color="#1B2430" flood-opacity="0.13"/>
-      <feDropShadow dx="0" dy="2.5" stdDeviation="3.2" flood-color="#1B2430" flood-opacity="0.08"/>
+    <pattern id="dot-grid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.0" fill="#CBD5E1" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="m3-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFF"/>
+      <stop offset="60%" stop-color="#F3F7FD"/>
+      <stop offset="100%" stop-color="#EEF3FA"/>
+    </linearGradient>
+    <filter id="m3-elev" x="-8%" y="-10%" width="116%" height="126%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#0F172A" flood-opacity="0.07"/>
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.05"/>
     </filter>
-    <marker id="arr-dark" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#1A73E8"/>
     </marker>
-    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A5FC4"/>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#7C3AED"/>
     </marker>
-    <marker id="arr-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6B35C9"/>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#15803D"/>
     </marker>
-    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1B7A3A"/>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#D97706"/>
     </marker>
-    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#A65E00"/>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#0F766E"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#475569"/>
     </marker>
   </defs>
-  <rect x="0.5" y="0.5" width="959" height="383" rx="14" class="frame"/>
+  <rect x="0.5" y="0.5" width="999" height="477" rx="16" fill="url(#m3-bg)" stroke="#DCE4F0" stroke-width="1.2"/>
+  <rect x="1" y="1" width="998" height="476" rx="16" fill="url(#dot-grid)"/>
 
-  <text x="20" y="30" class="title"><tspan class="t-blue">Fig. 4.</tspan> Measured Stage-1 SFT Learning Curves on Tigress-33B-A5B v4 (398 Steps, 2.0 Epochs)</text>
-  <text x="20" y="48" class="sub">Plotted directly from Thor logs (3,181 train rows, 74 unique held-out validation rows, differential LR 3e-5 / 5e-6)</text>
+  <text x="26" y="30" class="kicker">04 · MEASURED STAGE-1 SFT TELEMETRY (398 STEPS, 2.0 EPOCHS)</text>
+  <text x="26" y="54" class="h1">Loss Convergence, Early-Best Selection, Adaptive-k, and LR Schedule</text>
+  <text x="26" y="72" class="lede">Recorded on Jetson AGX Thor (train_balanced_v4.jsonl: 3,181 train rows, 74 unique val rows, diff LR 3e-5 / 5e-6).</text>
 
-  <!-- Left panel -->
-  <rect x="20" y="64" width="454" height="304" rx="12" class="panel"/>
-  <text x="34" y="84" class="sec">A. TRAIN LOSS vs HELD-OUT VALIDATION LOSS</text>
-  <rect x="32" y="92" width="432" height="244" rx="10" class="card" filter="url(#lift)"/>
-    <line x1="68.0" y1="287.2" x2="456.0" y2="287.2" class="grid"/>  <text x="62.0" y="290.7" text-anchor="end" class="sub">0.6</text>  <line x1="68.0" y1="253.5" x2="456.0" y2="253.5" class="grid"/>  <text x="62.0" y="257.0" text-anchor="end" class="sub">0.8</text>  <line x1="68.0" y1="219.8" x2="456.0" y2="219.8" class="grid"/>  <text x="62.0" y="223.3" text-anchor="end" class="sub">1.0</text>  <line x1="68.0" y1="186.2" x2="456.0" y2="186.2" class="grid"/>  <text x="62.0" y="189.7" text-anchor="end" class="sub">1.2</text>  <line x1="68.0" y1="152.5" x2="456.0" y2="152.5" class="grid"/>  <text x="62.0" y="156.0" text-anchor="end" class="sub">1.4</text>  <line x1="68.0" y1="118.8" x2="456.0" y2="118.8" class="grid"/>  <text x="62.0" y="122.3" text-anchor="end" class="sub">1.6</text>  <text x="68.0" y="320.0" text-anchor="middle" class="sub">0.0</text>  <text x="165.0" y="320.0" text-anchor="middle" class="sub">0.5</text>  <text x="262.0" y="320.0" text-anchor="middle" class="sub">1.0</text>  <text x="359.0" y="320.0" text-anchor="middle" class="sub">1.5</text>  <text x="456.0" y="320.0" text-anchor="middle" class="sub">2.0</text>
-  <line x1="68.0" y1="102.0" x2="68.0" y2="304.0" class="axis"/>
-  <line x1="68.0" y1="304.0" x2="456.0" y2="304.0" class="axis"/>
-  <text x="262.0" y="333.0" text-anchor="middle" class="sub">Epoch</text>
+  <!-- Left white Material 3 card -->
+  <rect x="26" y="90" width="464" height="368" rx="16" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.3" filter="url(#m3-elev)"/>
+  <rect x="44" y="90" width="428" height="4.5" rx="2.2" fill="#1A73E8"/>
+  <text x="44" y="114" class="sec">A. TRAIN LOSS vs HELD-OUT VALIDATION LOSS</text>
 
-  <polyline fill="none" stroke="#93B8F4" stroke-width="1.2" opacity="0.65" points="70.0,184.7 79.7,177.9 89.5,209.7 99.2,119.5 109.0,206.2 118.8,263.5 128.5,207.9 138.3,251.3 148.0,214.1 157.8,248.8 167.5,263.7 177.3,213.1 187.0,227.3 196.8,259.0 206.6,234.0 216.3,248.7 226.1,206.9 235.8,222.4 245.6,262.2 255.3,201.5 264.9,247.4 274.6,259.0 284.5,248.8 294.2,207.5 303.9,231.3 313.8,277.1 323.5,229.9 333.2,248.4 342.9,256.9 352.8,243.1 362.5,271.6 372.2,252.6 382.1,273.5 391.8,238.1 401.5,247.0 411.4,277.6 421.1,259.2 430.8,260.0 440.5,261.0 450.4,287.4"/>
-  <polyline fill="none" stroke="#1A5FC4" stroke-width="2.4" points="70.0,184.7 79.7,181.3 89.5,190.8 99.2,173.0 109.0,179.6 118.8,195.4 128.5,201.4 138.3,209.7 148.0,228.6 157.8,237.1 167.5,237.2 177.3,238.2 187.0,233.4 196.8,242.4 206.6,239.4 216.3,236.4 226.1,235.2 235.8,234.2 245.6,234.8 255.3,228.3 264.9,228.1 274.6,238.5 284.5,243.8 294.2,232.8 303.9,238.8 313.8,244.8 323.5,238.9 333.2,238.9 342.9,248.7 352.8,251.1 362.5,250.0 372.2,254.5 382.1,259.5 391.8,255.8 401.5,256.5 411.4,257.7 421.1,259.0 430.8,256.3 440.5,260.9 450.4,269.0"/>
-  <polyline fill="none" stroke="#1B7A3A" stroke-width="2.4" points="92.4,140.9 116.8,152.5 141.2,158.1 165.6,160.9 190.0,162.8 214.4,163.9 238.8,165.0 263.0,164.6 287.4,163.8 311.9,163.3 336.1,162.9 360.6,162.4 385.0,162.4 409.4,162.6 433.7,161.9 456.0,162.1"/>
-    <circle cx="92.4" cy="140.9" r="3.2" fill="#1B7A3A"/>
-  <circle cx="116.8" cy="152.5" r="3.2" fill="#1B7A3A"/>
-  <circle cx="141.2" cy="158.1" r="3.2" fill="#1B7A3A"/>
-  <circle cx="165.6" cy="160.9" r="3.2" fill="#1B7A3A"/>
-  <circle cx="190.0" cy="162.8" r="3.2" fill="#1B7A3A"/>
-  <circle cx="214.4" cy="163.9" r="3.2" fill="#1B7A3A"/>
-  <circle cx="238.8" cy="165.0" r="3.2" fill="#1B7A3A"/>
-  <circle cx="263.0" cy="164.6" r="3.2" fill="#1B7A3A"/>
-  <circle cx="287.4" cy="163.8" r="3.2" fill="#1B7A3A"/>
-  <circle cx="311.9" cy="163.3" r="3.2" fill="#1B7A3A"/>
-  <circle cx="336.1" cy="162.9" r="3.2" fill="#1B7A3A"/>
-  <circle cx="360.6" cy="162.4" r="3.2" fill="#1B7A3A"/>
-  <circle cx="385.0" cy="162.4" r="3.2" fill="#1B7A3A"/>
-  <circle cx="409.4" cy="162.6" r="3.2" fill="#1B7A3A"/>
-  <circle cx="433.7" cy="161.9" r="3.2" fill="#1B7A3A"/>
-  <circle cx="456.0" cy="162.1" r="3.2" fill="#1B7A3A"/>
+  <!-- Shaded E1 / E2 backgrounds -->
+  <rect x="76.0" y="128.0" width="198.0" height="182.0" fill="#F5F8FF"/>
+  <rect x="274.0" y="128.0" width="198.0" height="182.0" fill="#F2FBF5"/>
+  <line x1="274.0" y1="128.0" x2="274.0" y2="310.0" stroke="#64748B" stroke-width="1.1" stroke-dasharray="4,3"/>
+    <line x1="76.0" y1="294.8" x2="472.0" y2="294.8" class="grid"/>  <text x="69.0" y="298.3" text-anchor="end" class="sub">0.6</text>  <line x1="76.0" y1="264.5" x2="472.0" y2="264.5" class="grid"/>  <text x="69.0" y="268.0" text-anchor="end" class="sub">0.8</text>  <line x1="76.0" y1="234.2" x2="472.0" y2="234.2" class="grid"/>  <text x="69.0" y="237.7" text-anchor="end" class="sub">1.0</text>  <line x1="76.0" y1="203.8" x2="472.0" y2="203.8" class="grid"/>  <text x="69.0" y="207.3" text-anchor="end" class="sub">1.2</text>  <line x1="76.0" y1="173.5" x2="472.0" y2="173.5" class="grid"/>  <text x="69.0" y="177.0" text-anchor="end" class="sub">1.4</text>  <line x1="76.0" y1="143.2" x2="472.0" y2="143.2" class="grid"/>  <text x="69.0" y="146.7" text-anchor="end" class="sub">1.6</text>  <text x="76.0" y="325.0" text-anchor="middle" class="sub">0</text>  <text x="175.0" y="325.0" text-anchor="middle" class="sub">0.5</text>  <text x="274.0" y="325.0" text-anchor="middle" class="sub">1.0 (E1)</text>  <text x="373.0" y="325.0" text-anchor="middle" class="sub">1.5</text>  <text x="472.0" y="325.0" text-anchor="middle" class="sub">2.0</text>
+  <line x1="76.0" y1="128.0" x2="76.0" y2="310.0" class="axis"/>
+  <line x1="76.0" y1="310.0" x2="472.0" y2="310.0" class="axis"/>
 
-  <circle cx="238.8" cy="165.0" r="5.5" fill="none" stroke="#B91C1C" stroke-width="2.0"/>
-  <line x1="238.8" y1="159.0" x2="238.8" y2="120.0" stroke="#B91C1C" stroke-width="1.2" stroke-dasharray="3,2"/>
-  <rect x="246.8" y="106.0" width="184" height="26" rx="6" class="c-red"/>
-  <text x="254.8" y="123.0" class="monob t-red">Best val 1.3264 (step 175)</text>
+  <polyline fill="none" stroke="#93C5FD" stroke-width="1.2" opacity="0.7" points="78.0,202.5 88.0,196.4 97.9,225.1 107.9,143.8 117.8,221.9 127.8,273.6 137.8,223.4 147.7,262.5 157.7,229.0 167.6,260.3 177.6,273.7 187.5,228.1 197.5,240.9 207.5,269.5 217.4,247.0 227.4,260.2 237.3,222.5 247.3,236.5 257.2,272.3 267.2,217.6 277.0,259.0 286.9,269.4 297.0,260.2 306.9,223.1 316.8,244.5 326.9,285.8 336.8,243.2 346.7,259.9 356.6,267.6 366.7,255.1 376.6,280.8 386.5,263.7 396.6,282.5 406.5,250.6 416.4,258.6 426.5,286.2 436.4,269.6 446.3,270.3 456.2,271.2 466.3,295.1"/>
+  <polyline fill="none" stroke="#1A73E8" stroke-width="2.4" points="78.0,202.5 88.0,199.4 97.9,208.0 107.9,191.9 117.8,197.9 127.8,212.1 137.8,217.5 147.7,225.0 157.7,242.1 167.6,249.8 177.6,249.8 187.5,250.7 197.5,246.4 207.5,254.5 217.4,251.8 227.4,249.1 237.3,248.0 247.3,247.1 257.2,247.7 267.2,241.8 277.0,241.6 286.9,251.0 297.0,255.7 306.9,245.9 316.8,251.3 326.9,256.6 336.8,251.4 346.7,251.3 356.6,260.2 366.7,262.3 376.6,261.3 386.5,265.4 396.6,269.9 406.5,266.5 416.4,267.2 426.5,268.3 436.4,269.5 446.3,267.1 456.2,271.2 466.3,278.5"/>
+  <polyline fill="none" stroke="#15803D" stroke-width="2.4" points="100.9,163.0 125.8,173.5 150.7,178.5 175.6,181.1 200.5,182.8 225.4,183.8 250.3,184.7 275.0,184.4 299.9,183.7 324.9,183.2 349.6,182.9 374.6,182.4 399.5,182.4 424.5,182.6 449.2,182.0 472.0,182.1"/>
+    <circle cx="100.9" cy="163.0" r="3.2" fill="#15803D"/>
+  <circle cx="125.8" cy="173.5" r="3.2" fill="#15803D"/>
+  <circle cx="150.7" cy="178.5" r="3.2" fill="#15803D"/>
+  <circle cx="175.6" cy="181.1" r="3.2" fill="#15803D"/>
+  <circle cx="200.5" cy="182.8" r="3.2" fill="#15803D"/>
+  <circle cx="225.4" cy="183.8" r="3.2" fill="#15803D"/>
+  <circle cx="250.3" cy="184.7" r="3.2" fill="#15803D"/>
+  <circle cx="275.0" cy="184.4" r="3.2" fill="#15803D"/>
+  <circle cx="299.9" cy="183.7" r="3.2" fill="#15803D"/>
+  <circle cx="324.9" cy="183.2" r="3.2" fill="#15803D"/>
+  <circle cx="349.6" cy="182.9" r="3.2" fill="#15803D"/>
+  <circle cx="374.6" cy="182.4" r="3.2" fill="#15803D"/>
+  <circle cx="399.5" cy="182.4" r="3.2" fill="#15803D"/>
+  <circle cx="424.5" cy="182.6" r="3.2" fill="#15803D"/>
+  <circle cx="449.2" cy="182.0" r="3.2" fill="#15803D"/>
+  <circle cx="472.0" cy="182.1" r="3.2" fill="#15803D"/>
 
-  <line x1="36" y1="353" x2="56" y2="353" stroke="#1A5FC4" stroke-width="2.4"/>
-  <text x="62" y="356" class="sub">Train MA</text>
-  <line x1="126" y1="353" x2="146" y2="353" stroke="#93B8F4" stroke-width="1.5"/>
-  <text x="152" y="356" class="sub">Train raw</text>
-  <line x1="218" y1="353" x2="238" y2="353" stroke="#1B7A3A" stroke-width="2.4"/>
-  <text x="244" y="356" class="sub">Held-out val (74 unique rows)</text>
+  <circle cx="250.3" cy="184.7" r="5.5" fill="none" stroke="#DC2626" stroke-width="2.1"/>
+  <line x1="250.3" y1="178.7" x2="250.3" y2="150.0" stroke="#DC2626" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <rect x="258.3" y="134.0" width="186" height="24" rx="7" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.0"/>
+  <text x="266.3" y="149.5" class="monob" fill="#B91C1C">Best val 1.3264 (step 175)</text>
 
-  <!-- Right panel -->
-  <rect x="488" y="64" width="452" height="304" rx="12" class="panel"/>
-  <text x="502" y="84" class="sec">B. ADAPTIVE-k ACTIVE EXPERTS PER TOKEN (k in [4, 10])</text>
-  <rect x="500" y="92" width="430" height="244" rx="10" class="card" filter="url(#lift)"/>
-    <line x1="538.0" y1="275.1" x2="922.0" y2="275.1" class="grid"/>  <text x="532.0" y="278.6" text-anchor="end" class="sub">7.0</text>  <line x1="538.0" y1="246.3" x2="922.0" y2="246.3" class="grid"/>  <text x="532.0" y="249.8" text-anchor="end" class="sub">7.2</text>  <line x1="538.0" y1="217.4" x2="922.0" y2="217.4" class="grid"/>  <text x="532.0" y="220.9" text-anchor="end" class="sub">7.4</text>  <line x1="538.0" y1="188.6" x2="922.0" y2="188.6" class="grid"/>  <text x="532.0" y="192.1" text-anchor="end" class="sub">7.6</text>  <line x1="538.0" y1="159.7" x2="922.0" y2="159.7" class="grid"/>  <text x="532.0" y="163.2" text-anchor="end" class="sub">7.8</text>  <line x1="538.0" y1="130.9" x2="922.0" y2="130.9" class="grid"/>  <text x="532.0" y="134.4" text-anchor="end" class="sub">8.0</text>  <text x="538.0" y="320.0" text-anchor="middle" class="sub">0</text>  <text x="634.5" y="320.0" text-anchor="middle" class="sub">100</text>  <text x="731.0" y="320.0" text-anchor="middle" class="sub">200</text>  <text x="827.4" y="320.0" text-anchor="middle" class="sub">300</text>  <text x="922.0" y="320.0" text-anchor="middle" class="sub">398</text>
-  <line x1="538.0" y1="102.0" x2="538.0" y2="304.0" class="axis"/>
-  <line x1="538.0" y1="304.0" x2="922.0" y2="304.0" class="axis"/>
-  <text x="730.0" y="333.0" text-anchor="middle" class="sub">Optimizer step</text>
+  <!-- Compact floating legend inside Panel A -->
+  <rect x="86" y="256" width="128" height="48" rx="8" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.9"/>
+  <line x1="94" y1="268" x2="112" y2="268" stroke="#15803D" stroke-width="2.3"/>
+  <text x="118" y="271.5" class="sub">Held-out val (74)</text>
+  <line x1="94" y1="281" x2="112" y2="281" stroke="#1A73E8" stroke-width="2.3"/>
+  <text x="118" y="284.5" class="sub">Train 5-pt MA</text>
+  <line x1="94" y1="294" x2="112" y2="294" stroke="#93C5FD" stroke-width="1.4"/>
+  <text x="118" y="297.5" class="sub">Train raw loss</text>
 
-  <polyline fill="none" stroke="#6B35C9" stroke-width="2.5" points="539.9,130.9 559.2,134.0 578.5,139.4 597.8,142.1 617.1,153.7 636.4,161.7 655.7,169.8 675.0,169.1 694.3,166.1 713.6,180.3 732.9,191.3 752.2,195.5 771.5,190.9 790.8,182.2 810.1,187.4 829.4,187.3 848.7,187.1 868.0,189.9 887.3,184.5 906.6,189.4"/>
+  <!-- Sub-panel: Grad norm -->
+  <text x="44" y="356" class="sec">GRADIENT L2 NORM (CLIPPED AT 1.0; SHOWN CAPPED AT 12)</text>
+  <rect x="76.0" y="368.0" width="396.0" height="66.0" rx="8" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.0"/>
+  <text x="69.0" y="376.0" text-anchor="end" class="sub">12</text>
+  <text x="69.0" y="434.0" text-anchor="end" class="sub">0</text>
+  <polyline fill="none" stroke="#B45309" stroke-width="1.8" points="78.0,390.3 88.0,369.2 97.9,398.6 107.9,368.0 117.8,401.9 127.8,410.3 137.8,410.2 147.7,406.1 157.7,413.0 167.6,423.1 177.6,407.2 187.5,408.5 197.5,414.2 207.5,404.7 217.4,422.9 227.4,415.2 237.3,411.6 247.3,412.2 257.2,419.2 267.2,411.2 277.0,410.2 286.9,412.0 297.0,407.9 306.9,412.9 316.8,421.9 326.9,422.4 336.8,416.7 346.7,423.7 356.6,411.2 366.7,400.5 376.6,426.7 386.5,410.6 396.6,410.2 406.5,410.7 416.4,424.6 426.5,411.4 436.4,415.0 446.3,415.8 456.2,413.6 466.3,408.0"/>
 
-  <rect x="686" y="106" width="232" height="40" rx="8" class="c-purple"/>
-  <text x="698" y="123" class="monob t-purple">mean_k: 8.00 -&gt; 7.59</text>
-  <text x="698" y="138" class="sub">final router entropy: 4.51 nats</text>
+  <!-- Right white Material 3 card -->
+  <rect x="510" y="90" width="464" height="368" rx="16" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.3" filter="url(#m3-elev)"/>
+  <rect x="528" y="90" width="428" height="4.5" rx="2.2" fill="#7C3AED"/>
+  <text x="528" y="114" class="sec">B. ADAPTIVE-k ACTIVE EXPERTS (k IN [4, 10])</text>
 
-  <line x1="504" y1="353" x2="524" y2="353" stroke="#6B35C9" stroke-width="2.5"/>
-  <text x="530" y="356" class="sub">Mean active experts across 39 MoE layers (no router collapse)</text>
+  <rect x="556.0" y="128.0" width="196.0" height="182.0" fill="#F8F5FF"/>
+  <rect x="752.0" y="128.0" width="196.0" height="182.0" fill="#F3FAF6"/>
+  <line x1="752.0" y1="128.0" x2="752.0" y2="310.0" stroke="#64748B" stroke-width="1.1" stroke-dasharray="4,3"/>
+    <line x1="556.0" y1="310.0" x2="948.0" y2="310.0" class="grid"/>  <text x="549.0" y="313.5" text-anchor="end" class="sub">7.0</text>  <line x1="556.0" y1="279.7" x2="948.0" y2="279.7" class="grid"/>  <text x="549.0" y="283.2" text-anchor="end" class="sub">7.2</text>  <line x1="556.0" y1="249.3" x2="948.0" y2="249.3" class="grid"/>  <text x="549.0" y="252.8" text-anchor="end" class="sub">7.4</text>  <line x1="556.0" y1="219.0" x2="948.0" y2="219.0" class="grid"/>  <text x="549.0" y="222.5" text-anchor="end" class="sub">7.6</text>  <line x1="556.0" y1="188.7" x2="948.0" y2="188.7" class="grid"/>  <text x="549.0" y="192.2" text-anchor="end" class="sub">7.8</text>  <line x1="556.0" y1="158.3" x2="948.0" y2="158.3" class="grid"/>  <text x="549.0" y="161.8" text-anchor="end" class="sub">8.0</text>  <text x="556.0" y="325.0" text-anchor="middle" class="sub">0</text>  <text x="654.5" y="325.0" text-anchor="middle" class="sub">100</text>  <text x="752.0" y="325.0" text-anchor="middle" class="sub">199 (E1)</text>  <text x="851.5" y="325.0" text-anchor="middle" class="sub">300</text>  <text x="948.0" y="325.0" text-anchor="middle" class="sub">398</text>
+  <line x1="556.0" y1="128.0" x2="556.0" y2="310.0" class="axis"/>
+  <line x1="556.0" y1="310.0" x2="948.0" y2="310.0" class="axis"/>
+
+  <polyline fill="none" stroke="#7C3AED" stroke-width="2.5" points="558.0,158.3 577.7,161.7 597.4,167.3 617.1,170.2 636.8,182.3 656.5,190.8 676.2,199.3 695.9,198.5 715.6,195.3 735.3,210.4 755.0,221.9 774.7,226.3 794.4,221.4 814.1,212.3 833.7,217.8 853.4,217.6 873.1,217.5 892.8,220.4 912.5,214.8 932.2,219.9"/>
+  <rect x="700" y="138" width="236" height="40" rx="9" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.0"/>
+  <text x="712" y="155" class="monob" fill="#6D28D9">mean_k: 8.00 -&gt; 7.59</text>
+  <text x="712" y="170" class="sub">final router entropy: 4.51 nats</text>
+
+  <!-- Sub-panel: Cosine LR -->
+  <text x="528" y="356" class="sec">COSINE LR SCHEDULE (PEAK 3e-5 ADAPTERS / 5e-6 FULL-RANK)</text>
+  <rect x="556.0" y="368.0" width="392.0" height="66.0" rx="8" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.0"/>
+  <text x="549.0" y="376.0" text-anchor="end" class="sub">3e-5</text>
+  <text x="549.0" y="434.0" text-anchor="end" class="sub">0</text>
+  <polyline fill="none" stroke="#7C3AED" stroke-width="2.0" points="558.0,430.7 567.8,397.7 577.7,368.0 587.6,368.1 597.4,368.5 607.3,369.1 617.1,369.9 627.0,370.9 636.8,372.2 646.7,373.6 656.5,375.2 666.4,377.0 676.3,379.0 686.1,381.1 696.0,383.3 705.8,385.7 715.7,388.2 725.6,390.7 735.4,393.4 745.3,396.1 754.9,398.8 764.7,401.6 774.7,404.3 784.5,407.0 794.3,409.7 804.3,412.3 814.1,414.8 823.9,417.3 833.7,419.6 843.7,421.8 853.5,423.8 863.3,425.7 873.3,427.5 883.1,429.0 892.9,430.4 902.9,431.5 912.7,432.5 922.5,433.2 932.3,433.7 942.3,433.9"/>
 
 </svg>
