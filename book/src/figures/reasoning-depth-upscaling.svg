@@ -1,110 +1,128 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 490" width="1000" height="490" role="img" aria-label="Depth up-scaling from 30 to 39 layers using zero-initialized Gemma 4 post-sublayer RMSNorm weights.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 392" width="960" height="392" role="img" aria-label="Function-preserving depth up-scaling from 30 to 39 layers via Gemma 4 RMSNorm gates">
   <style>
-    text { font-family: Inter, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; fill: #1B2430; }
-    .title { font-size: 18px; font-weight: 650; }
-    .lede { font-size: 12.5px; fill: #5D6B7A; }
-    .name { font-size: 14px; font-weight: 650; }
-    .sub { font-size: 12px; fill: #5D6B7A; }
-    .note { font-size: 12px; fill: #5D6B7A; }
-    .tab { font-size: 11.5px; font-weight: 650; letter-spacing: 0.04em; fill: #5D6B7A; }
-    .mono { font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace; font-size: 12px; }
-    .dim { fill: #8794A3; }
-    .strong { font-weight: 700; }
-    .trap { fill: #CF4526; font-weight: 700; }
-    .pill { font-size: 11px; font-weight: 600; }
-    .wire { fill: none; stroke: #3F5873; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .wire.danger { stroke: #CF4526; stroke-dasharray: 6 5; }
-    .wire.idle { stroke: #7F8EA0; stroke-dasharray: 2 5; }
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "DejaVu Sans", Arial, sans-serif; fill: #1B1F27; }
+    .frame { fill: #FFFFFF; stroke: #DCE0E7; stroke-width: 1.2; }
+    .panel { fill: #F8FAFC; stroke: #DCE0E7; stroke-width: 1.1; }
+    .card { fill: #FFFFFF; stroke: #DCE0E7; stroke-width: 1.0; }
+    .title { font-size: 14px; font-weight: 700; }
+    .sec { font-size: 10.6px; font-weight: 700; letter-spacing: 0.4px; fill: #475569; }
+    .head { font-size: 12px; font-weight: 700; }
+    .body { font-size: 10.8px; fill: #334155; }
+    .sub { font-size: 10px; fill: #566070; }
+    .mono { font-size: 9.8px; font-family: "SF Mono", "DejaVu Sans Mono", ui-monospace, Menlo, monospace; fill: #1E293B; }
+    .monob { font-size: 9.8px; font-weight: 700; font-family: "SF Mono", "DejaVu Sans Mono", ui-monospace, Menlo, monospace; }
+    .c-blue { fill: #E6EFFD; }
+    .m-blue { fill: #C7DBFA; }
+    .t-blue { fill: #1A5FC4; }
+    .c-purple { fill: #EFE8FD; }
+    .m-purple { fill: #DAC9FA; }
+    .t-purple { fill: #6B35C9; }
+    .c-green { fill: #E2F4E7; }
+    .m-green { fill: #BEE5C9; }
+    .t-green { fill: #1B7A3A; }
+    .c-amber { fill: #FFF1D9; }
+    .m-amber { fill: #FCE0AD; }
+    .t-amber { fill: #A65E00; }
+    .c-red { fill: #FDE8E8; }
+    .m-red { fill: #F8C9C9; }
+    .t-red { fill: #B91C1C; }
+    .c-slate { fill: #F1F5F9; }
+    .m-slate { fill: #DCE3EC; }
+    .wire { stroke: #475569; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .wire-blue { stroke: #1A5FC4; stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .wire-purple { stroke: #6B35C9; stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .wire-green { stroke: #1B7A3A; stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .wire-amber { stroke: #A65E00; stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .axis { stroke: #94A3B8; stroke-width: 1.2; fill: none; }
+    .grid { stroke: #E2E8F0; stroke-width: 0.9; stroke-dasharray: 3,3; fill: none; }
   </style>
   <defs>
-    <filter id="lift" x="-10%" y="-10%" width="120%" height="135%">
-      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1B2430" flood-opacity="0.13"/>
+    <filter id="lift" x="-8%" y="-12%" width="116%" height="130%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.1" flood-color="#1B2430" flood-opacity="0.13"/>
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3.2" flood-color="#1B2430" flood-opacity="0.08"/>
     </filter>
-    <linearGradient id="thor-body" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#C6CCD5"/><stop offset="1" stop-color="#979EA9"/>
-    </linearGradient>
-    <linearGradient id="switch-body" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#3B4656"/><stop offset="1" stop-color="#232B37"/>
-    </linearGradient>
-    <marker id="head" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto">
-      <path d="M0.5,1 L9,5 L0.5,9 Z" fill="#3F5873"/>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
     </marker>
-    <marker id="head-danger" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto">
-      <path d="M0.5,1 L9,5 L0.5,9 Z" fill="#CF4526"/>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A5FC4"/>
     </marker>
-    <marker id="head-idle" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto">
-      <path d="M0.5,1 L9,5 L0.5,9 Z" fill="#7F8EA0"/>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6B35C9"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1B7A3A"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#A65E00"/>
     </marker>
   </defs>
-  <rect width="1000" height="490" rx="14" fill="#FBFAF6"/>
-  <text x="32.0" y="42.0" class="title" text-anchor="start" xml:space="preserve">Function-preserving depth up-scaling (30L to 39L)</text>
-  <text x="32.0" y="63.0" class="lede" text-anchor="start" xml:space="preserve">Clone 9 layers and zero post-sublayer RMSNorm weights to preserve step-0 logits with non-zero step-1 gradients.</text>
-  <rect x="24" y="98" width="436" height="370" rx="16" fill="#F3F1EA" stroke="#E4E0D4" stroke-width="1.2"/>
-  <rect x="42" y="87" width="358.4" height="22" rx="11" fill="#1B2430"/>
-  <text x="221.2" y="102.2" class="tab" text-anchor="middle" style="fill:#FFFFFF" xml:space="preserve">LAYER CLONING MAP (30 BASE -&gt; 39 UPSCALED)</text>
-  <rect x="44" y="124" width="396" height="54" rx="12" fill="#FFFFFF" stroke="#D5DBE3" stroke-width="1.3" filter="url(#lift)"/>
-  <path d="M56,124.7 H50 V177.3 H56 A11.3,11.3 0 0 1 44.7,166 V136 A11.3,11.3 0 0 1 56,124.7 Z" fill="#7F8EA0"/>
-  <text x="64.0" y="147.0" class="name" text-anchor="start" xml:space="preserve">Block 0: L0..L5 (preserved)</text>
-  <text x="64.0" y="165.0" class="sub" text-anchor="start" xml:space="preserve">6 layers copied 1:1 from base L0..L5</text>
-  <rect x="354.6" y="136" width="73.4" height="18" rx="9" fill="#F1F4F7"/>
-  <text x="391.3" y="148.6" class="pill" text-anchor="middle" style="fill:#7F8EA0" xml:space="preserve">untouched</text>
-  <rect x="44" y="190" width="396" height="56" rx="12" fill="#FFFFFF" stroke="#D5DBE3" stroke-width="1.3" filter="url(#lift)"/>
-  <path d="M56,190.7 H50 V245.3 H56 A11.3,11.3 0 0 1 44.7,234 V202 A11.3,11.3 0 0 1 56,190.7 Z" fill="#2F6FDB"/>
-  <text x="64.0" y="214.0" class="name" text-anchor="start" xml:space="preserve">Block 1: L6..L13 (+2 sliding)</text>
-  <text x="64.0" y="232.0" class="sub" text-anchor="start" xml:space="preserve">Cloned L9 &lt;- L8, L12 &lt;- L10</text>
-  <rect x="354.6" y="202" width="73.4" height="18" rx="9" fill="#EAF1FD"/>
-  <text x="391.3" y="214.6" class="pill" text-anchor="middle" style="fill:#2F6FDB" xml:space="preserve">+2 layers</text>
-  <rect x="44" y="258" width="396" height="56" rx="12" fill="#FFFFFF" stroke="#D5DBE3" stroke-width="1.3" filter="url(#lift)"/>
-  <path d="M56,258.7 H50 V313.3 H56 A11.3,11.3 0 0 1 44.7,302 V270 A11.3,11.3 0 0 1 56,258.7 Z" fill="#2F6FDB"/>
-  <text x="64.0" y="282.0" class="name" text-anchor="start" xml:space="preserve">Block 2: L14..L21 (+2 sliding)</text>
-  <text x="64.0" y="300.0" class="sub" text-anchor="start" xml:space="preserve">Cloned L17 &lt;- L14, L20 &lt;- L16</text>
-  <rect x="354.6" y="270" width="73.4" height="18" rx="9" fill="#EAF1FD"/>
-  <text x="391.3" y="282.6" class="pill" text-anchor="middle" style="fill:#2F6FDB" xml:space="preserve">+2 layers</text>
-  <rect x="44" y="326" width="396" height="58" rx="12" fill="#FFFFFF" stroke="#D5DBE3" stroke-width="1.3" filter="url(#lift)"/>
-  <path d="M56,326.7 H50 V383.3 H56 A11.3,11.3 0 0 1 44.7,372 V338 A11.3,11.3 0 0 1 56,326.7 Z" fill="#7A4FD0"/>
-  <text x="64.0" y="351.0" class="name" text-anchor="start" xml:space="preserve">Block 3: L22..L30 (+1F, +2S)</text>
-  <text x="64.0" y="369.0" class="sub" text-anchor="start" xml:space="preserve">Cloned L25[Full] &lt;- L17, L27, L29</text>
-  <rect x="354.6" y="338" width="73.4" height="18" rx="9" fill="#F0EAFB"/>
-  <text x="391.3" y="350.6" class="pill" text-anchor="middle" style="fill:#7A4FD0" xml:space="preserve">+3 layers</text>
-  <rect x="44" y="396" width="396" height="56" rx="12" fill="#FFFFFF" stroke="#D5DBE3" stroke-width="1.3" filter="url(#lift)"/>
-  <path d="M56,396.7 H50 V451.3 H56 A11.3,11.3 0 0 1 44.7,440 V408 A11.3,11.3 0 0 1 56,396.7 Z" fill="#2F6FDB"/>
-  <text x="64.0" y="420.0" class="name" text-anchor="start" xml:space="preserve">Block 4: L31..L38 (+2 sliding)</text>
-  <text x="64.0" y="438.0" class="sub" text-anchor="start" xml:space="preserve">Cloned L34 &lt;- L26, L37 &lt;- L28</text>
-  <rect x="354.6" y="408" width="73.4" height="18" rx="9" fill="#EAF1FD"/>
-  <text x="391.3" y="420.6" class="pill" text-anchor="middle" style="fill:#2F6FDB" xml:space="preserve">+2 layers</text>
-  <rect x="484" y="98" width="492" height="370" rx="16" fill="#F3F1EA" stroke="#E4E0D4" stroke-width="1.2"/>
-  <rect x="502" y="87" width="382.0" height="22" rx="11" fill="#1B2430"/>
-  <text x="693.0" y="102.2" class="tab" text-anchor="middle" style="fill:#FFFFFF" xml:space="preserve">IDENTITY GATE INSIDE EACH OF THE 9 NEW LAYERS</text>
-  <rect x="504" y="128" width="140" height="62" rx="12" fill="#FFFFFF" stroke="#D5DBE3" stroke-width="1.3" filter="url(#lift)"/>
-  <path d="M516,128.7 H510 V189.3 H516 A11.3,11.3 0 0 1 504.7,178 V140 A11.3,11.3 0 0 1 516,128.7 Z" fill="#2F6FDB"/>
-  <text x="524.0" y="155.0" class="name" text-anchor="start" xml:space="preserve">Input h_in</text>
-  <text x="524.0" y="173.0" class="sub" text-anchor="start" xml:space="preserve">[B, S, 2816]</text>
-  <rect x="816" y="128" width="140" height="62" rx="12" fill="#FFFFFF" stroke="#D5DBE3" stroke-width="1.3" filter="url(#lift)"/>
-  <path d="M828,128.7 H822 V189.3 H828 A11.3,11.3 0 0 1 816.7,178 V140 A11.3,11.3 0 0 1 828,128.7 Z" fill="#2E8B3D"/>
-  <text x="836.0" y="155.0" class="name" text-anchor="start" xml:space="preserve">Output h_out</text>
-  <text x="836.0" y="173.0" class="sub" text-anchor="start" xml:space="preserve">h_in at t = 0</text>
-  <path class="wire" d="M644,159 L816,159" marker-end="url(#head)"/>
-  <rect x="693.3" y="150.0" width="73.4" height="18" rx="9" fill="#FBFAF6" stroke="#3F5873" stroke-width="1"/>
-  <text x="730.0" y="162.8" class="pill" text-anchor="middle" style="fill:#3F5873" xml:space="preserve">skip path</text>
-  <rect x="544" y="224" width="168" height="66" rx="12" fill="#FFFFFF" stroke="#D5DBE3" stroke-width="1.3" filter="url(#lift)"/>
-  <path d="M556,224.7 H550 V289.3 H556 A11.3,11.3 0 0 1 544.7,278 V236 A11.3,11.3 0 0 1 556,224.7 Z" fill="#7A4FD0"/>
-  <text x="564.0" y="244.0" class="name" text-anchor="start" xml:space="preserve">Cloned sublayer</text>
-  <text x="564.0" y="262.0" class="sub" text-anchor="start" xml:space="preserve">Attn or Shared+MoE</text>
-  <text x="564.0" y="280.0" class="sub" text-anchor="start" xml:space="preserve">u = F(h_in) != 0</text>
-  <rect x="748" y="224" width="208" height="66" rx="12" fill="#FFFFFF" stroke="#D5DBE3" stroke-width="1.3" filter="url(#lift)"/>
-  <path d="M760,224.7 H754 V289.3 H760 A11.3,11.3 0 0 1 748.7,278 V236 A11.3,11.3 0 0 1 760,224.7 Z" fill="#B7791F"/>
-  <text x="768.0" y="244.0" class="name" text-anchor="start" xml:space="preserve">Post RMSNorm gate</text>
-  <text x="768.0" y="262.0" class="sub" text-anchor="start" xml:space="preserve">y = RMS(u) * w</text>
-  <text x="768.0" y="280.0" class="sub" text-anchor="start" xml:space="preserve">Init w = 0, scalar = 1</text>
-  <path class="wire" d="M574,190 L574,224" marker-end="url(#head)"/>
-  <path class="wire" d="M712,257 L748,257" marker-end="url(#head)"/>
-  <path class="wire" d="M886,224 L886,190" marker-end="url(#head)"/>
-  <path d="M514,312 H938 L956,330 V440 A10,10 0 0 1 946,450 H514 A10,10 0 0 1 504,440 V322 A10,10 0 0 1 514,312 Z" fill="#FFFFFF" stroke="#D5DBE3" stroke-width="1.3" filter="url(#lift)"/>
-  <path d="M938,312 V330 H956 Z" fill="#E4F4EF" stroke="#D5DBE3" stroke-width="1.3" stroke-linejoin="round"/>
-  <rect x="520" y="328" width="4" height="14" rx="2" fill="#1F8A70"/>
-  <text x="532.0" y="339.5" class="tab" text-anchor="start" style="fill:#1F8A70" xml:space="preserve">EXACT STEP-0 IDENTITY AND STEP-1 GRADIENT</text>
-  <text x="520.0" y="368.0" class="mono" text-anchor="start" xml:space="preserve">Forward (t=0):  h_out = h_in + RMS(u) * 0 = h_in</text>
-  <text x="520.0" y="386.0" class="mono strong" text-anchor="start" xml:space="preserve">Backward (t=0): dL/dw = (dL/dh_out) * RMS(u) != 0</text>
-  <text x="520.0" y="417.0" class="note" text-anchor="start" style="fill:#1F8A70" xml:space="preserve">Gemma4RMSNorm multiplies by w (not 1 + w).</text>
-  <text x="520.0" y="434.0" class="note" text-anchor="start" style="fill:#1F8A70" xml:space="preserve">Non-zero RMS(u) opens each new layer on step 1.</text>
+  <rect x="0.5" y="0.5" width="959" height="391" rx="14" class="frame"/>
+
+  <text x="20" y="30" class="title"><tspan class="t-blue">Fig. 3.</tspan> Function-Preserving Depth Up-Scaling (30L to 39L) via Gemma 4 RMSNorm Gates</text>
+  <text x="20" y="48" class="sub">Cloning 9 reasoning layers with zeroed post-sublayer RMSNorm weights preserves step-0 logits while providing non-zero step-1 gradients</text>
+
+  <!-- Left panel: Block cloning map -->
+  <rect x="20" y="64" width="414" height="312" rx="12" class="panel"/>
+  <text x="34" y="84" class="sec">A. LAYER CLONING MAP (30 BASE TO 39 UPSCALED)</text>
+
+  <rect x="34" y="98" width="386" height="44" rx="9" class="c-slate"/>
+  <text x="46" y="116" class="head">Block 0 (L0..L5): Preserved Base</text>
+  <text x="46" y="132" class="mono">6 layers copied 1:1 from base L0..L5 (Full L5)</text>
+
+  <rect x="34" y="150" width="386" height="46" rx="9" class="c-blue" filter="url(#lift)"/>
+  <text x="46" y="168" class="head t-blue">Block 1 (L6..L13): +2 Sliding Layers</text>
+  <text x="46" y="185" class="mono">New L9 &lt;- L8, New L12 &lt;- L10 (zero post-norm)</text>
+
+  <rect x="34" y="204" width="386" height="46" rx="9" class="c-blue" filter="url(#lift)"/>
+  <text x="46" y="222" class="head t-blue">Block 2 (L14..L21): +2 Sliding Layers</text>
+  <text x="46" y="239" class="mono">New L17 &lt;- L14, New L20 &lt;- L16 (zero post-norm)</text>
+
+  <rect x="34" y="258" width="386" height="50" rx="9" class="c-purple" filter="url(#lift)"/>
+  <text x="46" y="276" class="head t-purple">Block 3 (L22..L30): +1 Full, +2 Sliding</text>
+  <text x="46" y="294" class="mono">New L25[Full] &lt;- L17, L27 &lt;- L21, L29 &lt;- L22</text>
+
+  <rect x="34" y="316" width="386" height="46" rx="9" class="c-blue" filter="url(#lift)"/>
+  <text x="46" y="334" class="head t-blue">Block 4 (L31..L38): +2 Sliding Layers</text>
+  <text x="46" y="351" class="mono">New L34 &lt;- L26, New L37 &lt;- L28 (Full L38)</text>
+
+  <!-- Right panel: Residual identity gate -->
+  <rect x="450" y="64" width="490" height="312" rx="12" class="panel"/>
+  <text x="464" y="84" class="sec">B. IDENTITY INITIALIZATION INSIDE EACH NEW LAYER</text>
+
+  <rect x="468" y="102" width="124" height="50" rx="10" class="c-blue" filter="url(#lift)"/>
+  <text x="530" y="123" text-anchor="middle" class="head t-blue">Input h_in</text>
+  <text x="530" y="140" text-anchor="middle" class="mono">[B, S, 2816]</text>
+
+  <line x1="592" y1="127" x2="788" y2="127" class="wire-green" marker-end="url(#arr-green)"/>
+  <text x="690" y="118" text-anchor="middle" class="monob t-green">Residual skip path</text>
+
+  <rect x="790" y="102" width="132" height="50" rx="10" class="c-green" filter="url(#lift)"/>
+  <text x="856" y="123" text-anchor="middle" class="head t-green">Output h_out</text>
+  <text x="856" y="140" text-anchor="middle" class="mono">h_in at step 0</text>
+
+  <!-- Sublayer path -->
+  <line x1="530" y1="152" x2="530" y2="188" class="wire" marker-end="url(#arr-dark)"/>
+
+  <rect x="468" y="190" width="184" height="56" rx="10" class="c-purple" filter="url(#lift)"/>
+  <text x="560" y="211" text-anchor="middle" class="head t-purple">Cloned Sublayer F</text>
+  <text x="560" y="229" text-anchor="middle" class="mono">u = F(h_in) != 0</text>
+
+  <line x1="652" y1="218" x2="700" y2="218" class="wire" marker-end="url(#arr-dark)"/>
+
+  <rect x="702" y="190" width="220" height="56" rx="10" class="c-amber" filter="url(#lift)"/>
+  <text x="812" y="210" text-anchor="middle" class="head t-amber">Post-Sublayer RMSNorm</text>
+  <text x="812" y="227" text-anchor="middle" class="mono">y = RMS(u) * w  (init w = 0)</text>
+  <text x="812" y="241" text-anchor="middle" class="sub">Gemma 4 uses * w, not * (1 + w)</text>
+
+  <line x1="856" y1="190" x2="856" y2="154" class="wire-amber" marker-end="url(#arr-amber)"/>
+
+  <!-- Mathematical proof card -->
+  <rect x="468" y="264" width="454" height="98" rx="10" class="card"/>
+  <text x="482" y="284" class="head">Exact step-0 identity with non-zero step-1 gradient</text>
+  <text x="482" y="304" class="mono">Forward (t = 0):   h_out = h_in + RMS(u) * 0 = h_in</text>
+  <text x="482" y="322" class="monob t-blue">Backward (t = 0):  dL / dw = (dL / dh_out) * RMS(u) != 0</text>
+  <text x="482" y="344" class="sub">Because u comes from a cloned trained sublayer, RMS(u) is non-zero and w</text>
+  <text x="482" y="356" class="sub">receives a non-zero update on step 1 without stalling in a saddle point.</text>
+
 </svg>

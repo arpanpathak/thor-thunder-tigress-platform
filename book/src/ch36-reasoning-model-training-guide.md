@@ -1,6 +1,11 @@
-<img class="cub" src="art/cub.svg" alt="The Thor Tigress Cub">
+# Fine-Tuning a Reasoning MoE Model from First Principles
 
-# Fine-Tuning a Reasoning MoE Model
+**Arpan Pathak**  
+Thor Thunder Tigress Systems Platform, December 2026
+
+---
+
+## Abstract
 
 Fine-tuning a reasoning Mixture-of-Experts (MoE) model on a single 128 GiB
 Jetson AGX Thor requires fitting five stages inside one shared memory pool:
@@ -11,20 +16,6 @@ post-training quantization with Hugging Face Hub publication.
 This chapter defines each mathematical object formally, links each step to its
 source file in `train/lora/` and `train/agentic/`, and reports the measured
 curves from the Tigress-33B-A5B-MoE v4 run.
-
-<div class="covers">
-
-This chapter covers
-
-- formal definitions for tokenization, autoregression, reasoning channels, and sparse MoE
-- unified-memory budgeting on Jetson AGX Thor (122 GiB usable RAM, 0 B swap)
-- dataset replay mixing, assistant-only loss masking, and leak-free validation splits
-- function-preserving depth up-scaling (30 layers to 39 layers) via Gemma 4 RMSNorm
-- Stage-1 SFT with LoRA, differential learning rates, and adaptive-k routing
-- Stage-2 verifiable GRPO with deterministic compiler rewards and in-place KL anchoring
-- algebraic adapter merging, selective NVFP4 quantization, and Hugging Face Hub release
-
-</div>
 
 <figure>
 <img src="figures/reasoning-training-pipeline.svg" alt="Five-stage post-training pipeline from Gemma 4 26B-A4B BF16 base through 30-to-39-layer depth up-scaling, Stage-1 masked SFT, Stage-2 verifiable GRPO, adapter merge and selective NVFP4 export, to verification and Hugging Face Hub upload, alongside the 122 GiB Jetson AGX Thor unified-memory budget.">
