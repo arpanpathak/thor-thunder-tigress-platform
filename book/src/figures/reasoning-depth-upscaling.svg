@@ -68,23 +68,23 @@
   <text x="32" y="80" class="sec-head">A. LAYER CLONING MAP (30 BASE -&gt; 39 UPSCALED)</text>
 
   <rect x="32" y="94" width="386" height="38" rx="8" class="c-slate"/>
-  <text x="44" y="110" class="head">Block 0 (L0..L5) — Untouched Early Layers</text>
+  <text x="44" y="110" class="head">Block 0 (L0..L5): Untouched Early Layers</text>
   <text x="44" y="124" class="mono">6 layers copied 1:1 from base L0..L5 (full attn at L5)</text>
 
   <rect x="32" y="140" width="386" height="42" rx="8" class="c-blue" filter="url(#lift)"/>
-  <text x="44" y="156" class="head t-blue">Block 1 (L6..L13) — +2 Sliding Layers</text>
+  <text x="44" y="156" class="head t-blue">Block 1 (L6..L13): +2 Sliding Layers</text>
   <text x="44" y="172" class="mono">New L9 &lt;- L8, New L12 &lt;- L10 (zeroed post-norms)</text>
 
   <rect x="32" y="190" width="386" height="42" rx="8" class="c-blue" filter="url(#lift)"/>
-  <text x="44" y="206" class="head t-blue">Block 2 (L14..L21) — +2 Sliding Layers</text>
+  <text x="44" y="206" class="head t-blue">Block 2 (L14..L21): +2 Sliding Layers</text>
   <text x="44" y="222" class="mono">New L17 &lt;- L14, New L20 &lt;- L16 (zeroed post-norms)</text>
 
   <rect x="32" y="240" width="386" height="46" rx="8" class="c-purple" filter="url(#lift)"/>
-  <text x="44" y="256" class="head t-purple">Block 3 (L22..L30) — +1 Full + 2 Sliding Layers</text>
+  <text x="44" y="256" class="head t-purple">Block 3 (L22..L30): +1 Full + 2 Sliding Layers</text>
   <text x="44" y="272" class="mono">New L25[Full] &lt;- L17, L27 &lt;- L21, L29 &lt;- L22</text>
 
   <rect x="32" y="294" width="386" height="46" rx="8" class="c-blue" filter="url(#lift)"/>
-  <text x="44" y="310" class="head t-blue">Block 4 (L31..L38) — +2 Sliding Layers</text>
+  <text x="44" y="310" class="head t-blue">Block 4 (L31..L38): +2 Sliding Layers</text>
   <text x="44" y="326" class="mono">New L34 &lt;- L26, New L37 &lt;- L28 | Full attn at L38</text>
 
   <!-- Right: Identity Gate Inside Expanded Layer -->

@@ -67,7 +67,7 @@ To prevent this collapse while preserving tool-calling rigor, you construct a **
 | Hand-crafted agentic trajectories | ~160 | 8x | 1,280+ | ~38.3% | Staff Engineer tool spec | Required |
 | Primary engineering & systems books | ~1,420 | 1x | 1,423 | ~42.6% | Staff Engineer tool spec | Required (`finish`) |
 | General chat, tech humor, memes, banter | 106 | 6x | 636 | **19.0%** | 50% empty, 25% chat UI, 25% concise | **None** |
-| **Total (`train_balanced_v4.jsonl`)** | **~1,686** | — | **3,339** | **100%** | Mixed | Mixed |
+| **Total (`train_balanced_v4.jsonl`)** | **~1,686** | N/A | **3,339** | **100%** | Mixed | Mixed |
 
 ### 2.2 Assistant-Only Loss Masking
 
@@ -141,7 +141,7 @@ You initialize $A$ with Kaiming uniform noise and $B = \mathbf{0}$ so that $\Del
 
 ### 4.2 Differential Learning Rates for Hybrid Adaptation
 
-When you unfreeze the 9 newly expanded layers (attention, shared MLP, norms, and routers — ~601M full-rank parameters) alongside the LoRA adapters, applying a single adapter learning rate (`5e-5` or `1e-4`) to both groups destabilizes the full-rank routers and causes severe gradient spikes (observed up to `grad_norm = 384.8` in early un-split runs).
+When you unfreeze the 9 newly expanded layers (attention, shared MLP, norms, and routers, totaling ~601M full-rank parameters) alongside the LoRA adapters, applying a single adapter learning rate (`5e-5` or `1e-4`) to both groups destabilizes the full-rank routers and causes severe gradient spikes (observed up to `grad_norm = 384.8` in early un-split runs).
 
 To achieve smooth convergence, you split trainable parameters into two optimizer groups in `build_param_groups()` (`train/lora/src/thor_lora/train.py`):
 
